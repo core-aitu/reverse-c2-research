@@ -10,15 +10,16 @@ This directory contains the independent Go and TypeScript implementation describ
 - username/password authentication, JWT access tokens and rotating refresh cookies;
 - full user/role CRUD with last-admin protection, documentation/search/index, settings and event history;
 - authenticated WebSocket events with cursor replay after reconnect;
-- responsive React workflows for all 24 researched screens, including loading, empty, error and permission-aware states;
-- `fixture-live-window` path from PostgreSQL through Go and WebSocket to the browser;
-- versioned CRUD resources for listeners, certificates, implants, scripts, wordlists, modules, notebooks, tunnels, WinRM, AI, network intelligence, files, updates and licensing;
+- responsive React workflows for the researched operator screens, including loading, empty, error and permission-aware states;
+- authenticated audit events from PostgreSQL through Go and WebSocket to the browser;
+- live TLS listeners, X.509 key-pair management, personalized Windows implants, payload pipelines, scripts, wordlists, PowerShell modules and workflows;
+- versioned CRUD resources for tunnels, WinRM, AI, network intelligence, files and updates;
 - persistent jobs with lifecycle, cancellation, attempts and audit events;
 - a machine-readable capability registry shared by blocked-route responses and the browser matrix;
-- fixture-first ports for PostgreSQL, Elasticsearch, SMTP, ACME, WebDAV, AI, SSH, Tor, WinRM and updates, plus persistent compatibility metadata for the remaining safe legacy routes;
-- a typed DAG pipeline limited to bounded, non-executable transforms, executed by a one-shot worker without management-plane environment variables;
+- opt-in deterministic compatibility adapters for unimplemented legacy integrations;
+- version-2 payload pipelines applied directly to Windows PE templates during implant generation, plus the retained version-1 bounded DAG worker;
 - legacy simulator routes plus a separate signed, bounded gzip/binary gateway and standalone cross-platform beacon with golden vectors;
-- evidence-pinned legacy DTOs and database-backed endpoints for scripts, wordlists, listener configuration, certificate metadata, opaque modules, notebooks and AI definitions.
+- evidence-pinned legacy DTOs and database-backed endpoints for the remaining compatibility catalogs.
 
 The original simulator routes remain for compatibility tests. A separate
 agent plane now lives under `/api/agent/v1/*`: it uses bounded gzip/binary
@@ -40,11 +41,15 @@ final compatibility target. The superseded boundary is retained in
 architecture, capability states and enablement gates are defined by
 [`ADR 0003`](docs/adr/0003-full-compatibility-execution-plane.md).
 
-The typed catalog groups use the original paths and camel-case JSON representations. Their independently described field catalog is in `contracts/dto-catalog.json`, pinned to the ApiClient artifact SHA-256/MVID and static managed-metadata Evidence. Listener records are configuration only: adding one never binds a network socket. Certificate endpoints store public metadata only and never accept a private key. Uploaded modules are bounded opaque blobs and are never loaded, reflected or executed. Notebook cells are stored as data; the PowerShell session routes return `501` until an isolated worker is configured. AI function definitions use a versioned fixture DSL limited to deterministic `echo`, `concat` and `sha256` operations; unknown fields and execution-shaped operations are rejected.
+The typed catalog groups use the original paths and camel-case JSON representations. Their independently described field catalog is in `contracts/dto-catalog.json`, pinned to the ApiClient artifact SHA-256/MVID and static managed-metadata evidence. Every enabled listener binds the port from its root HTTPS URL inside the configured `SPECTER_AGENT_PORT_MIN`/`MAX` range. Enabling starts it, disabling or deleting the last callback on a port stops it, and multiple hostnames on one port use SNI certificate selection without a server restart. Compose publishes ports 8443–8453 by default. The certificate catalog generates RSA-3072 X.509 key pairs, imports matching PEM certificate/private-key pairs and exports the public CA. Private keys are never returned by the API, but are stored in PostgreSQL because the gateway needs them for hot TLS selection; production deployments should protect and encrypt the database volume.
+
+Scripts queue version-2 shell tasks to a selected beacon. A wordlist expands `{{ENTRY}}` and `{{INDEX}}`, while request variables expand `{{NAME}}`; expansion is bounded to 100 entries. Uploaded PowerShell modules are bounded to 48 KiB and are prepended to the operator-supplied command before a task is queued. Workflow code cells are queued in cell order as individual PowerShell tasks. Version-2 payload pipelines currently support bounded random or hexadecimal PE trailers and are applied before the personalized implant overlay is embedded. The license screen and writable license API were removed; the pinned legacy compatibility route returns `410 Gone`.
+
+PowerShell notebook session routes that model a long-lived interactive runspace remain unavailable; workflow execution uses the normal beacon task channel. AI function definitions use a versioned fixture DSL limited to deterministic `echo`, `concat` and `sha256` operations; unknown fields and execution-shaped operations are rejected.
 
 AI sessions persist the legacy lifecycle, profile snapshot, plan, user messages, approvals and results. The only advertised model is `fixture-deterministic`; creating or resuming a session changes database state but never starts a model process or calls an external provider.
 
-Administration catalogs use typed `ArtifactInfo`, version, update-status and license DTOs. Administrators can ingest bounded artifact content (16 MiB), which is stored with SHA-256 provenance and served by the legacy artifact download route. Update packages are bounded to 32 MiB, rejected unless `X-Content-SHA256` matches, catalogued by a canonical four-part version and served by the legacy client route. Package installation, signature verification and rollback remain worker responsibilities. License keys are retained only as a SHA-256 digest and masked hint and are never externally validated.
+Administration catalogs use typed `ArtifactInfo`, version and update-status DTOs. Administrators can ingest bounded artifact content (16 MiB), which is stored with SHA-256 provenance and served by the legacy artifact download route. Update packages are bounded to 32 MiB, rejected unless `X-Content-SHA256` matches, catalogued by a canonical four-part version and served by the legacy client route. Package installation, signature verification and rollback remain worker responsibilities.
 
 Network Intelligence uses the legacy normalized host, IP-address and open-port tables with typed DTOs, validated IP/CIDR input and cascading host deletion. The web map reads these exact endpoints instead of the generic resource registry.
 
@@ -59,6 +64,8 @@ docker compose --env-file .env up --build
 
 Open `http://localhost:3000` and sign in with the configured bootstrap account. The bootstrap password is used only when the account does not already exist.
 
+For the local Compose stack, `SPECTER_SYNC_BOOTSTRAP_ADMIN_PASSWORD=true` also reconciles the configured bootstrap account on startup: it re-enables it, updates its password, ensures the `admin` role and revokes its refresh sessions. This makes the password in `.env` authoritative for a lab restart. Production defaults to no synchronization; omit the variable or set it to `false` there after initial provisioning.
+
 The data-plane Compose network is internal. The web proxy additionally joins a narrow edge network and is the only service published to the host; PostgreSQL and the Go API are not directly exposed.
 
 Production deployments must configure `SPECTER_S3_ENDPOINT`, access key,
@@ -66,13 +73,33 @@ secret key and bucket. Legacy `bytea` rows remain readable until the separate
 `specter-object-migrate` pass completes, but new artifact, update, release,
 task-output and beacon-file content fails closed when object storage is absent.
 
-Real adapter probes are disabled by default. Set `SPECTER_ENABLE_REAL_ADAPTERS=true` only in an isolated environment after configuring explicit adapter endpoints. Fixture adapters remain deterministic and require no external services.
+Real adapter probes are disabled by default. Set `SPECTER_ENABLE_REAL_ADAPTERS=true` only in an isolated environment after configuring explicit adapter endpoints. Deterministic compatibility adapters are also disabled by default; enable `SPECTER_ENABLE_FIXTURES=true` only when explicitly exercising legacy adapter contracts.
 
 ### Beacon quick start
 
-An administrator first creates a single-use token with
-`POST /api/gateway/enrollment-tokens` (`{"ttlSeconds":600}`), then starts the
-separate process:
+First confirm that **Listeners** shows an online callback and that **Payload
+Pipelines** has an enabled version-2 pipeline. Open **Implants**, select the
+Windows amd64 template, the listener and pipeline, enter an implant name and
+callback interval, then choose **Generate and download EXE**. The server streams
+one personalized executable: the HTTPS endpoint, provisioned beacon identity and
+private laboratory CA are stored in a bounded integrity-checked PE overlay. No
+sidecar configuration, certificate or state file is required. Runtime cursor,
+sequence and pending-result state remains in memory, as in the researched
+SpecterInsight payload model; restart-safe request sequences are initialized from
+the synchronized system clock. Copy the downloaded file to the Windows host and
+run it directly. Release builds use the Windows GUI subsystem, so the
+beacon remains a background process without a Command Prompt window; console
+programs launched as tasks are also hidden while their redirected output is
+returned to the operator. The provisioned agent appears as pending under
+**Sessions** and becomes online after its first callback. Select it and use the
+session console to queue PowerShell, `cmd.exe` or direct-executable tasks; stdout
+and stderr stream into the transcript while the command is still running.
+An executable generated before this change must be stopped and regenerated from
+**Implants**; changing the server does not rewrite a file already copied to a VM.
+
+The standalone flags remain available for development and diagnostics. An
+administrator can create a token with `POST /api/gateway/enrollment-tokens`
+(`{"ttlSeconds":600}`) and start an unpersonalized binary explicitly:
 
 ```bash
 /app/specter-beacon \
@@ -84,9 +111,8 @@ separate process:
   -state /var/lib/specter-beacon/state.json
 ```
 
-The **Beacon Builds** screen assembles a one-use ZIP from a published release,
-configuration and private CA. Alternatively, queue a version-1 compatibility
-task or a version-2 `exec`, `shell` or `file-download` envelope through
+Queue a version-1 compatibility task or a version-2 `exec`, `shell` or
+`file-download` envelope through
 `POST /api/gateway/agents/{id}/tasks`; include a unique `idempotencyKey`, UTC
 `deadline` and an optional `timeoutMs` (60 seconds by default, five minutes
 maximum). Cancel it through
@@ -99,12 +125,16 @@ Plain HTTP is rejected. The `-allow-insecure-loopback` flag exists only for an
 explicit `localhost`/loopback laboratory and never disables certificate
 verification for TLS. Network retries use bounded jitter and exponential
 backoff. Agent state, pending results, cursor and sequence are atomically stored
-in the configured state file.
+in the configured state file only for this standalone diagnostic mode.
+Personalized Windows payloads use their embedded provisioned identity and keep
+the same runtime data in memory, leaving no JSON or temporary state beside the
+executable.
 
-The API enables its separate agent listener only when
-`SPECTER_AGENT_TLS_CERT` and `SPECTER_AGENT_TLS_KEY` are both configured;
-`SPECTER_AGENT_ADDR` defaults to `:8443`. Agent routes reached through the
-plain management listener return `426 Upgrade Required`.
+The API enables callback listeners only when `SPECTER_AGENT_TLS_CERT` and
+`SPECTER_AGENT_TLS_KEY` are both configured. `SPECTER_AGENT_PORT_MIN` and
+`SPECTER_AGENT_PORT_MAX` default to 8443 and 8453; the same range is published
+by Compose. Agent routes reached through the plain management listener return
+`426 Upgrade Required`.
 
 Artifact content additionally supports ordered, non-resumable v1 chunk
 transfers under `/api/artifact-transfers`. Manifests pin size and SHA-256;
@@ -148,7 +178,11 @@ counts plus goroutine and file-descriptor growth. Passing the short
 suite alone does not promote gateway capabilities to `runtime-verified`; that
 state requires the full matrix, including a recorded multi-hour soak.
 
-For a full integration check, start Compose, authenticate, open **Events**, and use **Emit fixture-live-window**. The event must appear without refreshing the page. Restarting the server must reconnect and replay events after the browser's last cursor without duplicates.
+For a full integration check, start Compose, authenticate, generate a Windows
+implant and run it on the isolated Windows VM. It must appear in **Sessions**.
+Queue a command there and confirm its output and audit event. Restarting the
+server must reconnect the event stream and replay events after the browser's
+last cursor without duplicates.
 
 The same live path is available as a headless smoke test:
 

@@ -39,13 +39,14 @@ type Listener struct {
 	Prefix          string `json:"prefix"`
 	Enabled         bool   `json:"enabled"`
 	CertificateName string `json:"certificateName"`
-	WebDavPath      string `json:"webDavPath"`
+	Runtime         bool   `json:"runtime"`
+	Status          string `json:"status"`
+	RuntimeError    string `json:"runtimeError"`
 }
 
 type AddHTTPListenerRequest struct {
 	Prefix          string `json:"prefix"`
 	CertificateName string `json:"certificateName"`
-	WebDavPath      string `json:"webDavPath"`
 }
 
 type UpdateListenerRequest struct {
@@ -63,6 +64,15 @@ type CertificateInfo struct {
 	CommonName         string    `json:"commonName"`
 	Start              time.Time `json:"start"`
 	End                time.Time `json:"end"`
+	FingerprintSHA256  string    `json:"fingerprintSha256"`
+	HasPrivateKey      bool      `json:"hasPrivateKey"`
+}
+
+type GenerateCertificateRequest struct {
+	Name       string   `json:"name"`
+	CommonName string   `json:"commonName"`
+	SANs       []string `json:"sans"`
+	ValidDays  int      `json:"validDays"`
 }
 
 type SpecterModuleInfo struct {

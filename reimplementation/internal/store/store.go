@@ -19,7 +19,10 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-var ErrNotFound = errors.New("not found")
+var (
+	ErrNotFound = errors.New("not found")
+	ErrInUse    = errors.New("resource is in use")
+)
 
 type Store struct {
 	pool    *pgxpool.Pool
@@ -102,7 +105,7 @@ func (s *Store) Migrate(ctx context.Context, directory string) error {
 	return nil
 }
 
-func (s *Store) EnsureAdmin(ctx context.Context, username, password string) error {
+func (s *Store) EnsureAdmin(ctx context.Context, username, password string, syncPassword bool) error {
 	if password == "" {
 		return nil
 	}
@@ -111,7 +114,29 @@ func (s *Store) EnsureAdmin(ctx context.Context, username, password string) erro
 		return err
 	}
 	if exists {
-		return nil
+		if !syncPassword {
+			return nil
+		}
+		hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+		if err != nil {
+			return err
+		}
+		tx, err := s.pool.Begin(ctx)
+		if err != nil {
+			return err
+		}
+		defer tx.Rollback(ctx)
+		var accountID int64
+		if err = tx.QueryRow(ctx, `UPDATE account SET hash=$2,enabled=true WHERE username=$1 RETURNING id`, username, string(hash)).Scan(&accountID); err != nil {
+			return err
+		}
+		if _, err = tx.Exec(ctx, `INSERT INTO app_account_roles(account_id,role) VALUES($1,'admin') ON CONFLICT DO NOTHING`, accountID); err != nil {
+			return err
+		}
+		if _, err = tx.Exec(ctx, `DELETE FROM refreshtokens WHERE account_id=$1`, accountID); err != nil {
+			return err
+		}
+		return tx.Commit(ctx)
 	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {

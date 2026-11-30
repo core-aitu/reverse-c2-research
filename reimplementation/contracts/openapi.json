@@ -1709,39 +1709,19 @@
     "/api/License": {
       "get": {
         "operationId": "LicenseGETAsync",
-        "tags": [
-          "License"
-        ],
+        "tags": ["License"],
         "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Observed success response"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
+        "responses": {"200": {"description": "Observed success response"}},
+        "security": [{"bearerAuth": []}],
         "x-specter-return-type": "LicenseValidationInfoEx",
         "x-provenance": "normalized from pinned ApiClient.dll"
       },
       "put": {
         "operationId": "LicensePUTAsync",
-        "tags": [
-          "License"
-        ],
+        "tags": ["License"],
         "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Observed success response"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
+        "responses": {"200": {"description": "Observed success response"}},
+        "security": [{"bearerAuth": []}],
         "x-specter-return-type": "LicenseValidationInfoEx",
         "x-provenance": "normalized from pinned ApiClient.dll"
       }

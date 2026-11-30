@@ -233,10 +233,8 @@ const artifactDownload = await fetch(`${baseURL}/api/Artifacts/Artifacts/fixture
 if (!artifactDownload.ok || Buffer.compare(Buffer.from(await artifactDownload.arrayBuffer()), artifactBytes) !== 0) throw new Error("artifact content mismatch");
 const artifacts = await json("/api/Artifacts", { headers });
 if (!artifacts.some(item => item.host === "fixture-host" && item.name === "smoke-artifact.bin")) throw new Error("artifact catalog mismatch");
-const license = await json("/api/License", {
-  method: "PUT", headers, body: JSON.stringify({ email: "research@example.test", key: "fixture-license-key" }),
-});
-if (license.success !== false || license.key.includes("license")) throw new Error("license digest boundary mismatch");
+const removedLicense = await fetch(`${baseURL}/api/License`, { headers });
+if (removedLicense.status !== 410) throw new Error("removed license endpoint is unexpectedly active");
 const updateBytes = Buffer.from("verified update package fixture");
 const updateDigest = createHash("sha256").update(updateBytes).digest("hex");
 const rejectedUpdate = await fetch(`${baseURL}/api/updates/packages/7.0.0.999`, {

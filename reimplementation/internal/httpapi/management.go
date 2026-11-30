@@ -228,9 +228,18 @@ func (s *Server) putPipeline(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &value) {
 		return
 	}
-	definition, err := pipeline.Parse(value.Definition)
-	if err == nil {
-		_, err = pipeline.Validate(definition)
+	var version struct {
+		Version int `json:"version"`
+	}
+	err := json.Unmarshal(value.Definition, &version)
+	if err == nil && version.Version == 2 {
+		_, err = pipeline.ParsePayload(value.Definition)
+	} else if err == nil {
+		var definition pipeline.Definition
+		definition, err = pipeline.Parse(value.Definition)
+		if err == nil {
+			_, err = pipeline.Validate(definition)
+		}
 	}
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
@@ -262,6 +271,22 @@ func (s *Server) validatePipeline(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &request) {
 		return
 	}
+	var header struct {
+		Version int `json:"version"`
+	}
+	if err := json.Unmarshal(request.Definition, &header); err != nil {
+		writeError(w, http.StatusBadRequest, "pipeline definition must be valid JSON")
+		return
+	}
+	if header.Version == 2 {
+		definition, err := pipeline.ParsePayload(request.Definition)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"valid": true, "kind": "payload", "steps": len(definition.Steps)})
+		return
+	}
 	definition, err := pipeline.Parse(request.Definition)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
@@ -272,7 +297,7 @@ func (s *Server) validatePipeline(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"valid": true, "order": order})
+	writeJSON(w, http.StatusOK, map[string]any{"valid": true, "kind": "workflow", "order": order})
 }
 
 func (s *Server) runPipeline(w http.ResponseWriter, r *http.Request) {

@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
@@ -36,23 +37,48 @@ func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 	visited := map[string]bool{}
 	flag.CommandLine.Visit(func(value *flag.Flag) { visited[value.Name] = true })
+	var launch beacon.LaunchConfig
+	var launchLoaded, embedded bool
 	if *configPath != "" {
-		launch, err := beacon.LoadLaunchConfig(*configPath)
+		var err error
+		launch, err = beacon.LoadLaunchConfig(*configPath)
 		if err != nil {
 			logger.Error("launch configuration rejected", "error", err)
 			os.Exit(2)
 		}
+		launchLoaded = true
+	} else {
+		executable, err := os.Executable()
+		if err != nil {
+			logger.Error("executable path unavailable", "error", err)
+			os.Exit(2)
+		}
+		launch, embedded, err = beacon.LoadEmbeddedLaunchConfig(executable)
+		if err != nil {
+			logger.Error("embedded launch configuration rejected", "error", err)
+			os.Exit(2)
+		}
+		launchLoaded = embedded
+		if embedded && launch.StatePath != "" && !filepath.IsAbs(launch.StatePath) {
+			launch.StatePath = filepath.Join(filepath.Dir(executable), launch.StatePath)
+		}
+	}
+	var caBundlePEM []byte
+	if launchLoaded {
 		applyString(endpoint, launch.Endpoint, "endpoint", "SPECTER_BEACON_ENDPOINT", visited)
 		applyString(token, launch.EnrollmentToken, "enrollment-token", "SPECTER_BEACON_ENROLLMENT_TOKEN", visited)
 		applyString(agentID, launch.AgentID, "agent-id", "SPECTER_BEACON_AGENT_ID", visited)
 		applyString(name, launch.Name, "name", "SPECTER_BEACON_NAME", visited)
 		applyString(state, launch.StatePath, "state", "SPECTER_BEACON_STATE", visited)
 		applyString(caBundle, launch.CABundle, "ca-bundle", "SPECTER_BEACON_CA_BUNDLE", visited)
+		if *caBundle == "" && launch.CABundlePEM != "" {
+			caBundlePEM = []byte(launch.CABundlePEM)
+		}
 		if launch.Interval != "" && !visited["interval"] && os.Getenv("SPECTER_BEACON_INTERVAL") == "" {
 			*interval, _ = time.ParseDuration(launch.Interval)
 		}
 	}
-	client, err := beacon.New(beacon.Config{Endpoint: *endpoint, EnrollmentToken: *token, AgentID: *agentID, Name: *name, StatePath: *state, BuildVersion: buildVersion, CABundlePath: *caBundle, Interval: *interval, Jitter: *jitter, MinBackoff: *minBackoff, MaxBackoff: *maxBackoff, ConnectTimeout: *connectTimeout, RequestTimeout: *requestTimeout, IdentityRotationInterval: *rotationInterval, BatchSize: uint32(*batch), Parallelism: *parallel, AllowInsecureLoopback: *allowLoopback})
+	client, err := beacon.New(beacon.Config{Endpoint: *endpoint, EnrollmentToken: *token, IdentityToken: launch.IdentityToken, AgentID: *agentID, Name: *name, StatePath: *state, MemoryState: launch.MemoryState, BuildVersion: buildVersion, CABundlePath: *caBundle, CABundlePEM: caBundlePEM, Interval: *interval, Jitter: *jitter, MinBackoff: *minBackoff, MaxBackoff: *maxBackoff, ConnectTimeout: *connectTimeout, RequestTimeout: *requestTimeout, IdentityRotationInterval: *rotationInterval, BatchSize: uint32(*batch), Parallelism: *parallel, AllowInsecureLoopback: *allowLoopback})
 	if err != nil {
 		logger.Error("configuration rejected", "error", err)
 		os.Exit(2)

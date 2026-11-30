@@ -2,11 +2,11 @@ package main
 
 import (
 	"context"
-	"crypto/tls"
 	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -14,8 +14,10 @@ import (
 	"github.com/research/specter-reimplementation/internal/config"
 	"github.com/research/specter-reimplementation/internal/events"
 	"github.com/research/specter-reimplementation/internal/httpapi"
+	listenerruntime "github.com/research/specter-reimplementation/internal/listener"
 	"github.com/research/specter-reimplementation/internal/objectstore"
 	"github.com/research/specter-reimplementation/internal/store"
+	"github.com/research/specter-reimplementation/internal/tlscert"
 )
 
 func main() {
@@ -39,6 +41,29 @@ func main() {
 		logger.Error("migration failed", "error", err)
 		os.Exit(1)
 	}
+	if cfg.AgentTLSCert != "" {
+		certificatePEM, certificateErr := os.ReadFile(cfg.AgentTLSCert)
+		privateKeyPEM, keyErr := os.ReadFile(cfg.AgentTLSKey)
+		if certificateErr != nil || keyErr != nil {
+			logger.Error("runtime TLS material unavailable", "certificate_error", certificateErr, "key_error", keyErr)
+			os.Exit(1)
+		}
+		info, parseErr := tlscert.Parse("runtime-default", certificatePEM, privateKeyPEM)
+		if parseErr != nil {
+			logger.Error("runtime TLS material rejected", "error", parseErr)
+			os.Exit(1)
+		}
+		if err = database.PutCertificateMaterial(ctx, info, certificatePEM, privateKeyPEM); err != nil {
+			logger.Error("runtime TLS certificate persistence failed", "error", err)
+			os.Exit(1)
+		}
+		if cfg.AgentPublicURL != "" {
+			if err = database.EnsureRuntimeListener(ctx, strings.TrimRight(cfg.AgentPublicURL, "/")+"/", info.Name); err != nil {
+				logger.Error("runtime listener bootstrap failed", "error", err)
+				os.Exit(1)
+			}
+		}
+	}
 	if cfg.S3Endpoint != "" {
 		objects, err := objectstore.NewS3(ctx, objectstore.S3Config{
 			Endpoint: cfg.S3Endpoint, AccessKey: cfg.S3AccessKey, SecretKey: cfg.S3SecretKey,
@@ -50,7 +75,7 @@ func main() {
 		}
 		database.AttachObjectStore(objects)
 	}
-	if err := database.EnsureAdmin(ctx, cfg.AdminUsername, cfg.AdminPassword); err != nil {
+	if err := database.EnsureAdmin(ctx, cfg.AdminUsername, cfg.AdminPassword, cfg.SyncBootstrapPassword); err != nil {
 		logger.Error("admin bootstrap failed", "error", err)
 		os.Exit(1)
 	}
@@ -61,13 +86,13 @@ func main() {
 
 	authService := auth.New(database, cfg.JWTSecret, cfg.AccessTTL, cfg.RefreshTTL)
 	hub := events.NewHub()
+	handler := httpapi.New(cfg, database, authService, hub, logger)
 	server := &http.Server{
 		Addr:              cfg.Addr,
-		Handler:           httpapi.New(cfg, database, authService, hub, logger),
+		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
-	var agentServer *http.Server
 	go func() {
 		logger.Info("server listening", "address", cfg.Addr)
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
@@ -76,20 +101,8 @@ func main() {
 		}
 	}()
 	if cfg.AgentTLSCert != "" {
-		agentServer = &http.Server{
-			Addr:              cfg.AgentAddr,
-			Handler:           server.Handler,
-			ReadHeaderTimeout: 5 * time.Second,
-			IdleTimeout:       60 * time.Second,
-			TLSConfig:         &tls.Config{MinVersion: tls.VersionTLS13},
-		}
-		go func() {
-			logger.Info("agent TLS server listening", "address", cfg.AgentAddr)
-			if err := agentServer.ListenAndServeTLS(cfg.AgentTLSCert, cfg.AgentTLSKey); err != nil && err != http.ErrServerClosed {
-				logger.Error("agent TLS server stopped unexpectedly", "error", err)
-				stop()
-			}
-		}()
+		callbackRuntime := listenerruntime.New(database, handler, logger, cfg.AgentPortMin, cfg.AgentPortMax)
+		go callbackRuntime.Run(ctx)
 	}
 
 	<-ctx.Done()
@@ -97,11 +110,6 @@ func main() {
 	defer cancel()
 	if err := server.Shutdown(shutdown); err != nil {
 		logger.Error("graceful shutdown failed", "error", err)
-	}
-	if agentServer != nil {
-		if err := agentServer.Shutdown(shutdown); err != nil {
-			logger.Error("agent TLS graceful shutdown failed", "error", err)
-		}
 	}
 }
 

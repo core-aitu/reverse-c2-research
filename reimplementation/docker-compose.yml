@@ -50,12 +50,21 @@ services:
     build: .
     user: "0:0"
     entrypoint: ["/bin/sh", "-ec"]
+    environment:
+      SPECTER_AGENT_CERT_IP: ${SPECTER_AGENT_CERT_IP:-127.0.0.1}
     command:
       - |
+        cert_ip="$$SPECTER_AGENT_CERT_IP"
+        regenerate=false
         if [ ! -s /certs/tls.crt ] || [ ! -s /certs/tls.key ]; then
+          regenerate=true
+        elif ! openssl x509 -in /certs/tls.crt -noout -ext subjectAltName | grep -Fq "IP Address:$$cert_ip"; then
+          regenerate=true
+        fi
+        if [ "$$regenerate" = true ]; then
           openssl req -x509 -newkey rsa:3072 -nodes -days 3650 \
             -keyout /certs/tls.key -out /certs/tls.crt \
-            -subj /CN=localhost -addext subjectAltName=DNS:localhost,DNS:server,IP:127.0.0.1
+            -subj "/CN=$$cert_ip" -addext "subjectAltName=DNS:localhost,DNS:server,IP:127.0.0.1,IP:$$cert_ip"
           cp /certs/tls.crt /certs/ca.pem
           chown 10001:10001 /certs/tls.key /certs/tls.crt /certs/ca.pem
           chmod 0600 /certs/tls.key
@@ -72,13 +81,15 @@ services:
       SPECTER_JWT_SECRET: ${SPECTER_JWT_SECRET:?set SPECTER_JWT_SECRET}
       SPECTER_ADMIN_USERNAME: ${SPECTER_ADMIN_USERNAME:-admin}
       SPECTER_ADMIN_PASSWORD: ${SPECTER_ADMIN_PASSWORD:?set SPECTER_ADMIN_PASSWORD}
+      SPECTER_SYNC_BOOTSTRAP_ADMIN_PASSWORD: ${SPECTER_SYNC_BOOTSTRAP_ADMIN_PASSWORD:-true}
       SPECTER_ALLOWED_ORIGIN: http://localhost:3000
       SPECTER_SECURE_COOKIES: "false"
-      SPECTER_ENABLE_FIXTURES: ${SPECTER_ENABLE_FIXTURES:-true}
+      SPECTER_ENABLE_FIXTURES: ${SPECTER_ENABLE_FIXTURES:-false}
       SPECTER_ENABLE_REAL_ADAPTERS: ${SPECTER_ENABLE_REAL_ADAPTERS:-false}
       SPECTER_MIGRATIONS_DIR: /app/migrations
-      SPECTER_AGENT_ADDR: :8443
-      SPECTER_AGENT_PUBLIC_URL: https://localhost:8443
+      SPECTER_AGENT_PORT_MIN: ${SPECTER_AGENT_PORT_MIN:-8443}
+      SPECTER_AGENT_PORT_MAX: ${SPECTER_AGENT_PORT_MAX:-8453}
+      SPECTER_AGENT_PUBLIC_URL: ${SPECTER_AGENT_PUBLIC_URL:-https://localhost:8443}
       SPECTER_AGENT_TLS_CERT: /certs/tls.crt
       SPECTER_AGENT_TLS_KEY: /certs/tls.key
       SPECTER_AGENT_CA_BUNDLE: /certs/ca.pem
@@ -104,10 +115,10 @@ services:
       retries: 3
       start_period: 10s
     ports:
-      - "8443:8443"
+      - "${SPECTER_AGENT_PORT_MIN:-8443}-${SPECTER_AGENT_PORT_MAX:-8453}:${SPECTER_AGENT_PORT_MIN:-8443}-${SPECTER_AGENT_PORT_MAX:-8453}"
     volumes:
       - specter-agent-certs:/certs:ro
-    networks: [specter-lab]
+    networks: [specter-edge, specter-lab]
 
   web:
     build: ./web

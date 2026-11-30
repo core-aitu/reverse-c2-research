@@ -33,17 +33,19 @@ const (
 )
 
 type Config struct {
-	Endpoint, EnrollmentToken, AgentID, Name, StatePath string
-	BuildVersion                                        string
-	CABundlePath                                        string
-	Interval, Jitter                                    time.Duration
-	MinBackoff, MaxBackoff                              time.Duration
-	ConnectTimeout, RequestTimeout                      time.Duration
-	IdentityRotationInterval                            time.Duration
-	BatchSize                                           uint32
-	Parallelism                                         int
-	AllowInsecureLoopback                               bool
-	HTTPClient                                          *http.Client
+	Endpoint, EnrollmentToken, IdentityToken, AgentID, Name, StatePath string
+	BuildVersion                                                       string
+	CABundlePath                                                       string
+	CABundlePEM                                                        []byte
+	Interval, Jitter                                                   time.Duration
+	MinBackoff, MaxBackoff                                             time.Duration
+	ConnectTimeout, RequestTimeout                                     time.Duration
+	IdentityRotationInterval                                           time.Duration
+	BatchSize                                                          uint32
+	Parallelism                                                        int
+	MemoryState                                                        bool
+	AllowInsecureLoopback                                              bool
+	HTTPClient                                                         *http.Client
 }
 
 type PendingResult struct {
@@ -108,20 +110,24 @@ func New(cfg Config) (*Client, error) {
 	if cfg.Parallelism == 0 {
 		cfg.Parallelism = 1
 	}
-	if cfg.IdentityRotationInterval == 0 {
+	if cfg.IdentityRotationInterval == 0 && !cfg.MemoryState {
 		cfg.IdentityRotationInterval = 24 * time.Hour
 	}
 	if cfg.BuildVersion == "" {
 		cfg.BuildVersion = "dev"
 	}
-	if len(cfg.Endpoint) > 2048 || len(cfg.EnrollmentToken) > 512 || len(cfg.AgentID) > 128 || len(cfg.Name) > 128 || len(cfg.BuildVersion) > 128 || cfg.Interval < 100*time.Millisecond || cfg.Interval > 24*time.Hour || cfg.Jitter < 0 || cfg.Jitter > cfg.Interval/2 || cfg.MinBackoff < 100*time.Millisecond || cfg.MaxBackoff < cfg.MinBackoff || cfg.MaxBackoff > 10*time.Minute || cfg.ConnectTimeout < 100*time.Millisecond || cfg.RequestTimeout < cfg.ConnectTimeout || cfg.RequestTimeout > 10*time.Minute || cfg.IdentityRotationInterval < time.Hour || cfg.IdentityRotationInterval > 30*24*time.Hour || cfg.BatchSize == 0 || cfg.BatchSize > gateway.MaxTasksPerCheckin {
+	rotationInvalid := !cfg.MemoryState && (cfg.IdentityRotationInterval < time.Hour || cfg.IdentityRotationInterval > 30*24*time.Hour)
+	if len(cfg.Endpoint) > 2048 || len(cfg.EnrollmentToken) > 512 || len(cfg.IdentityToken) > 512 || len(cfg.AgentID) > 128 || len(cfg.Name) > 128 || len(cfg.BuildVersion) > 128 || cfg.Interval < 100*time.Millisecond || cfg.Interval > 24*time.Hour || cfg.Jitter < 0 || cfg.Jitter > cfg.Interval/2 || cfg.MinBackoff < 100*time.Millisecond || cfg.MaxBackoff < cfg.MinBackoff || cfg.MaxBackoff > 10*time.Minute || cfg.ConnectTimeout < 100*time.Millisecond || cfg.RequestTimeout < cfg.ConnectTimeout || cfg.RequestTimeout > 10*time.Minute || rotationInvalid || cfg.BatchSize == 0 || cfg.BatchSize > gateway.MaxTasksPerCheckin {
 		return nil, errors.New("beacon configuration exceeds policy")
 	}
-	if cfg.StatePath == "" {
+	if cfg.MemoryState && (cfg.AgentID == "" || cfg.IdentityToken == "") {
+		return nil, errors.New("memory-state beacon requires an embedded identity")
+	}
+	if !cfg.MemoryState && cfg.StatePath == "" {
 		return nil, errors.New("state path is required")
 	}
 	if cfg.HTTPClient == nil {
-		roots, err := loadRoots(cfg.CABundlePath)
+		roots, err := loadRoots(cfg.CABundlePath, cfg.CABundlePEM)
 		if err != nil {
 			return nil, err
 		}
@@ -141,7 +147,14 @@ func New(cfg Config) (*Client, error) {
 		return nil, err
 	}
 	c := &Client{cfg: cfg, worker: worker, state: State{Version: 1}}
-	if content, err := os.ReadFile(cfg.StatePath); err == nil {
+	if cfg.MemoryState {
+		sequence := time.Now().UTC().UnixNano()
+		if sequence < 1 {
+			sequence = 1
+		}
+		c.state = State{Version: 1, AgentID: cfg.AgentID, Identity: cfg.IdentityToken, Sequence: uint64(sequence), IdentityRotatedAt: time.Now().UTC()}
+		c.cfg.IdentityToken = ""
+	} else if content, err := os.ReadFile(cfg.StatePath); err == nil {
 		if len(content) > gateway.MaxFrameSize || json.Unmarshal(content, &c.state) != nil || c.state.Version != 1 || len(c.state.Pending) > maxPendingResults {
 			return nil, errors.New("invalid beacon state")
 		}
@@ -225,7 +238,7 @@ func (c *Client) enroll(ctx context.Context) error {
 }
 
 func (c *Client) checkin(ctx context.Context) error {
-	if c.state.IdentityRotatedAt.Add(c.cfg.IdentityRotationInterval).Before(time.Now().UTC()) {
+	if !c.cfg.MemoryState && c.state.IdentityRotatedAt.Add(c.cfg.IdentityRotationInterval).Before(time.Now().UTC()) {
 		if err := c.rotateIdentity(ctx); err != nil {
 			return err
 		}
@@ -566,6 +579,9 @@ func (c *Client) save() error {
 }
 
 func (c *Client) saveLocked() error {
+	if c.cfg.MemoryState {
+		return nil
+	}
 	content, err := json.MarshalIndent(c.state, "", "  ")
 	if err != nil {
 		return err
@@ -598,13 +614,17 @@ func (c *Client) saveLocked() error {
 	return os.Rename(name, c.cfg.StatePath)
 }
 
-func loadRoots(path string) (*x509.CertPool, error) {
-	if path == "" {
+func loadRoots(path string, embedded []byte) (*x509.CertPool, error) {
+	if path == "" && len(embedded) == 0 {
 		return nil, nil
 	}
-	content, err := os.ReadFile(path)
-	if err != nil {
-		return nil, fmt.Errorf("read CA bundle: %w", err)
+	content := embedded
+	if path != "" {
+		var err error
+		content, err = os.ReadFile(path)
+		if err != nil {
+			return nil, fmt.Errorf("read CA bundle: %w", err)
+		}
 	}
 	if len(content) == 0 || len(content) > 4<<20 {
 		return nil, errors.New("CA bundle exceeds policy")

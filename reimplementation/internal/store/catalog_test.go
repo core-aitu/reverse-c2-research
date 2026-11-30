@@ -9,24 +9,25 @@ func TestNonEmptyLineCount(t *testing.T) {
 }
 
 func TestListenerValidation(t *testing.T) {
-	valid := []struct{ prefix, certificate, webdav string }{
-		{"http://127.0.0.1:8080/", "", ""},
-		{"https://localhost:8443/api/", "fixture-cert", "/dav"},
+	valid := []struct{ prefix, certificate string }{
+		{"https://127.0.0.1:8443/", "runtime-cert"},
+		{"https://localhost:8443/", "runtime-cert"},
 	}
 	for _, value := range valid {
-		if err := validateListener(value.prefix, value.certificate, value.webdav); err != nil {
+		if err := validateListener(value.prefix, value.certificate); err != nil {
 			t.Fatalf("expected valid listener: %v", err)
 		}
 	}
-	invalid := []struct{ prefix, certificate, webdav string }{
-		{"http://localhost:8080/../admin/", "", ""},
-		{"https://localhost:8443/", "", ""},
-		{"file:///tmp/socket", "", ""},
-		{"http://user:pass@localhost:8080/", "", ""},
-		{"http://localhost:8080/", "", "../dav"},
+	invalid := []struct{ prefix, certificate string }{
+		{"https://localhost:8443/../admin/", "runtime-cert"},
+		{"https://localhost:8443/api/", "runtime-cert"},
+		{"https://localhost:8443/", ""},
+		{"file:///tmp/socket", ""},
+		{"https://user:pass@localhost:8443/", "runtime-cert"},
+		{"http://localhost:8080/", "runtime-cert"},
 	}
 	for _, value := range invalid {
-		if err := validateListener(value.prefix, value.certificate, value.webdav); err == nil {
+		if err := validateListener(value.prefix, value.certificate); err == nil {
 			t.Fatalf("expected invalid listener: %#v", value)
 		}
 	}

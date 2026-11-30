@@ -5,17 +5,20 @@ import (
 	"encoding/hex"
 	"errors"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 
 	"github.com/research/specter-reimplementation/internal/domain"
 	"github.com/research/specter-reimplementation/internal/store"
+	"github.com/research/specter-reimplementation/internal/tlscert"
 )
 
 func (s *Server) catalogRoutes() {
 	s.mux.Handle("GET /api/Scripts", s.protected(http.HandlerFunc(s.scripts)))
 	s.mux.Handle("PUT /api/Scripts", s.requireRole("admin", http.HandlerFunc(s.putScript)))
 	s.mux.Handle("DELETE /api/Scripts", s.requireRole("admin", http.HandlerFunc(s.deleteScript)))
+	s.mux.Handle("POST /api/Scripts/{identifier}/run", s.requireRole("admin", http.HandlerFunc(s.runScript)))
 
 	s.mux.Handle("GET /api/Wordlists", s.protected(http.HandlerFunc(s.wordlists)))
 	s.mux.Handle("POST /api/Wordlists", s.requireRole("admin", http.HandlerFunc(s.createWordlist)))
@@ -30,11 +33,14 @@ func (s *Server) catalogRoutes() {
 
 	s.mux.Handle("GET /api/Certificates", s.protected(http.HandlerFunc(s.certificates)))
 	s.mux.Handle("PUT /api/Certificates", s.requireRole("admin", http.HandlerFunc(s.putCertificate)))
+	s.mux.Handle("PUT /api/Certificates/Certificates/import", s.requireRole("admin", http.HandlerFunc(s.importCertificate)))
+	s.mux.Handle("GET /api/Certificates/Certificates/{name}/pem", s.protected(http.HandlerFunc(s.downloadCertificate)))
 	s.mux.Handle("DELETE /api/Certificates/Certificates/{name}", s.requireRole("admin", http.HandlerFunc(s.deleteCertificate)))
 
 	s.mux.Handle("GET /api/Modules", s.protected(http.HandlerFunc(s.modules)))
 	s.mux.Handle("POST /api/Modules", s.requireRole("admin", http.HandlerFunc(s.putModule)))
 	s.mux.Handle("GET /api/Modules/Modules/{name}", s.protected(http.HandlerFunc(s.moduleContent)))
+	s.mux.Handle("POST /api/Modules/Modules/{name}/run", s.requireRole("admin", http.HandlerFunc(s.runModule)))
 	s.mux.Handle("DELETE /api/Modules/Modules/{name}", s.requireRole("admin", http.HandlerFunc(s.deleteModule)))
 
 	s.mux.Handle("GET /api/PowerShellNotebooks", s.protected(http.HandlerFunc(s.notebooks)))
@@ -43,6 +49,7 @@ func (s *Server) catalogRoutes() {
 	s.mux.Handle("GET /api/PowerShellNotebooks/{notebookId}", s.protected(http.HandlerFunc(s.notebook)))
 	s.mux.Handle("PUT /api/PowerShellNotebooks/{notebookId}", s.requireRole("admin", http.HandlerFunc(s.updateNotebook)))
 	s.mux.Handle("DELETE /api/PowerShellNotebooks/{notebookId}", s.requireRole("admin", http.HandlerFunc(s.deleteNotebook)))
+	s.mux.Handle("POST /api/PowerShellNotebooks/{notebookId}/run", s.requireRole("admin", http.HandlerFunc(s.runNotebook)))
 	blockedNotebookSession := s.blockedCapability("notebook-powershell-session", "configure an isolated PowerShell worker")
 	s.mux.Handle("POST /api/PowerShellNotebooks/{notebookId}/session", s.requireRole("admin", blockedNotebookSession))
 	s.mux.Handle("DELETE /api/PowerShellNotebooks/{notebookId}/session", s.requireRole("admin", blockedNotebookSession))
@@ -162,6 +169,12 @@ func (s *Server) listeners(w http.ResponseWriter, r *http.Request) {
 		s.internalError(w, err)
 		return
 	}
+	for index := range values {
+		if !values[index].Enabled {
+			values[index].Status = "disabled"
+			values[index].Runtime = false
+		}
+	}
 	writeJSON(w, http.StatusOK, values)
 }
 
@@ -170,11 +183,15 @@ func (s *Server) createListener(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &request) {
 		return
 	}
+	if !s.listenerPortAllowed(request.Prefix) {
+		writeError(w, http.StatusBadRequest, "listener must use a root HTTPS URL and a port in the configured callback range")
+		return
+	}
 	if err := s.store.CreateListener(r.Context(), request); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	s.audit(r.Context(), principal(r).Username, "ListenerCreated", request.Prefix, "configuration only; no socket opened")
+	s.audit(r.Context(), principal(r).Username, "ListenerCreated", request.Prefix, "callback active on shared agent TLS socket")
 	writeJSON(w, http.StatusOK, map[string]bool{"saved": true})
 }
 
@@ -214,26 +231,85 @@ func (s *Server) certificates(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) putCertificate(w http.ResponseWriter, r *http.Request) {
-	var value domain.CertificateInfo
-	if !decodeJSON(w, r, &value) {
+	var request domain.GenerateCertificateRequest
+	if !decodeJSON(w, r, &request) {
 		return
 	}
-	if err := s.store.PutCertificate(r.Context(), value); err != nil {
+	value, certificatePEM, privateKeyPEM, err := tlscert.Generate(request)
+	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	s.audit(r.Context(), principal(r).Username, "CertificateMetadataUpdated", value.Name, value.CommonName)
-	writeJSON(w, http.StatusOK, map[string]bool{"saved": true})
+	if err = s.store.PutCertificateMaterial(r.Context(), value, certificatePEM, privateKeyPEM); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	s.audit(r.Context(), principal(r).Username, "CertificateGenerated", value.Name, value.FingerprintSHA256)
+	writeJSON(w, http.StatusOK, value)
+}
+
+func (s *Server) importCertificate(w http.ResponseWriter, r *http.Request) {
+	var request struct {
+		Name           string `json:"name"`
+		CertificatePEM string `json:"certificatePem"`
+		PrivateKeyPEM  string `json:"privateKeyPem"`
+	}
+	if !decodeJSON(w, r, &request) {
+		return
+	}
+	value, err := tlscert.Parse(request.Name, []byte(request.CertificatePEM), []byte(request.PrivateKeyPEM))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if err = s.store.PutCertificateMaterial(r.Context(), value, []byte(request.CertificatePEM), []byte(request.PrivateKeyPEM)); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	s.audit(r.Context(), principal(r).Username, "CertificateImported", value.Name, value.FingerprintSHA256)
+	writeJSON(w, http.StatusOK, value)
+}
+
+func (s *Server) downloadCertificate(w http.ResponseWriter, r *http.Request) {
+	certificatePEM, _, err := s.store.CertificateMaterial(r.Context(), r.PathValue("name"))
+	if err != nil {
+		writeCatalogError(w, err, "certificate not found")
+		return
+	}
+	w.Header().Set("Content-Type", "application/x-pem-file")
+	w.Header().Set("Content-Disposition", `attachment; filename="`+safeDownloadName(r.PathValue("name")+".pem")+`"`)
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	_, _ = w.Write(certificatePEM)
 }
 
 func (s *Server) deleteCertificate(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 	if err := s.store.DeleteCertificate(r.Context(), name); err != nil {
+		if errors.Is(err, store.ErrInUse) {
+			writeError(w, http.StatusConflict, "certificate is used by a listener")
+			return
+		}
 		writeCatalogError(w, err, "certificate not found")
 		return
 	}
-	s.audit(r.Context(), principal(r).Username, "CertificateMetadataDeleted", name, "metadata removed")
+	s.audit(r.Context(), principal(r).Username, "CertificateDeleted", name, "certificate and private key removed")
 	writeJSON(w, http.StatusOK, map[string]bool{"deleted": true})
+}
+
+func (s *Server) listenerPortAllowed(prefix string) bool {
+	candidate, candidateErr := url.Parse(prefix)
+	if candidateErr != nil || candidate.Scheme != "https" || candidate.Host == "" || candidate.Path != "/" || candidate.RawQuery != "" || candidate.Fragment != "" {
+		return false
+	}
+	port := 443
+	if candidate.Port() != "" {
+		parsed, err := strconv.Atoi(candidate.Port())
+		if err != nil {
+			return false
+		}
+		port = parsed
+	}
+	return port >= s.cfg.AgentPortMin && port <= s.cfg.AgentPortMax
 }
 
 func (s *Server) modules(w http.ResponseWriter, r *http.Request) {
@@ -246,24 +322,25 @@ func (s *Server) modules(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) putModule(w http.ResponseWriter, r *http.Request) {
-	// The generated legacy client represents byte[] as a JSON base64 string.
-	// The blob is retained for compatibility but is never loaded or executed.
-	r.Body = http.MaxBytesReader(w, r.Body, 6<<20)
-	var content []byte
-	if !decodeJSON(w, r, &content) {
+	r.Body = http.MaxBytesReader(w, r.Body, 128<<10)
+	var request struct {
+		Name    string `json:"name"`
+		Version string `json:"version"`
+		Content []byte `json:"content"`
+	}
+	if !decodeJSON(w, r, &request) {
 		return
 	}
-	if len(content) == 0 || len(content) > 4<<20 {
-		writeError(w, http.StatusBadRequest, "module content must be between 1 byte and 4 MiB")
+	if len(request.Content) == 0 || len(request.Content) > 48<<10 {
+		writeError(w, http.StatusBadRequest, "PowerShell module content must be between 1 byte and 48 KiB")
 		return
 	}
-	digest := sha256.Sum256(content)
-	name := "module-" + hex.EncodeToString(digest[:6]) + ".bin"
-	if err := s.store.PutModule(r.Context(), name, content, hex.EncodeToString(digest[:])); err != nil {
+	digest := sha256.Sum256(request.Content)
+	if err := s.store.PutModule(r.Context(), request.Name, request.Version, request.Content, hex.EncodeToString(digest[:])); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	s.audit(r.Context(), principal(r).Username, "ModuleStored", name, "opaque blob; never loaded or executed")
+	s.audit(r.Context(), principal(r).Username, "PowerShellModuleStored", request.Name, hex.EncodeToString(digest[:]))
 	writeJSON(w, http.StatusOK, map[string]bool{"saved": true})
 }
 
@@ -288,7 +365,7 @@ func (s *Server) deleteModule(w http.ResponseWriter, r *http.Request) {
 		writeCatalogError(w, err, "module not found")
 		return
 	}
-	s.audit(r.Context(), principal(r).Username, "ModuleDeleted", name, "opaque blob removed")
+	s.audit(r.Context(), principal(r).Username, "ModuleDeleted", name, "PowerShell module removed")
 	writeJSON(w, http.StatusOK, map[string]bool{"deleted": true})
 }
 

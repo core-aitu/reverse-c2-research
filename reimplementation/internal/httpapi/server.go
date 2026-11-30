@@ -51,9 +51,26 @@ func New(cfg config.Config, store *store.Store, authService *auth.Service, hub *
 
 func (s *Server) requireAgentTLS(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.Path, "/api/agent/") && r.TLS == nil {
-			writeError(w, http.StatusUpgradeRequired, "agent gateway requires TLS")
-			return
+		if strings.HasPrefix(r.URL.Path, "/api/agent/") {
+			if r.TLS == nil {
+				writeError(w, http.StatusUpgradeRequired, "agent gateway requires TLS")
+				return
+			}
+			if s.store == nil {
+				next.ServeHTTP(w, r)
+				return
+			}
+			listeners, err := s.store.Listeners(r.Context())
+			if err != nil {
+				writeError(w, http.StatusServiceUnavailable, "listener registry unavailable")
+				return
+			}
+			if len(listeners) > 0 {
+				if _, err = s.store.EnabledListenerForHost(r.Context(), r.Host); err != nil {
+					writeError(w, http.StatusServiceUnavailable, "callback listener is disabled or unknown")
+					return
+				}
+			}
 		}
 		next.ServeHTTP(w, r)
 	})

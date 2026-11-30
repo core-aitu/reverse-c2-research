@@ -1,65 +1,88 @@
-import { useCallback, useEffect, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { useAuth } from "./auth";
-import type { BeaconBuild, BeaconRelease, GatewayListener } from "./types";
+import type { BeaconBuild, BeaconRelease, Listener, PipelineDefinition } from "./types";
 
 export function BuildsScreen() {
   const { request, download, identity } = useAuth();
   const [releases, setReleases] = useState<BeaconRelease[]>([]);
-  const [builds, setBuilds] = useState<BeaconBuild[]>([]);
   const [selected, setSelected] = useState("");
-  const [busy, setBusy] = useState("");
+  const [listeners, setListeners] = useState<Listener[]>([]);
+  const [listenerPrefix, setListenerPrefix] = useState("");
+  const [pipelines, setPipelines] = useState<PipelineDefinition[]>([]);
+  const [pipelineId, setPipelineId] = useState("windows-direct");
+  const [busy, setBusy] = useState(false);
+  const [generated, setGenerated] = useState("");
   const [error, setError] = useState("");
-  const [listener, setListener] = useState<GatewayListener | null>(null);
   const canAdminister = identity?.roles.includes("admin") ?? false;
 
   const load = useCallback(async () => {
-    const [values, listenerValue] = await Promise.all([
+    const [values, listenerValues, pipelineValues] = await Promise.all([
       request<BeaconRelease[]>("/api/beacon-releases"),
-      request<GatewayListener>("/api/gateway/listener"),
+      request<Listener[]>("/api/Listeners"),
+      request<PipelineDefinition[]>("/api/pipelines"),
     ]);
-    setReleases(values);
-    setListener(listenerValue);
-    setSelected((current) => current || values[0]?.id || "");
+    const windows = values.filter((value) => value.os === "windows" && value.architecture === "amd64");
+    setReleases(windows);
+    const online = listenerValues.filter(value => value.enabled && value.runtime && value.status === "online");
+    const payloadPipelines = pipelineValues.filter(value => value.enabled && value.definition.version === 2);
+    setListeners(online); setPipelines(payloadPipelines);
+    setListenerPrefix(current => current || online[0]?.prefix || "");
+    setPipelineId(current => payloadPipelines.some(value => value.id === current) ? current : payloadPipelines[0]?.id || "");
+    setSelected((current) => current || windows[0]?.id || "");
   }, [request]);
 
   useEffect(() => { void load().catch((cause) => setError(message(cause))); }, [load]);
 
-  async function createBundle() {
-    if (!selected) return;
-    setBusy(selected); setError("");
+  const release = releases.find((value) => value.id === selected) ?? null;
+
+  async function generate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!release) return;
+    const data = new FormData(event.currentTarget);
+    const name = String(data.get("name") ?? "").trim();
+    const intervalSeconds = Number(data.get("intervalSeconds") ?? 5);
+    setBusy(true); setError(""); setGenerated("");
     try {
       const build = await request<BeaconBuild>("/api/beacon-builds", {
         method: "POST",
-        body: JSON.stringify({ releaseId: selected }),
+        body: JSON.stringify({ releaseId: release.id }),
       });
-      setBuilds((current) => [build, ...current.filter((value) => value.id !== build.id)]);
-      const blob = await download(`/api/beacon-builds/${encodeURIComponent(build.id)}/bundle`, { method: "POST" });
-      saveBlob(blob, `specter-beacon-${build.version}-${build.os}-${build.architecture}.zip`);
-    } catch (cause) {
-      setError(message(cause));
-    } finally {
-      setBusy("");
-    }
+      const payload = await download(`/api/beacon-builds/${encodeURIComponent(build.id)}/payload`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, intervalSeconds, listenerPrefix, pipelineId }),
+      });
+      saveBlob(payload, `${name}.exe`);
+      setGenerated(name);
+    } catch (cause) { setError(message(cause)); }
+    finally { setBusy(false); }
   }
 
   return <div className="stack">
     <section className="panel listener-status">
-      <div className="panel-title"><div><p className="eyebrow">HTTPS gateway listener</p><h2>{listener?.endpoint || "Listener endpoint unavailable"}</h2><p>Bind address {listener?.address || "—"} · TLS {listener?.tlsConfigured ? "configured" : "not configured"}</p></div><span className={`badge ${listener?.status === "online" ? "success" : listener?.status === "offline" ? "failure" : ""}`}>{listener?.status || "loading"}</span></div>
+      <div className="panel-title"><div><p className="eyebrow">Build routing</p><h2>{listenerPrefix || "No online listener"}</h2><p>The chosen listener endpoint, its active certificate and the payload pipeline are embedded into the executable.</p></div><span className={`badge ${listenerPrefix ? "success" : "failure"}`}>{listenerPrefix ? "ready" : "offline"}</span></div>
     </section>
+
     <section className="panel" data-testid="beacon-builds">
-      <div className="panel-title"><div><p className="eyebrow">Release matrix</p><h2>Beacon builds</h2><p>Download a short-lived launch bundle assembled from an S3 release binary. Enrollment credentials are never retained by the browser.</p></div><span className="badge success">S3-backed</span></div>
+      <div className="panel-title"><div><p className="eyebrow">Implants</p><h2>Generate Windows implant</h2><p>Create a personalized, self-contained background executable. It opens no console window and needs no external configuration, certificate file or launch arguments.</p></div><span className="badge success">Windows amd64</span></div>
       {error && <div className="state error" role="alert">{error}</div>}
-      {!releases.length ? <div className="state empty">No beacon releases have been published.</div> : <>
-        <div className="release-grid">{releases.map((release) => <button type="button" className={selected === release.id ? "release-card selected" : "release-card"} onClick={() => setSelected(release.id)} key={release.id}>
-          <span><strong>{release.version}</strong><i className={`badge ${release.signed ? "success" : "failure"}`}>{release.signed ? `signature ${release.signatureStatus}` : release.development ? "development" : "signature missing"}</i></span>
-          <b>{release.os} / {release.architecture}</b>
-          <code>{release.object?.sha256 ?? release.sha256 ?? "digest unavailable"}</code>
-          <small>{formatBytes(release.object?.size ?? release.size ?? 0)} · SBOM {release.sbom ? "yes" : "no"} · checksums {release.checksums ? "yes" : "no"} · {formatTime(release.createdAt)}</small>
+      {!releases.length ? <div className="state empty">No Windows amd64 implant template has been published.</div> : <>
+        <div className="release-grid">{releases.map((value) => <button type="button" className={selected === value.id ? "release-card selected" : "release-card"} onClick={() => { setSelected(value.id); setGenerated(""); }} key={value.id}>
+          <span><strong>{value.version}</strong><i className={`badge ${value.signed ? "success" : value.development ? "" : "failure"}`}>{value.signed ? `signature ${value.signatureStatus}` : value.development ? "development template" : "signature missing"}</i></span>
+          <b>Windows / amd64</b>
+          <code>{value.object?.sha256 ?? value.sha256 ?? "digest unavailable"}</code>
+          <small>{formatBytes(value.object?.size ?? value.size ?? 0)} · {formatTime(value.createdAt)}</small>
         </button>)}</div>
-        {canAdminister ? <div className="button-row build-actions"><button className="primary" disabled={!selected || Boolean(busy)} onClick={createBundle}>{busy ? "Preparing one-time bundle…" : "Build and download launch bundle"}</button></div> : <div className="state empty">Administrator role is required to generate launch bundles.</div>}
+        {canAdminister && release ? <form className="implant-form" onSubmit={generate}>
+          <label>Implant name<input name="name" defaultValue="windows-lab-01" required pattern="[A-Za-z0-9._-]{3,64}" title="3–64 letters, digits, dots, underscores or dashes" /></label>
+          <label>Callback listener<select value={listenerPrefix} onChange={event => setListenerPrefix(event.target.value)} required><option value="">Select online listener</option>{listeners.map(value => <option value={value.prefix} key={value.prefix}>{value.prefix} · {value.certificateName}</option>)}</select></label>
+          <label>Payload pipeline<select value={pipelineId} onChange={event => setPipelineId(event.target.value)} required><option value="">Select pipeline</option>{pipelines.map(value => <option value={value.id} key={value.id}>{value.name}</option>)}</select></label>
+          <label>Callback interval (seconds)<input name="intervalSeconds" type="number" min={1} max={86400} defaultValue={5} required /></label>
+          <button className="primary" disabled={busy || !listenerPrefix || !pipelineId}>{busy ? "Generating implant…" : "Generate and download EXE"}</button>
+        </form> : <div className="state empty">Administrator role is required to generate an implant.</div>}
       </>}
+      {generated && <div className="implant-ready" role="status"><strong>{generated}.exe downloaded</strong><p>Copy the single file to the Windows machine and run it. The process stays in the background without a console window and appears in Sessions after its first callback.</p></div>}
     </section>
-    {!!builds.length && <section className="panel"><div className="panel-title"><div><h2>This browser session</h2><p>Generated bundles are not persisted in browser storage and should be used before their enrollment token expires.</p></div></div><div className="table-wrap"><table><thead><tr><th>Build</th><th>Target</th><th>Status</th><th>Created</th></tr></thead><tbody>{builds.map((build) => <tr key={build.id}><td><code>{build.id}</code></td><td>{build.os} / {build.architecture}<br/><small>{build.version}</small></td><td><span className="badge success">bundle ready</span></td><td>{formatTime(build.createdAt)}</td></tr>)}</tbody></table></div></section>}
   </div>;
 }
 

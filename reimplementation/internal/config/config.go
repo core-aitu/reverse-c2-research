@@ -2,6 +2,7 @@ package config
 
 import (
 	"errors"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -11,7 +12,8 @@ import (
 
 type Config struct {
 	Addr                  string
-	AgentAddr             string
+	AgentPortMin          int
+	AgentPortMax          int
 	AgentTLSCert          string
 	AgentTLSKey           string
 	AgentPublicURL        string
@@ -22,6 +24,7 @@ type Config struct {
 	RefreshTTL            time.Duration
 	AdminUsername         string
 	AdminPassword         string
+	SyncBootstrapPassword bool
 	MigrationsDir         string
 	AllowedOrigin         string
 	SecureCookies         bool
@@ -43,7 +46,8 @@ type Config struct {
 func Load() (Config, error) {
 	cfg := Config{
 		Addr:                  env("SPECTER_ADDR", ":8080"),
-		AgentAddr:             env("SPECTER_AGENT_ADDR", ":8443"),
+		AgentPortMin:          integer("SPECTER_AGENT_PORT_MIN", 8443),
+		AgentPortMax:          integer("SPECTER_AGENT_PORT_MAX", 8453),
 		AgentTLSCert:          os.Getenv("SPECTER_AGENT_TLS_CERT"),
 		AgentTLSKey:           os.Getenv("SPECTER_AGENT_TLS_KEY"),
 		AgentPublicURL:        os.Getenv("SPECTER_AGENT_PUBLIC_URL"),
@@ -54,6 +58,7 @@ func Load() (Config, error) {
 		RefreshTTL:            duration("SPECTER_REFRESH_TTL", 7*24*time.Hour),
 		AdminUsername:         env("SPECTER_ADMIN_USERNAME", "admin"),
 		AdminPassword:         os.Getenv("SPECTER_ADMIN_PASSWORD"),
+		SyncBootstrapPassword: boolean("SPECTER_SYNC_BOOTSTRAP_ADMIN_PASSWORD", false),
 		MigrationsDir:         env("SPECTER_MIGRATIONS_DIR", "migrations"),
 		AllowedOrigin:         env("SPECTER_ALLOWED_ORIGIN", "http://localhost:3000"),
 		SecureCookies:         boolean("SPECTER_SECURE_COOKIES", false),
@@ -76,6 +81,25 @@ func Load() (Config, error) {
 	}
 	if (cfg.AgentTLSCert == "") != (cfg.AgentTLSKey == "") {
 		return Config{}, errors.New("SPECTER_AGENT_TLS_CERT and SPECTER_AGENT_TLS_KEY must be configured together")
+	}
+	if cfg.AgentPortMin < 1024 || cfg.AgentPortMax > 65535 || cfg.AgentPortMin > cfg.AgentPortMax || cfg.AgentPortMax-cfg.AgentPortMin > 1000 {
+		return Config{}, errors.New("SPECTER_AGENT_PORT_MIN/MAX must define a bounded range between 1024 and 65535")
+	}
+	if cfg.AgentPublicURL != "" {
+		parsed, err := url.Parse(cfg.AgentPublicURL)
+		if err != nil || parsed.Scheme != "https" || parsed.Host == "" || (parsed.Path != "" && parsed.Path != "/") || parsed.RawQuery != "" || parsed.Fragment != "" || parsed.User != nil {
+			return Config{}, errors.New("SPECTER_AGENT_PUBLIC_URL must be a root HTTPS URL")
+		}
+		port := 443
+		if parsed.Port() != "" {
+			port, err = strconv.Atoi(parsed.Port())
+			if err != nil {
+				return Config{}, errors.New("SPECTER_AGENT_PUBLIC_URL contains an invalid port")
+			}
+		}
+		if port < cfg.AgentPortMin || port > cfg.AgentPortMax {
+			return Config{}, errors.New("SPECTER_AGENT_PUBLIC_URL port is outside the configured callback range")
+		}
 	}
 	if cfg.S3Endpoint != "" && (cfg.S3AccessKey == "" || cfg.S3SecretKey == "" || cfg.S3Bucket == "") {
 		return Config{}, errors.New("S3 endpoint requires access key, secret key and bucket")
@@ -108,6 +132,18 @@ func boolean(key string, fallback bool) bool {
 		return fallback
 	}
 	parsed, err := strconv.ParseBool(value)
+	if err != nil {
+		return fallback
+	}
+	return parsed
+}
+
+func integer(key string, fallback int) int {
+	value := os.Getenv(key)
+	if value == "" {
+		return fallback
+	}
+	parsed, err := strconv.Atoi(value)
 	if err != nil {
 		return fallback
 	}

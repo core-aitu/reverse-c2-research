@@ -17,6 +17,8 @@ import (
 // that would create a remote shell, deliver phishing, or build/load a payload
 // are deliberately present but fail closed through blockedCapability.
 func (s *Server) compatibilityRoutes() {
+	s.mux.Handle("GET /api/License", s.protected(http.HandlerFunc(removedLicense)))
+	s.mux.Handle("PUT /api/License", s.requireRole("admin", http.HandlerFunc(removedLicense)))
 	s.mux.Handle("GET /api/{controller}/Acme/acme-challenge/{token}", s.protected(http.HandlerFunc(s.acmeChallenge)))
 	s.mux.Handle("GET /api/AcmeAccount", s.protected(s.resourceList("acme-accounts")))
 	s.mux.Handle("PUT /api/AcmeAccount", s.requireRole("admin", s.resourcePut("acme-accounts", "email")))
@@ -24,7 +26,6 @@ func (s *Server) compatibilityRoutes() {
 	s.mux.Handle("PUT /api/AcmeAccount/AcmeAccount/registerdns", s.requireRole("admin", http.HandlerFunc(s.acmeDNSFixture)))
 	s.mux.Handle("PUT /api/AcmeAccount/AcmeAccount/validate", s.requireRole("admin", http.HandlerFunc(s.acmeValidateFixture)))
 
-	s.mux.Handle("PUT /api/Certificates/Certificates/import", s.requireRole("admin", s.blockedCapability("certificate-private-key-import", "store certificate metadata with PUT /api/Certificates")))
 	s.mux.Handle("GET /api/Documentation/embedding-providers", s.protected(http.HandlerFunc(s.embeddingProviders)))
 	s.mux.Handle("GET /api/Events/Events/GetAllEvents", s.protected(http.HandlerFunc(s.allEvents)))
 	s.mux.Handle("GET /api/Settings/Settings/defaultsettings", s.protected(http.HandlerFunc(s.defaultSettings)))
@@ -43,7 +44,7 @@ func (s *Server) compatibilityRoutes() {
 	s.mux.Handle("GET /api/EmailAccounts/Providers", s.protected(http.HandlerFunc(s.emailProviders)))
 	s.mux.Handle("POST /api/EmailAccounts/Register", s.requireRole("admin", s.resourcePut("email-accounts", "")))
 
-	s.mux.Handle("POST /api/tasks/runscript", s.requireRole("admin", s.blockedCapability("agent-script-execution", "use the echo/inventory protocol simulator")))
+	s.mux.Handle("POST /api/tasks/runscript", s.requireRole("admin", http.HandlerFunc(s.runScriptCompatibility)))
 	s.mux.Handle("GET /api/tasks/runscript", s.protected(s.resourceList("legacy-script-tasks")))
 
 	loader := s.blockedCapability("loader-materialization", "inspect pipeline documentation and safe DAG output metadata")
@@ -89,6 +90,10 @@ func (s *Server) compatibilityRoutes() {
 	s.tunnelCompatibilityRoutes()
 	s.webDAVCompatibilityRoutes()
 	s.winRMCompatibilityRoutes()
+}
+
+func removedLicense(w http.ResponseWriter, _ *http.Request) {
+	writeError(w, http.StatusGone, "license management has been removed")
 }
 
 func registerCRUD(s *Server, base, kind, idParameter string) {

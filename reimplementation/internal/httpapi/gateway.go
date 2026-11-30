@@ -1,12 +1,15 @@
 package httpapi
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
@@ -31,8 +34,14 @@ func (s *Server) agentGatewayRoutes() {
 	s.mux.Handle("POST /api/gateway/enrollment-tokens", s.requireRole("admin", http.HandlerFunc(s.createEnrollmentToken)))
 	s.mux.Handle("GET /api/gateway/enrollment-tokens", s.requireRole("admin", http.HandlerFunc(s.enrollmentTokens)))
 	s.mux.Handle("GET /api/gateway/agents", s.protected(http.HandlerFunc(s.gatewayAgents)))
+	// This is a reimplementation-only management extension.  The clean-room
+	// compatibility contract deliberately contains only routes observed in the
+	// original product, so the operator API lives here rather than in that
+	// contract.
+	s.mux.Handle("DELETE /api/gateway/agents/{id}", s.requireRole("admin", http.HandlerFunc(s.deleteGatewayAgent)))
 	s.mux.Handle("GET /api/gateway/listener", s.protected(http.HandlerFunc(s.gatewayListener)))
-	s.mux.Handle("GET /api/gateway/agents/{id}/tasks", s.protected(http.HandlerFunc(s.gatewayAgentTasks)))
+	s.mux.Handle("GET /api/gateway/listener/ca", s.requireRole("admin", http.HandlerFunc(s.gatewayListenerCA)))
+	s.mux.Handle("GET /api/gateway/agents/{id}/tasks", s.requireRole("admin", http.HandlerFunc(s.gatewayAgentTasks)))
 	s.mux.Handle("GET /api/gateway/agents/{id}/tasks/{taskID}", s.requireRole("admin", http.HandlerFunc(s.gatewayTaskDetail)))
 	s.mux.Handle("POST /api/gateway/agents/{id}/tasks", s.requireRole("admin", http.HandlerFunc(s.createGatewayTask)))
 	s.mux.Handle("POST /api/gateway/agents/{id}/tasks/{taskID}/cancel", s.requireRole("admin", http.HandlerFunc(s.cancelGatewayTask)))
@@ -41,17 +50,41 @@ func (s *Server) agentGatewayRoutes() {
 	s.mux.Handle("POST /api/gateway/agents/{id}/{action}", s.requireRole("admin", http.HandlerFunc(s.manageAgentIdentity)))
 }
 
+func (s *Server) gatewayListenerCA(w http.ResponseWriter, _ *http.Request) {
+	if s.cfg.AgentCABundle == "" {
+		writeError(w, http.StatusNotFound, "agent CA bundle is not configured")
+		return
+	}
+	content, err := os.ReadFile(filepath.Clean(s.cfg.AgentCABundle))
+	if err != nil {
+		writeError(w, http.StatusServiceUnavailable, "agent CA bundle is unavailable")
+		return
+	}
+	w.Header().Set("Content-Type", "application/x-pem-file")
+	w.Header().Set("Content-Disposition", `attachment; filename="agent-ca.pem"`)
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Content-Length", strconv.Itoa(len(content)))
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(content)
+}
+
 func (s *Server) gatewayListener(w http.ResponseWriter, _ *http.Request) {
 	tlsConfigured := s.cfg.AgentTLSCert != "" && s.cfg.AgentTLSKey != ""
 	status := "offline"
-	if tlsConfigured && s.cfg.AgentPublicURL != "" {
+	ready := false
+	if listeners, err := s.store.Listeners(context.Background()); err == nil {
+		for _, value := range listeners {
+			ready = ready || value.Runtime
+		}
+	}
+	if tlsConfigured && ready {
 		status = "online"
-	} else if tlsConfigured || s.cfg.AgentPublicURL != "" {
+	} else if tlsConfigured {
 		status = "degraded"
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"endpoint": s.cfg.AgentPublicURL, "address": s.cfg.AgentAddr,
-		"tlsConfigured": tlsConfigured, "ready": status == "online", "status": status,
+		"endpoint": s.cfg.AgentPublicURL, "portMin": s.cfg.AgentPortMin, "portMax": s.cfg.AgentPortMax,
+		"tlsConfigured": tlsConfigured, "ready": ready, "status": status,
 	})
 }
 
@@ -501,7 +534,9 @@ func (s *Server) gatewayAgents(w http.ResponseWriter, r *http.Request) {
 			grace = 5 * time.Second
 		}
 		health := "online"
-		if !identity.Enabled || identity.RevokedAt != nil || now.After(next.Add(3*grace)) {
+		if identity.LastSequence == 0 && identity.Enabled && identity.RevokedAt == nil {
+			health = "pending"
+		} else if !identity.Enabled || identity.RevokedAt != nil || now.After(next.Add(3*grace)) {
 			health = "offline"
 		} else if now.After(next.Add(grace)) {
 			health = "degraded"
@@ -525,14 +560,62 @@ func (s *Server) gatewayAgentTasks(w http.ResponseWriter, r *http.Request) {
 }
 
 func operationalGatewayTask(task domain.GatewayTask) domain.GatewayTaskOperationalView {
-	view := domain.GatewayTaskOperationalView{ID: task.ID, AgentID: task.AgentID, CorrelationID: task.ID, Version: task.Version, IdempotencyKey: task.IdempotencyKey, Kind: task.Kind, Status: task.Status, LeaseUntil: task.LeaseUntil, Deadline: task.Deadline, TimeoutMS: task.TimeoutMS, CancelRequestedAt: task.CancelRequestedAt, StartedAt: task.StartedAt, DispatchCount: task.DispatchCount, CreatedAt: task.CreatedAt, CompletedAt: task.CompletedAt}
+	view := domain.GatewayTaskOperationalView{ID: task.ID, AgentID: task.AgentID, CorrelationID: task.ID, Version: task.Version, IdempotencyKey: task.IdempotencyKey, Kind: task.Kind, Summary: gatewayTaskSummary(task), Status: task.Status, LeaseUntil: task.LeaseUntil, Deadline: task.Deadline, TimeoutMS: task.TimeoutMS, CancelRequestedAt: task.CancelRequestedAt, StartedAt: task.StartedAt, DispatchCount: task.DispatchCount, CreatedAt: task.CreatedAt, CompletedAt: task.CompletedAt}
 	if task.DispatchCount > 1 {
 		view.Retries = task.DispatchCount - 1
 	}
 	if task.ErrorCode != "" {
 		view.Error = &domain.GatewayTaskErrorView{Code: task.ErrorCode, Message: task.ErrorMessage, Retryable: task.ErrorRetryable}
 	}
+	if len(task.Result) > 0 {
+		var result struct {
+			ExitCode    *int   `json:"exitCode"`
+			DurationMS  *int64 `json:"durationMs"`
+			StdoutBytes int64  `json:"stdoutBytes"`
+			StderrBytes int64  `json:"stderrBytes"`
+			Truncated   bool   `json:"truncated"`
+		}
+		if json.Unmarshal(task.Result, &result) == nil {
+			view.ExitCode, view.DurationMS = result.ExitCode, result.DurationMS
+			view.StdoutBytes, view.StderrBytes, view.Truncated = result.StdoutBytes, result.StderrBytes, result.Truncated
+		}
+	}
 	return view
+}
+
+func gatewayTaskSummary(task domain.GatewayTask) string {
+	var value struct {
+		Interpreter string   `json:"interpreter"`
+		Command     string   `json:"command"`
+		Executable  string   `json:"executable"`
+		Args        []string `json:"args"`
+		Path        string   `json:"path"`
+		Value       string   `json:"value"`
+		DurationMS  int64    `json:"durationMs"`
+	}
+	_ = json.Unmarshal(task.Payload, &value)
+	var summary string
+	switch task.Kind {
+	case "shell":
+		summary = value.Interpreter + "> " + value.Command
+	case "exec":
+		summary = strings.TrimSpace(value.Executable + " " + strings.Join(value.Args, " "))
+	case "file-download":
+		summary = "download " + value.Path
+	case "echo":
+		summary = "echo " + value.Value
+	case "system-info":
+		summary = "system information"
+	case "sleep":
+		summary = "sleep " + strconv.FormatInt(value.DurationMS, 10) + " ms"
+	default:
+		summary = task.Kind
+	}
+	summary = strings.Join(strings.Fields(summary), " ")
+	if len(summary) > 180 {
+		summary = summary[:177] + "..."
+	}
+	return summary
 }
 
 func (s *Server) createGatewayTask(w http.ResponseWriter, r *http.Request) {
@@ -635,6 +718,23 @@ func (s *Server) manageAgentIdentity(w http.ResponseWriter, r *http.Request) {
 		response["identity"] = identity
 	}
 	writeJSON(w, http.StatusOK, response)
+}
+
+func (s *Server) deleteGatewayAgent(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if err := s.store.DeleteAgentIdentity(r.Context(), id); errors.Is(err, store.ErrNotFound) {
+		writeError(w, http.StatusNotFound, "agent identity not found")
+		return
+	} else if err != nil {
+		s.internalError(w, err)
+		return
+	}
+	s.agentMu.Lock()
+	delete(s.agentActive, id)
+	delete(s.agentLast, id)
+	s.agentMu.Unlock()
+	s.audit(r.Context(), principal(r).Username, "AgentDeleted", id, "identity, tasks and transfer records deleted")
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func secureToken() (string, error) {

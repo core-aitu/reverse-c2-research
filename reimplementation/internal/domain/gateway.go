@@ -75,6 +75,7 @@ type GatewayTaskOperationalView struct {
 	Version           uint16                `json:"version"`
 	IdempotencyKey    string                `json:"idempotencyKey"`
 	Kind              string                `json:"kind"`
+	Summary           string                `json:"summary"`
 	Status            string                `json:"status"`
 	LeaseUntil        *time.Time            `json:"leaseUntil,omitempty"`
 	Deadline          time.Time             `json:"deadline"`
@@ -83,6 +84,11 @@ type GatewayTaskOperationalView struct {
 	StartedAt         *time.Time            `json:"startedAt,omitempty"`
 	DispatchCount     int                   `json:"dispatchCount"`
 	Retries           int                   `json:"retries"`
+	ExitCode          *int                  `json:"exitCode,omitempty"`
+	DurationMS        *int64                `json:"durationMs,omitempty"`
+	StdoutBytes       int64                 `json:"stdoutBytes"`
+	StderrBytes       int64                 `json:"stderrBytes"`
+	Truncated         bool                  `json:"truncated"`
 	Error             *GatewayTaskErrorView `json:"error,omitempty"`
 	CreatedAt         time.Time             `json:"createdAt"`
 	CompletedAt       *time.Time            `json:"completedAt,omitempty"`

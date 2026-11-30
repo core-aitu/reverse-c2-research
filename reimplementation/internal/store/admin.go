@@ -319,35 +319,6 @@ func (s *Store) ArtifactContent(ctx context.Context, host, name string) ([]byte,
 	return content, value, err
 }
 
-func (s *Store) License(ctx context.Context) (domain.LicenseValidationInfoEx, error) {
-	var email, digest, hint string
-	err := s.pool.QueryRow(ctx, "SELECT email,key_digest,key_hint FROM app_license_state WHERE singleton=true").Scan(&email, &digest, &hint)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return domain.LicenseValidationInfoEx{}, ErrNotFound
-	}
-	value := domain.LicenseValidationInfoEx{Key: hint, Success: false, License: "unvalidated-clean-room-metadata",
-		ItemID: "research", ItemName: "SpecterInsight clean-room reimplementation", Checksum: digest,
-		Expires: time.Unix(0, 0).UTC(), CustomerEmail: email, LicenseLimit: "0", SiteCount: "0", ActivationsLeft: "0"}
-	return value, err
-}
-
-func (s *Store) PutLicense(ctx context.Context, value domain.LicenseInfo) (domain.LicenseValidationInfoEx, error) {
-	if len(value.Email) > 320 || len(value.Key) < 8 || len(value.Key) > 4096 || !strings.Contains(value.Email, "@") {
-		return domain.LicenseValidationInfoEx{}, errors.New("invalid license metadata")
-	}
-	digest := sha256.Sum256([]byte(value.Key))
-	hint := value.Key
-	if len(hint) > 8 {
-		hint = hint[:4] + "…" + hint[len(hint)-4:]
-	}
-	_, err := s.pool.Exec(ctx, `UPDATE app_license_state SET email=$1,key_digest=$2,key_hint=$3,updated_at=now() WHERE singleton=true`,
-		value.Email, hex.EncodeToString(digest[:]), hint)
-	if err != nil {
-		return domain.LicenseValidationInfoEx{}, err
-	}
-	return s.License(ctx)
-}
-
 func (s *Store) Version(ctx context.Context) (domain.SerializableVersion, error) {
 	var value domain.SerializableVersion
 	err := s.pool.QueryRow(ctx, "SELECT major,minor,build,revision FROM app_update_state WHERE singleton=true").

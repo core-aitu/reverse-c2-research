@@ -19,6 +19,27 @@ import (
 	"github.com/research/specter-reimplementation/internal/gateway"
 )
 
+func TestMemoryStateDoesNotCreateSidecar(t *testing.T) {
+	statePath := filepath.Join(t.TempDir(), "must-not-exist.json")
+	client, err := New(Config{
+		Endpoint: "https://gateway.example.test", IdentityToken: "embedded-identity", AgentID: "agent-memory", Name: "memory",
+		StatePath: statePath, MemoryState: true, Interval: time.Second, BatchSize: 1, HTTPClient: &http.Client{},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := client.state.Sequence
+	if _, err = client.nextSequence(); err != nil {
+		t.Fatal(err)
+	}
+	if client.state.Sequence <= before {
+		t.Fatal("memory sequence did not advance")
+	}
+	if _, err = os.Stat(statePath); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("memory-state beacon created a sidecar: %v", err)
+	}
+}
+
 type closeTrackingTransport struct {
 	mu     sync.Mutex
 	closed bool

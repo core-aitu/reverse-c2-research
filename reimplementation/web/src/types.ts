@@ -98,8 +98,9 @@ export type PipelineDefinition = {
   description: string;
   definition: {
     version: number;
-    nodes: Array<{ id: string; type: string; dependsOn: string[]; value?: string }>;
-    outputs: string[];
+    nodes?: Array<{ id: string; type: string; dependsOn: string[]; value?: string }>;
+    outputs?: string[];
+    steps?: Array<{ type: "append-random" | "append-hex"; bytes?: number; hex?: string }>;
   };
   enabled: boolean;
   createdAt: string;
@@ -143,7 +144,7 @@ export type RealAgent = {
   firstSeen: string;
   lastCheckin: string;
   nextExpectedCheckin: string;
-  health: "online" | "degraded" | "offline";
+  health: "online" | "degraded" | "offline" | "pending";
   intervalMs: number;
   lastSequence: number;
   lastCursor: number;
@@ -151,7 +152,8 @@ export type RealAgent = {
 
 export type GatewayListener = {
   endpoint: string;
-  address: string;
+  portMin: number;
+  portMax: number;
   tlsConfigured: boolean;
   ready: boolean;
   status: "online" | "degraded" | "offline";
@@ -164,6 +166,7 @@ export type GatewayTaskView = {
   version: number;
   idempotencyKey: string;
   kind: "echo" | "system-info" | "sleep" | "exec" | "shell" | "file-download";
+  summary: string;
   status: "queued" | "leased" | "running" | "completed" | "failed" | "cancelled";
   leaseUntil?: string;
   deadline: string;
@@ -172,6 +175,11 @@ export type GatewayTaskView = {
   startedAt?: string;
   dispatchCount: number;
   retries: number;
+  exitCode?: number;
+  durationMs?: number;
+  stdoutBytes: number;
+  stderrBytes: number;
+  truncated: boolean;
   error?: { code: string; message: string; retryable: boolean };
   createdAt: string;
   completedAt?: string;
@@ -289,7 +297,9 @@ export type Listener = {
   prefix: string;
   enabled: boolean;
   certificateName: string;
-  webDavPath: string;
+  runtime: boolean;
+  status: "online" | "starting" | "disabled" | "error";
+  runtimeError: string;
 };
 
 export type CertificateInfo = {
@@ -302,6 +312,8 @@ export type CertificateInfo = {
   commonName: string;
   start: string;
   end: string;
+  fingerprintSha256: string;
+  hasPrivateKey: boolean;
 };
 
 export type SpecterModule = {
@@ -363,7 +375,6 @@ export type ArtifactContentInfo = ArtifactInfo & { sha256: string; mediaType: st
 export type SerializableVersion = { major: number; minor: number; build: number; revision: number };
 export type UpdateJobInfo = { version: SerializableVersion; status: string; statusDescription: string; lastUpdateResult: string; progress: number };
 export type UpdatePackageInfo = { version: SerializableVersion; sha256: string; mediaType: string; length: number; active: boolean; createdAt: string };
-export type LicenseValidation = { key: string; success: boolean; license: string; checksum: string; expires: string; customer_email: string };
 export type CapabilityDefinition = { id: string; group: string; title: string; state: "registered" | "fixture" | "implemented" | "runtime-verified" | "evidence-blocked"; routes: string[]; evidence?: string };
 export type NetHost = { hostId: string; hostname: string; domain: string; osName: string; osVersion: string; osArchitecture: string; cidrNetwork: string; firstSeen: string; lastSeen: string };
 export type NetHostIpAddress = { ipId: string; hostId: string; ipAddress: string; isPrimary: boolean; interfaceName: string; macAddress: string; vendor: string };

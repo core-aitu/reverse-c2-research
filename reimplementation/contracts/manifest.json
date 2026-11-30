@@ -846,9 +846,7 @@
       "returnType": "LicenseValidationInfoEx",
       "parameters": "",
       "queryParameters": [],
-      "successStatuses": [
-        200
-      ],
+      "successStatuses": [200],
       "auth": "required-by-reimplementation"
     },
     {
@@ -858,9 +856,7 @@
       "returnType": "LicenseValidationInfoEx",
       "parameters": "LicenseInfo body",
       "queryParameters": [],
-      "successStatuses": [
-        200
-      ],
+      "successStatuses": [200],
       "auth": "required-by-reimplementation"
     },
     {

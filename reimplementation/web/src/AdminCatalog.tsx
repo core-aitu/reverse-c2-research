@@ -1,6 +1,6 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { useAuth } from "./auth";
-import type { ArtifactInfo, LicenseValidation, SerializableVersion, UpdateJobInfo, UpdatePackageInfo } from "./types";
+import type { ArtifactInfo, SerializableVersion, UpdateJobInfo, UpdatePackageInfo } from "./types";
 
 export function ArtifactsScreen() {
   const { request, download } = useAuth(); const [values, setValues] = useState<ArtifactInfo[]>([]); const [error, setError] = useState("");
@@ -20,14 +20,6 @@ export function UpdatesScreen() {
   async function save() { try { saveBlob(await download("/api/Updates/Updates/client"), `specter-client-${version ? versionText(version) : "update"}.pkg`); } catch (cause) { setError(message(cause)); } }
   async function remove(value: UpdatePackageInfo) { await request(`/api/updates/packages/${encodeURIComponent(versionText(value.version))}`, { method: "DELETE" }); await load(); }
   return <section className="panel"><div className="panel-title"><div><h2>Verified update packages</h2><p>SHA-256 checked package staging and bounded legacy downloads; installation remains a separate worker concern.</p></div><span className="badge success">{version ? versionText(version) : "loading"}</span></div><form className="inline-form" onSubmit={upload}><label>Version<input name="version" required pattern="[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+" placeholder="7.0.1.0" /></label><label className="wide">Package (max 32 MiB)<input name="package" type="file" required /></label><button className="primary">Stage package</button></form>{error && <div className="state error">{error}</div>}<pre>{JSON.stringify(status, null, 2)}</pre><div className="button-row"><button className="primary" onClick={async () => { await request("/api/Updates", { method: "POST" }); await load(); }}>Check package catalog</button>{packages.some(value => value.active) && <button className="secondary" onClick={save}>Download active package</button>}</div><div className="resource-grid">{packages.map(value => <article className="resource-card" key={versionText(value.version)}><div><span className={`badge ${value.active ? "success" : ""}`}>{value.active ? "active" : "stored"}</span><small>{value.length} bytes</small></div><h3>{versionText(value.version)}</h3><p>{value.mediaType}</p><code>{value.sha256}</code><footer><time>{new Date(value.createdAt).toLocaleString()}</time><button className="danger-link" onClick={() => remove(value)}>Delete</button></footer></article>)}</div></section>;
-}
-
-export function LicenseScreen() {
-  const { request } = useAuth(); const [value, setValue] = useState<LicenseValidation | null>(null); const [error, setError] = useState("");
-  const load = useCallback(() => request<LicenseValidation>("/api/License").then(setValue), [request]);
-  useEffect(() => { void load().catch((cause) => setError(message(cause))); }, [load]);
-  async function save(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const data = new FormData(event.currentTarget); try { setValue(await request<LicenseValidation>("/api/License", { method: "PUT", body: JSON.stringify({ email: String(data.get("email")), key: String(data.get("key")) }) })); event.currentTarget.reset(); } catch (cause) { setError(message(cause)); } }
-  return <section className="panel narrow"><div className="panel-title"><div><h2>License metadata</h2><p>Keys are stored only as SHA-256 plus a masked hint and are never sent to a vendor.</p></div><span className="badge">unvalidated</span></div><form className="form-grid" onSubmit={save}><label>Email<input name="email" type="email" required /></label><label>Key<input name="key" type="password" minLength={8} required /></label><button className="primary">Store digest</button></form>{error && <div className="state error">{error}</div>}<pre>{JSON.stringify(value, null, 2)}</pre></section>;
 }
 
 function message(cause: unknown) { return cause instanceof Error ? cause.message : "Request failed"; }

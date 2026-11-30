@@ -11,6 +11,7 @@ import (
 const (
 	processSetQuota  = 0x0100
 	processTerminate = 0x0001
+	createNoWindow   = 0x08000000
 )
 
 var (
@@ -23,7 +24,12 @@ var (
 
 type processTree struct{ job syscall.Handle }
 
-func prepareProcess(command *exec.Cmd) {}
+func prepareProcess(command *exec.Cmd) {
+	// A release beacon is linked as a GUI-subsystem process so it has no
+	// console of its own. Keep cmd.exe, PowerShell and direct console programs
+	// attached only to their redirected pipes instead of flashing a new window.
+	command.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: createNoWindow}
+}
 
 func attachProcess(command *exec.Cmd) (*processTree, error) {
 	job, _, createErr := createJobObjectW.Call(0, 0)

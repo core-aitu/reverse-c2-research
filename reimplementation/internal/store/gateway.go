@@ -93,6 +93,21 @@ func (s *Store) EnrollAgent(ctx context.Context, enrollmentToken, id, name, iden
 	return value, nil
 }
 
+func (s *Store) ProvisionAgent(ctx context.Context, id, name, identity string, metadata json.RawMessage) (domain.AgentIdentity, error) {
+	var value domain.AgentIdentity
+	err := s.pool.QueryRow(ctx, `INSERT INTO app_agent_identities(id,name,identity_hash,metadata) VALUES($1,$2,$3,$4)
+		RETURNING id,name,generation,enabled,revoked_at,metadata,last_sequence,last_cursor,first_seen,last_checkin`, id, name, tokenDigest(identity), metadata).Scan(&value.ID, &value.Name, &value.Generation, &value.Enabled, &value.RevokedAt, &value.Metadata, &value.LastSequence, &value.LastCursor, &value.FirstSeen, &value.LastCheckin)
+	return value, err
+}
+
+func (s *Store) DeleteAgentIdentity(ctx context.Context, id string) error {
+	command, err := s.pool.Exec(ctx, `DELETE FROM app_agent_identities WHERE id=$1`, id)
+	if err == nil && command.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return err
+}
+
 func (s *Store) AuthenticateAgent(ctx context.Context, identity string) (domain.AgentIdentity, error) {
 	var value domain.AgentIdentity
 	err := s.pool.QueryRow(ctx, `SELECT id,name,generation,enabled,revoked_at,metadata,last_sequence,last_cursor,first_seen,last_checkin

@@ -6,8 +6,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net"
 	"net/url"
-	"path"
+	"strconv"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
@@ -37,6 +38,33 @@ func (s *Store) Scripts(ctx context.Context) ([]domain.SpecterScript, error) {
 		values = append(values, value)
 	}
 	return values, rows.Err()
+}
+
+func (s *Store) Script(ctx context.Context, identifier string) (domain.SpecterScript, error) {
+	var value domain.SpecterScript
+	err := s.pool.QueryRow(ctx, `SELECT scriptid,name,description,documentation,scriptblock,version,ispremium,enabled
+		FROM script WHERE scriptid=$1`, identifier).Scan(&value.Identifier, &value.Name, &value.Description,
+		&value.Documentation, &value.ScriptBlock, &value.Version, &value.IsPremium, &value.Enabled)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain.SpecterScript{}, ErrNotFound
+	}
+	if err != nil {
+		return domain.SpecterScript{}, err
+	}
+	rows, labelsErr := s.pool.Query(ctx, `SELECT l.name FROM label l JOIN scriptlabel sl ON sl.fkey_labelid=l.id
+		JOIN script s ON s.id=sl.fkey_scriptid WHERE s.scriptid=$1 ORDER BY l.name`, identifier)
+	if labelsErr != nil {
+		return domain.SpecterScript{}, labelsErr
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var label string
+		if scanErr := rows.Scan(&label); scanErr != nil {
+			return domain.SpecterScript{}, scanErr
+		}
+		value.Labels = append(value.Labels, label)
+	}
+	return value, rows.Err()
 }
 
 func (s *Store) PutScript(ctx context.Context, value domain.SpecterScript) error {
@@ -193,7 +221,7 @@ func nonEmptyLineCount(content string) int {
 }
 
 func (s *Store) Listeners(ctx context.Context) ([]domain.Listener, error) {
-	rows, err := s.pool.Query(ctx, `SELECT prefix,enabled,certificatename,COALESCE(webdavpath,'') FROM listener ORDER BY prefix`)
+	rows, err := s.pool.Query(ctx, `SELECT prefix,enabled,certificatename,runtime_status,runtime_error FROM listener ORDER BY prefix`)
 	if err != nil {
 		return nil, err
 	}
@@ -201,25 +229,42 @@ func (s *Store) Listeners(ctx context.Context) ([]domain.Listener, error) {
 	values := []domain.Listener{}
 	for rows.Next() {
 		var value domain.Listener
-		if err := rows.Scan(&value.Prefix, &value.Enabled, &value.CertificateName, &value.WebDavPath); err != nil {
+		if err := rows.Scan(&value.Prefix, &value.Enabled, &value.CertificateName, &value.Status, &value.RuntimeError); err != nil {
 			return nil, err
 		}
+		value.Runtime = value.Enabled && value.Status == "online"
 		values = append(values, value)
 	}
 	return values, rows.Err()
 }
 
 func (s *Store) CreateListener(ctx context.Context, request domain.AddHTTPListenerRequest) error {
-	if err := validateListener(request.Prefix, request.CertificateName, request.WebDavPath); err != nil {
+	if err := validateListener(request.Prefix, request.CertificateName); err != nil {
 		return err
 	}
-	_, err := s.pool.Exec(ctx, `INSERT INTO listener(prefix,enabled,certificatename,webdavpath) VALUES($1,true,$2,NULLIF($3,''))`,
-		request.Prefix, request.CertificateName, request.WebDavPath)
-	return err
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	if _, err = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, request.CertificateName); err != nil {
+		return err
+	}
+	var material bool
+	if err = tx.QueryRow(ctx, `SELECT certificate_pem IS NOT NULL AND private_key_pem IS NOT NULL
+		FROM app_certificates WHERE name=$1`, request.CertificateName).Scan(&material); err != nil || !material {
+		return errors.New("listener certificate does not contain TLS material")
+	}
+	if _, err = tx.Exec(ctx, `INSERT INTO listener(prefix,enabled,certificatename,webdavpath,runtime_status,runtime_error) VALUES($1,true,$2,NULL,'starting','')`,
+		request.Prefix, request.CertificateName); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
 }
 
 func (s *Store) UpdateListener(ctx context.Context, request domain.UpdateListenerRequest) error {
-	command, err := s.pool.Exec(ctx, "UPDATE listener SET enabled=$2 WHERE prefix=$1", request.Prefix, request.Enabled)
+	command, err := s.pool.Exec(ctx, `UPDATE listener SET enabled=$2,updated_at=now(),
+		runtime_status=CASE WHEN $2 THEN 'starting' ELSE 'disabled' END,runtime_error='' WHERE prefix=$1`, request.Prefix, request.Enabled)
 	if err == nil && command.RowsAffected() == 0 {
 		return ErrNotFound
 	}
@@ -234,36 +279,24 @@ func (s *Store) DeleteListener(ctx context.Context, prefix string) error {
 	return err
 }
 
-func validateListener(prefix, certificateName, webDAVPath string) error {
-	if prefix == "" || len(prefix) > 2048 || len(certificateName) > 256 || len(webDAVPath) > 2048 {
+func validateListener(prefix, certificateName string) error {
+	if prefix == "" || len(prefix) > 2048 || len(certificateName) > 256 {
 		return errors.New("invalid listener")
 	}
 	parsed, err := url.ParseRequestURI(prefix)
 	if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" ||
-		parsed.User != nil || parsed.RawQuery != "" || parsed.Fragment != "" || !strings.HasSuffix(parsed.Path, "/") || hasParentSegment(parsed.Path) {
-		return errors.New("listener prefix must be an absolute http(s) URL without traversal, credentials, query, or fragment")
+		parsed.User != nil || parsed.RawQuery != "" || parsed.Fragment != "" || parsed.Path != "/" {
+		return errors.New("listener prefix must be a root http(s) URL without traversal, credentials, query, or fragment")
 	}
-	if parsed.Scheme == "https" && strings.TrimSpace(certificateName) == "" {
+	if parsed.Scheme != "https" || strings.TrimSpace(certificateName) == "" {
 		return errors.New("https listener requires a certificate name")
-	}
-	if webDAVPath != "" && (!strings.HasPrefix(webDAVPath, "/") || path.Clean(webDAVPath) != webDAVPath || hasParentSegment(webDAVPath)) {
-		return errors.New("invalid WebDAV path")
 	}
 	return nil
 }
 
-func hasParentSegment(value string) bool {
-	for _, segment := range strings.Split(value, "/") {
-		if segment == ".." {
-			return true
-		}
-	}
-	return false
-}
-
 func (s *Store) Certificates(ctx context.Context) ([]domain.CertificateInfo, error) {
 	rows, err := s.pool.Query(ctx, `SELECT name,country,state,locality,organization,organizational_unit,
-		common_name,valid_from,valid_until FROM app_certificates ORDER BY name`)
+		common_name,valid_from,valid_until,fingerprint_sha256,private_key_pem IS NOT NULL FROM app_certificates ORDER BY name`)
 	if err != nil {
 		return nil, err
 	}
@@ -272,7 +305,7 @@ func (s *Store) Certificates(ctx context.Context) ([]domain.CertificateInfo, err
 	for rows.Next() {
 		var value domain.CertificateInfo
 		if err := rows.Scan(&value.Name, &value.Country, &value.State, &value.Locality, &value.Organization,
-			&value.OrganizationalUnit, &value.CommonName, &value.Start, &value.End); err != nil {
+			&value.OrganizationalUnit, &value.CommonName, &value.Start, &value.End, &value.FingerprintSHA256, &value.HasPrivateKey); err != nil {
 			return nil, err
 		}
 		values = append(values, value)
@@ -280,27 +313,174 @@ func (s *Store) Certificates(ctx context.Context) ([]domain.CertificateInfo, err
 	return values, rows.Err()
 }
 
-func (s *Store) PutCertificate(ctx context.Context, value domain.CertificateInfo) error {
-	if value.Name == "" || len(value.Name) > 256 || value.CommonName == "" || len(value.CommonName) > 512 ||
-		value.Start.IsZero() || !value.End.After(value.Start) {
-		return errors.New("invalid certificate metadata")
+func (s *Store) PutCertificateMaterial(ctx context.Context, value domain.CertificateInfo, certificatePEM, privateKeyPEM []byte) error {
+	if value.Name == "" || len(value.Name) > 256 || value.CommonName == "" || !value.End.After(value.Start) ||
+		len(certificatePEM) == 0 || len(certificatePEM) > 1<<20 || len(privateKeyPEM) == 0 || len(privateKeyPEM) > 1<<20 || len(value.FingerprintSHA256) != 64 {
+		return errors.New("invalid certificate material")
 	}
 	_, err := s.pool.Exec(ctx, `INSERT INTO app_certificates(name,country,state,locality,organization,
-		organizational_unit,common_name,valid_from,valid_until) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)
+		organizational_unit,common_name,valid_from,valid_until,certificate_pem,private_key_pem,fingerprint_sha256)
+		VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
 		ON CONFLICT(name) DO UPDATE SET country=excluded.country,state=excluded.state,locality=excluded.locality,
 		organization=excluded.organization,organizational_unit=excluded.organizational_unit,
-		common_name=excluded.common_name,valid_from=excluded.valid_from,valid_until=excluded.valid_until`,
-		value.Name, value.Country, value.State, value.Locality, value.Organization, value.OrganizationalUnit,
-		value.CommonName, value.Start, value.End)
+		common_name=excluded.common_name,valid_from=excluded.valid_from,valid_until=excluded.valid_until,
+		certificate_pem=excluded.certificate_pem,private_key_pem=excluded.private_key_pem,
+		fingerprint_sha256=excluded.fingerprint_sha256`, value.Name, value.Country, value.State, value.Locality,
+		value.Organization, value.OrganizationalUnit, value.CommonName, value.Start, value.End,
+		certificatePEM, privateKeyPEM, value.FingerprintSHA256)
 	return err
 }
 
+func (s *Store) CertificateMaterial(ctx context.Context, name string) ([]byte, []byte, error) {
+	var certificatePEM, privateKeyPEM []byte
+	err := s.pool.QueryRow(ctx, `SELECT certificate_pem,private_key_pem FROM app_certificates WHERE name=$1`, name).Scan(&certificatePEM, &privateKeyPEM)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil, ErrNotFound
+	}
+	if err == nil && (len(certificatePEM) == 0 || len(privateKeyPEM) == 0) {
+		return nil, nil, errors.New("certificate has no private key material")
+	}
+	return certificatePEM, privateKeyPEM, err
+}
+
+func (s *Store) Listener(ctx context.Context, prefix string) (domain.Listener, error) {
+	var value domain.Listener
+	err := s.pool.QueryRow(ctx, `SELECT prefix,enabled,certificatename,runtime_status,runtime_error FROM listener WHERE prefix=$1`, prefix).
+		Scan(&value.Prefix, &value.Enabled, &value.CertificateName, &value.Status, &value.RuntimeError)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain.Listener{}, ErrNotFound
+	}
+	value.Runtime = value.Enabled && value.Status == "online"
+	return value, err
+}
+
+func (s *Store) EnabledListenerForHost(ctx context.Context, host string) (domain.Listener, error) {
+	rows, err := s.Listeners(ctx)
+	if err != nil {
+		return domain.Listener{}, err
+	}
+	for _, value := range rows {
+		parsed, parseErr := url.Parse(value.Prefix)
+		if parseErr == nil && value.Enabled && value.Runtime && strings.EqualFold(canonicalURLHost(parsed), canonicalRequestHost(host, parsed.Scheme)) {
+			return value, nil
+		}
+	}
+	return domain.Listener{}, ErrNotFound
+}
+
+func (s *Store) EnabledListenerForServerNameAndPort(ctx context.Context, serverName string, port int) (domain.Listener, error) {
+	rows, err := s.Listeners(ctx)
+	if err != nil {
+		return domain.Listener{}, err
+	}
+	for _, value := range rows {
+		parsed, parseErr := url.Parse(value.Prefix)
+		listenerPort, portErr := effectiveListenerPort(parsed)
+		if parseErr == nil && portErr == nil && listenerPort == port && value.Enabled && strings.EqualFold(parsed.Hostname(), serverName) {
+			return value, nil
+		}
+	}
+	return domain.Listener{}, ErrNotFound
+}
+
+func (s *Store) FirstEnabledListenerForPort(ctx context.Context, port int) (domain.Listener, error) {
+	values, err := s.Listeners(ctx)
+	if err != nil {
+		return domain.Listener{}, err
+	}
+	var fallback *domain.Listener
+	for _, value := range values {
+		parsed, parseErr := url.Parse(value.Prefix)
+		listenerPort, portErr := effectiveListenerPort(parsed)
+		if parseErr == nil && portErr == nil && listenerPort == port && value.Enabled {
+			if net.ParseIP(parsed.Hostname()) != nil {
+				return value, nil
+			}
+			if fallback == nil {
+				copy := value
+				fallback = &copy
+			}
+		}
+	}
+	if fallback != nil {
+		return *fallback, nil
+	}
+	return domain.Listener{}, ErrNotFound
+}
+
+func (s *Store) EnsureRuntimeListener(ctx context.Context, prefix, certificateName string) error {
+	if err := validateListener(prefix, certificateName); err != nil {
+		return err
+	}
+	_, err := s.pool.Exec(ctx, `INSERT INTO listener(prefix,enabled,certificatename,webdavpath,runtime_status,runtime_error)
+		VALUES($1,true,$2,NULL,'starting','') ON CONFLICT(prefix) DO UPDATE SET certificatename=excluded.certificatename,updated_at=now(),
+		runtime_status=CASE WHEN listener.enabled THEN 'starting' ELSE 'disabled' END,runtime_error=''`,
+		prefix, certificateName)
+	return err
+}
+
+func (s *Store) SetListenerRuntime(ctx context.Context, prefix, status, runtimeError string) error {
+	if status != "starting" && status != "online" && status != "disabled" && status != "error" {
+		return errors.New("invalid listener runtime status")
+	}
+	if len(runtimeError) > 2048 {
+		runtimeError = runtimeError[:2048]
+	}
+	_, err := s.pool.Exec(ctx, `UPDATE listener SET runtime_status=$2,runtime_error=$3,updated_at=now()
+		WHERE prefix=$1 AND (runtime_status IS DISTINCT FROM $2 OR runtime_error IS DISTINCT FROM $3)`, prefix, status, runtimeError)
+	return err
+}
+
+func effectiveListenerPort(parsed *url.URL) (int, error) {
+	if parsed == nil {
+		return 0, errors.New("invalid listener URL")
+	}
+	if parsed.Port() != "" {
+		return strconv.Atoi(parsed.Port())
+	}
+	if parsed.Scheme == "https" {
+		return 443, nil
+	}
+	return 80, nil
+}
+
+func canonicalURLHost(parsed *url.URL) string {
+	port, _ := effectiveListenerPort(parsed)
+	return strings.ToLower(parsed.Hostname()) + ":" + strconv.Itoa(port)
+}
+
+func canonicalRequestHost(host, scheme string) string {
+	parsed, err := url.Parse(scheme + "://" + host)
+	if err != nil {
+		return ""
+	}
+	return canonicalURLHost(parsed)
+}
+
 func (s *Store) DeleteCertificate(ctx context.Context, name string) error {
-	command, err := s.pool.Exec(ctx, "DELETE FROM app_certificates WHERE name=$1", name)
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	if _, err = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, name); err != nil {
+		return err
+	}
+	var inUse bool
+	if err = tx.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM listener WHERE certificatename=$1)", name).Scan(&inUse); err != nil {
+		return err
+	}
+	if inUse {
+		return ErrInUse
+	}
+	command, err := tx.Exec(ctx, "DELETE FROM app_certificates WHERE name=$1", name)
 	if err == nil && command.RowsAffected() == 0 {
 		return ErrNotFound
 	}
-	return err
+	if err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
 }
 
 func (s *Store) Modules(ctx context.Context) ([]domain.SpecterModuleInfo, error) {
@@ -320,14 +500,14 @@ func (s *Store) Modules(ctx context.Context) ([]domain.SpecterModuleInfo, error)
 	return values, rows.Err()
 }
 
-func (s *Store) PutModule(ctx context.Context, name string, content []byte, digest string) error {
-	if strings.TrimSpace(name) == "" || len(name) > 256 || len(content) == 0 || len(content) > 4<<20 || len(digest) != 64 {
-		return errors.New("invalid module blob")
+func (s *Store) PutModule(ctx context.Context, name, version string, content []byte, digest string) error {
+	if strings.TrimSpace(name) == "" || len(name) > 256 || strings.TrimSpace(version) == "" || len(version) > 64 || len(content) == 0 || len(content) > 48<<10 || len(digest) != 64 {
+		return errors.New("invalid PowerShell module")
 	}
 	_, err := s.pool.Exec(ctx, `INSERT INTO app_modules(name,version,runtime_version,cmdlets,content_sha256,content)
-		VALUES($1,'opaque','not-inspected','{}',$2,$3)
+		VALUES($1,$2,'PowerShell','{}',$3,$4)
 		ON CONFLICT(name) DO UPDATE SET content_sha256=excluded.content_sha256,content=excluded.content,
-		version=excluded.version,runtime_version=excluded.runtime_version,cmdlets=excluded.cmdlets,updated_at=now()`, name, digest, content)
+		version=excluded.version,runtime_version=excluded.runtime_version,cmdlets=excluded.cmdlets,updated_at=now()`, name, version, digest, content)
 	return err
 }
 

@@ -19,9 +19,6 @@ func (s *Server) adminCatalogRoutes() {
 	s.mux.Handle("DELETE /api/Artifacts/Artifacts/{host}/{name}", s.requireRole("admin", http.HandlerFunc(s.deleteArtifact)))
 	s.mux.Handle("PUT /api/artifacts/content/{host}/{name}", s.requireRole("admin", http.HandlerFunc(s.putArtifactContent)))
 
-	s.mux.Handle("GET /api/License", s.protected(http.HandlerFunc(s.license)))
-	s.mux.Handle("PUT /api/License", s.requireRole("admin", http.HandlerFunc(s.putLicense)))
-
 	s.mux.Handle("GET /api/Updates", s.protected(http.HandlerFunc(s.version)))
 	s.mux.Handle("POST /api/Updates", s.requireRole("admin", http.HandlerFunc(s.checkUpdates)))
 	s.mux.Handle("GET /api/Updates/Updates/status", s.protected(http.HandlerFunc(s.updateStatus)))
@@ -188,29 +185,6 @@ func (s *Server) deleteArtifact(w http.ResponseWriter, r *http.Request) {
 	}
 	s.audit(r.Context(), principal(r).Username, "ArtifactDeleted", r.PathValue("name"), r.PathValue("host"))
 	writeJSON(w, http.StatusOK, map[string]bool{"deleted": true})
-}
-
-func (s *Server) license(w http.ResponseWriter, r *http.Request) {
-	value, err := s.store.License(r.Context())
-	if err != nil {
-		s.internalError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, value)
-}
-
-func (s *Server) putLicense(w http.ResponseWriter, r *http.Request) {
-	var value domain.LicenseInfo
-	if !decodeJSON(w, r, &value) {
-		return
-	}
-	result, err := s.store.PutLicense(r.Context(), value)
-	if err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
-		return
-	}
-	s.audit(r.Context(), principal(r).Username, "LicenseMetadataUpdated", value.Email, "key stored as SHA-256 digest only; not validated externally")
-	writeJSON(w, http.StatusOK, result)
 }
 
 func (s *Server) version(w http.ResponseWriter, r *http.Request) {

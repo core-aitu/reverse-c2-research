@@ -1,157 +1,79 @@
 import { type FormEvent, type ReactNode, useCallback, useEffect, useState } from "react";
 import { useAuth } from "./auth";
-import type { CertificateInfo, Listener, PowerShellNotebook, SpecterModule, SpecterScript, Wordlist } from "./types";
+import type { CertificateInfo, GatewayTaskView, Listener, PowerShellNotebook, RealAgent, SpecterModule, SpecterScript, Wordlist } from "./types";
+
+function useTargets() {
+  const { request } = useAuth();
+  const [agents, setAgents] = useState<RealAgent[]>([]);
+  const [wordlists, setWordlists] = useState<Wordlist[]>([]);
+  useEffect(() => { void Promise.all([request<RealAgent[]>("/api/gateway/agents"), request<Wordlist[]>("/api/Wordlists")]).then(([a, w]) => { setAgents(a.filter(value => value.enabled)); setWordlists(w); }); }, [request]);
+  return { agents, wordlists };
+}
 
 export function ScriptsScreen() {
-  const { request } = useAuth();
-  const [values, setValues] = useState<SpecterScript[]>([]);
-  const [error, setError] = useState("");
+  const { request } = useAuth(); const { agents, wordlists } = useTargets();
+  const [values, setValues] = useState<SpecterScript[]>([]); const [agentId, setAgentId] = useState(""); const [wordlistId, setWordlistId] = useState(""); const [error, setError] = useState(""); const [notice, setNotice] = useState("");
   const load = useCallback(() => request<SpecterScript[]>("/api/Scripts").then(setValues), [request]);
-  useEffect(() => { void load().catch((cause) => setError(message(cause))); }, [load]);
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); const data = new FormData(event.currentTarget);
-    try {
-      await request("/api/Scripts", { method: "PUT", body: JSON.stringify({
-        identifier: String(data.get("identifier")), name: String(data.get("name")),
-        description: String(data.get("description")), documentation: "Clean-room metadata fixture.",
-        scriptBlock: "", version: 1, isPremium: false,
-        labels: splitList(String(data.get("labels"))), enabled: true,
-      }) });
-      event.currentTarget.reset(); await load();
-    } catch (cause) { setError(message(cause)); }
-  }
-  async function remove(identifier: string) {
-    await request(`/api/Scripts?identifier=${encodeURIComponent(identifier)}`, { method: "DELETE" }); await load();
-  }
-  return <CatalogLayout title="Scripts" subtitle="Typed SpecterScript DTO backed by the legacy script and label tables" form={<form className="inline-form" onSubmit={save}>
-    <label>Identifier<input name="identifier" required pattern="[a-zA-Z0-9._-]+" /></label><label>Name<input name="name" required /></label>
-    <label>Description<input name="description" /></label><label>Labels<input name="labels" placeholder="fixture, research" /></label><button className="primary">Save</button>
-  </form>} error={error} empty={!values.length}>
-    {values.map((value) => <article className="resource-card" key={value.identifier}><div><span className={`badge ${value.enabled ? "success" : ""}`}>{value.enabled ? "enabled" : "disabled"}</span><small>{value.identifier} · v{value.version}</small></div><h3>{value.name}</h3><p>{value.description || "No description"}</p><code>{value.labels.join(" · ") || "no labels"}</code><footer><span>{value.isPremium ? "premium" : "standard"}</span><button className="danger-link" onClick={() => remove(value.identifier)}>Delete</button></footer></article>)}
-  </CatalogLayout>;
+  useEffect(() => { void load().catch(cause => setError(message(cause))); }, [load]);
+  useEffect(() => { if (!agentId && agents[0]) setAgentId(agents[0].id); }, [agentId, agents]);
+  async function save(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const data = new FormData(event.currentTarget); setError(""); try { await request("/api/Scripts", { method: "PUT", body: JSON.stringify({ identifier: String(data.get("identifier")), name: String(data.get("name")), description: String(data.get("description")), documentation: String(data.get("documentation")), scriptBlock: String(data.get("scriptBlock")), version: 1, isPremium: false, labels: [String(data.get("interpreter"))], enabled: true }) }); event.currentTarget.reset(); await load(); } catch (cause) { setError(message(cause)); } }
+  async function run(value: SpecterScript) { setError(""); setNotice(""); try { const interpreter = value.labels.includes("cmd") ? "cmd" : value.labels.includes("sh") ? "sh" : "powershell"; const tasks = await request<GatewayTaskView[]>(`/api/Scripts/${encodeURIComponent(value.identifier)}/run`, { method: "POST", body: JSON.stringify({ agentId, interpreter, wordlistId: wordlistId ? Number(wordlistId) : 0, variables: {} }) }); setNotice(`${tasks.length} task(s) queued`); } catch (cause) { setError(message(cause)); } }
+  async function remove(identifier: string) { await request(`/api/Scripts?identifier=${encodeURIComponent(identifier)}`, { method: "DELETE" }); await load(); }
+  return <Layout title="Scripts" subtitle="Executable scripts queued through the authenticated beacon task channel." error={error} notice={notice} form={<><form className="inline-form catalog-form" onSubmit={save}><label>Identifier<input name="identifier" required pattern="[a-zA-Z0-9._-]+" /></label><label>Name<input name="name" required /></label><label>Interpreter<select name="interpreter"><option value="powershell">PowerShell</option><option value="cmd">cmd</option><option value="sh">sh</option></select></label><label>Description<input name="description" /></label><label className="wide">Script<textarea name="scriptBlock" required rows={7} placeholder={'Write-Output "{{ENTRY}}"'} /></label><label className="wide">Documentation<textarea name="documentation" rows={2} /></label><button className="primary">Save script</button></form><div className="inline-form"><AgentSelect agents={agents} value={agentId} onChange={setAgentId} /><label>Wordlist<select value={wordlistId} onChange={event => setWordlistId(event.target.value)}><option value="">Run once</option>{wordlists.map(value => <option value={value.id} key={value.id}>{value.name} ({value.entryCount})</option>)}</select></label></div></>}>
+    {values.map(value => <Card key={value.identifier} title={value.name} badge={value.enabled ? "enabled" : "disabled"} detail={`${value.identifier} · ${value.labels.join(", ") || "powershell"}`} description={value.description}><button className="primary" disabled={!agentId || !value.enabled} onClick={() => run(value)}>Run</button><button className="danger-link" onClick={() => remove(value.identifier)}>Delete</button></Card>)}
+  </Layout>;
 }
 
 export function WordlistsScreen() {
-  const { request } = useAuth();
-  const [values, setValues] = useState<Wordlist[]>([]);
-  const [error, setError] = useState("");
-  const load = useCallback(() => request<Wordlist[]>("/api/Wordlists").then(setValues), [request]);
-  useEffect(() => { void load().catch((cause) => setError(message(cause))); }, [load]);
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); const data = new FormData(event.currentTarget);
-    try {
-      await request("/api/Wordlists", { method: "POST", body: JSON.stringify({ name: String(data.get("name")), description: String(data.get("description")), tags: splitList(String(data.get("tags"))), content: String(data.get("content")) }) });
-      event.currentTarget.reset(); await load();
-    } catch (cause) { setError(message(cause)); }
-  }
+  const { request } = useAuth(); const [values, setValues] = useState<Wordlist[]>([]); const [error, setError] = useState("");
+  const load = useCallback(() => request<Wordlist[]>("/api/Wordlists").then(setValues), [request]); useEffect(() => { void load().catch(cause => setError(message(cause))); }, [load]);
+  async function save(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const data = new FormData(event.currentTarget); try { await request("/api/Wordlists", { method: "POST", body: JSON.stringify({ name: String(data.get("name")), description: String(data.get("description")), tags: splitList(String(data.get("tags"))), content: String(data.get("content")) }) }); event.currentTarget.reset(); await load(); } catch (cause) { setError(message(cause)); } }
   async function remove(id: number) { await request(`/api/Wordlists/${id}`, { method: "DELETE" }); await load(); }
-  return <CatalogLayout title="Wordlists" subtitle="Legacy WordlistResponse with tag filtering and derived entryCount" form={<form className="inline-form catalog-form" onSubmit={save}>
-    <label>Name<input name="name" required /></label><label>Description<input name="description" /></label><label>Tags<input name="tags" placeholder="fixture, sample" /></label><label className="wide">Entries<textarea name="content" required rows={3} placeholder={"alpha\nbeta\ngamma"} /></label><button className="primary">Import entries</button>
-  </form>} error={error} empty={!values.length}>
-    {values.map((value) => <article className="resource-card" key={value.id}><div><span className="badge success">{value.entryCount} entries</span><small>#{value.id}</small></div><h3>{value.name}</h3><p>{value.description || "No description"}</p><code>{value.tags.join(" · ") || "no tags"}</code><footer><time>{new Date(value.updatedAt).toLocaleString()}</time><button className="danger-link" onClick={() => remove(value.id)}>Delete</button></footer></article>)}
-  </CatalogLayout>;
+  return <Layout title="Wordlists" subtitle="Input sets for {{ENTRY}} expansion when a script is queued." error={error} form={<form className="inline-form catalog-form" onSubmit={save}><label>Name<input name="name" required /></label><label>Description<input name="description" /></label><label>Tags<input name="tags" /></label><label className="wide">Entries<textarea name="content" required rows={6} /></label><button className="primary">Import</button></form>}>{values.map(value => <Card key={value.id} title={value.name} badge={`${value.entryCount} entries`} detail={value.tags.join(" · ")} description={value.description}><button className="danger-link" onClick={() => remove(value.id)}>Delete</button></Card>)}</Layout>;
 }
 
 export function ListenersScreen() {
-  const { request } = useAuth();
-  const [values, setValues] = useState<Listener[]>([]);
-  const [error, setError] = useState("");
-  const load = useCallback(() => request<Listener[]>("/api/Listeners").then(setValues), [request]);
-  useEffect(() => { void load().catch((cause) => setError(message(cause))); }, [load]);
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); const data = new FormData(event.currentTarget);
-    try { await request("/api/Listeners", { method: "POST", body: JSON.stringify({ prefix: String(data.get("prefix")), certificateName: String(data.get("certificateName")), webDavPath: String(data.get("webDavPath")) }) }); event.currentTarget.reset(); await load(); }
-    catch (cause) { setError(message(cause)); }
-  }
+  const { request } = useAuth(); const [values, setValues] = useState<Listener[]>([]); const [certificates, setCertificates] = useState<CertificateInfo[]>([]); const [error, setError] = useState("");
+  const load = useCallback(async () => { const [listeners, certs] = await Promise.all([request<Listener[]>("/api/Listeners"), request<CertificateInfo[]>("/api/Certificates")]); setValues(listeners); setCertificates(certs.filter(value => value.hasPrivateKey)); }, [request]); useEffect(() => { void load().catch(cause => setError(message(cause))); const timer = window.setInterval(() => void load().catch(cause => setError(message(cause))), 2000); return () => window.clearInterval(timer); }, [load]);
+  async function save(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const data = new FormData(event.currentTarget); try { await request("/api/Listeners", { method: "POST", body: JSON.stringify({ prefix: String(data.get("prefix")), certificateName: String(data.get("certificateName")) }) }); event.currentTarget.reset(); await load(); } catch (cause) { setError(message(cause)); } }
   async function toggle(value: Listener) { await request("/api/Listeners", { method: "PUT", body: JSON.stringify({ prefix: value.prefix, enabled: !value.enabled }) }); await load(); }
   async function remove(prefix: string) { await request("/api/Listeners", { method: "DELETE", body: JSON.stringify(prefix) }); await load(); }
-  return <CatalogLayout title="Listener configurations" subtitle="Configuration registry only; this service never opens the declared socket" form={<form className="inline-form" onSubmit={save}>
-    <label>Absolute prefix<input name="prefix" type="url" required placeholder="http://127.0.0.1:8080/" /></label><label>Certificate<input name="certificateName" /></label><label>WebDAV path<input name="webDavPath" placeholder="/dav" /></label><button className="primary">Add config</button>
-  </form>} error={error} empty={!values.length}>
-    {values.map((value) => <article className="resource-card" key={value.prefix}><div><span className={`badge ${value.enabled ? "success" : ""}`}>{value.enabled ? "enabled" : "disabled"}</span><small>no socket opened</small></div><h3>{value.prefix}</h3><p>{value.certificateName || "HTTP without certificate"}</p><code>{value.webDavPath || "no WebDAV mount"}</code><footer><button className="secondary" onClick={() => toggle(value)}>{value.enabled ? "Disable" : "Enable"}</button><button className="danger-link" onClick={() => remove(value.prefix)}>Delete</button></footer></article>)}
-  </CatalogLayout>;
+  return <Layout title="Listeners" subtitle="Each enabled callback binds its configured HTTPS port. Disabling or deleting the last callback on a port closes it." error={error} form={<form className="inline-form" onSubmit={save}><label>HTTPS callback URL<input name="prefix" type="url" required placeholder="https://192.168.122.135:8444/" /></label><label>Certificate<select name="certificateName" required><option value="">Select certificate</option>{certificates.map(value => <option key={value.name}>{value.name}</option>)}</select></label><button className="primary">Activate listener</button></form>}>{values.map(value => <Card key={value.prefix} title={value.prefix} badge={value.status} detail={value.certificateName} description={value.runtime ? "TLS port is bound and accepting callbacks" : value.runtimeError || "Waiting for the listener runtime"}><button className="secondary" onClick={() => toggle(value)}>{value.enabled ? "Disable" : "Enable"}</button><button className="danger-link" onClick={() => remove(value.prefix)}>Delete</button></Card>)}</Layout>;
 }
 
 export function CertificatesScreen() {
-  const { request } = useAuth();
-  const [values, setValues] = useState<CertificateInfo[]>([]);
-  const [error, setError] = useState("");
-  const load = useCallback(() => request<CertificateInfo[]>("/api/Certificates").then(setValues), [request]);
-  useEffect(() => { void load().catch((cause) => setError(message(cause))); }, [load]);
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); const data = new FormData(event.currentTarget); const start = new Date(); const end = new Date(start); end.setUTCFullYear(end.getUTCFullYear() + 1);
-    try { await request("/api/Certificates", { method: "PUT", body: JSON.stringify({ name: String(data.get("name")), commonName: String(data.get("commonName")), country: String(data.get("country")), state: "", locality: "", organization: "Specter Research", organizationalUnit: "Clean Room", start: start.toISOString(), end: end.toISOString() }) }); event.currentTarget.reset(); await load(); }
-    catch (cause) { setError(message(cause)); }
-  }
-  async function remove(name: string) { await request(`/api/Certificates/Certificates/${encodeURIComponent(name)}`, { method: "DELETE" }); await load(); }
-  return <CatalogLayout title="Certificate metadata" subtitle="Typed CertificateInfo registry; private keys are never accepted by this endpoint" form={<form className="inline-form" onSubmit={save}>
-    <label>Name<input name="name" required pattern="[a-zA-Z0-9._-]+" /></label><label>Common name<input name="commonName" required /></label><label>Country<input name="country" maxLength={2} /></label><button className="primary">Save metadata</button>
-  </form>} error={error} empty={!values.length}>
-    {values.map((value) => <article className="resource-card" key={value.name}><div><span className="badge success">metadata</span><small>{value.country || "--"}</small></div><h3>{value.name}</h3><p>{value.commonName}</p><code>{new Date(value.start).toLocaleDateString()} – {new Date(value.end).toLocaleDateString()}</code><footer><span>{value.organization}</span><button className="danger-link" onClick={() => remove(value.name)}>Delete</button></footer></article>)}
-  </CatalogLayout>;
+  const { request, download } = useAuth(); const [values, setValues] = useState<CertificateInfo[]>([]); const [error, setError] = useState(""); const [notice, setNotice] = useState("");
+  const load = useCallback(() => request<CertificateInfo[]>("/api/Certificates").then(setValues), [request]); useEffect(() => { void load().catch(cause => setError(message(cause))); }, [load]);
+  async function generate(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const form = event.currentTarget; const data = new FormData(form); setError(""); setNotice(""); try { await request("/api/Certificates", { method: "PUT", body: JSON.stringify({ name: String(data.get("name")), commonName: String(data.get("commonName")), sans: splitList(String(data.get("sans"))), validDays: Number(data.get("validDays")) }) }); form.reset(); setNotice("Certificate generated and ready for a listener."); await load(); } catch (cause) { setError(message(cause)); } }
+  async function importPEM(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const form = event.currentTarget; const data = new FormData(form); const certificate = data.get("certificate"); const privateKey = data.get("privateKey"); if (!(certificate instanceof File) || !(privateKey instanceof File) || !certificate.size || !privateKey.size) return; setError(""); setNotice(""); try { await request("/api/Certificates/Certificates/import", { method: "PUT", body: JSON.stringify({ name: String(data.get("name")), certificatePem: await certificate.text(), privateKeyPem: await privateKey.text() }) }); form.reset(); setNotice("PEM certificate and matching private key imported."); await load(); } catch (cause) { setError(message(cause)); } }
+  async function save(value: CertificateInfo) { saveBlob(await download(`/api/Certificates/Certificates/${encodeURIComponent(value.name)}/pem`), `${value.name}.pem`); }
+  async function remove(name: string) { setError(""); setNotice(""); try { await request(`/api/Certificates/Certificates/${encodeURIComponent(name)}`, { method: "DELETE" }); await load(); } catch (cause) { setError(message(cause)); } }
+  return <Layout title="Certificates" subtitle="Real X.509 key pairs selected by listeners during the TLS handshake." error={error} notice={notice} form={<><form className="inline-form catalog-form" onSubmit={generate}><label>Name<input name="name" required pattern="[A-Za-z0-9._-]+" /></label><label>Common name<input name="commonName" required /></label><label className="wide">SANs (comma separated)<input name="sans" placeholder="192.168.122.135, localhost" /></label><label>Validity (days)<input name="validDays" type="number" min={1} max={3650} defaultValue={365} /></label><button className="primary">Generate certificate</button></form><form className="inline-form catalog-form" onSubmit={importPEM}><label>Import name<input name="name" required pattern="[A-Za-z0-9._-]+" /></label><label>Certificate PEM<input name="certificate" type="file" accept=".pem,.crt,.cer,application/x-pem-file" required /></label><label>Private key PEM<input name="privateKey" type="file" accept=".pem,.key,application/x-pem-file" required /></label><button className="secondary">Import key pair</button></form></>}>{values.map(value => <Card className="certificate-card" key={value.name} title={value.name} badge="TLS ready" detail={<code title={value.fingerprintSha256}>SHA-256 {compactFingerprint(value.fingerprintSha256)}</code>} description={`${value.commonName} · expires ${new Date(value.end).toLocaleDateString()}`}><button className="secondary" onClick={() => save(value)}>Download CA</button><button className="danger-link" onClick={() => remove(value.name)}>Delete</button></Card>)}</Layout>;
 }
 
 export function ModulesScreen() {
-  const { request, download } = useAuth();
-  const [values, setValues] = useState<SpecterModule[]>([]);
-  const [error, setError] = useState("");
-  const load = useCallback(() => request<SpecterModule[]>("/api/Modules").then(setValues), [request]);
-  useEffect(() => { void load().catch((cause) => setError(message(cause))); }, [load]);
-  async function upload(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError("");
-    const file = new FormData(event.currentTarget).get("module");
-    if (!(file instanceof File) || !file.size) return;
-    if (file.size > 4 * 1024 * 1024) { setError("Module blob exceeds 4 MiB."); return; }
-    try {
-      await request("/api/Modules", { method: "POST", body: JSON.stringify(await fileBase64(file)) });
-      event.currentTarget.reset(); await load();
-    } catch (cause) { setError(message(cause)); }
-  }
-  async function save(value: SpecterModule) {
-    try {
-      const blob = await download(`/api/Modules/Modules/${encodeURIComponent(value.name)}`);
-      const url = URL.createObjectURL(blob); const anchor = document.createElement("a");
-      anchor.href = url; anchor.download = value.name; anchor.click(); URL.revokeObjectURL(url);
-    } catch (cause) { setError(message(cause)); }
-  }
+  const { request } = useAuth(); const { agents } = useTargets(); const [values, setValues] = useState<SpecterModule[]>([]); const [agentId, setAgentId] = useState(""); const [command, setCommand] = useState(""); const [error, setError] = useState(""); const [notice, setNotice] = useState("");
+  const load = useCallback(() => request<SpecterModule[]>("/api/Modules").then(setValues), [request]); useEffect(() => { void load().catch(cause => setError(message(cause))); }, [load]); useEffect(() => { if (!agentId && agents[0]) setAgentId(agents[0].id); }, [agentId, agents]);
+  async function upload(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const data = new FormData(event.currentTarget); const file = data.get("module"); if (!(file instanceof File) || !file.size) return; if (file.size > 48 * 1024) { setError("Module exceeds 48 KiB task limit."); return; } try { await request("/api/Modules", { method: "POST", body: JSON.stringify({ name: String(data.get("name")), version: String(data.get("version")), content: await fileBase64(file) }) }); event.currentTarget.reset(); await load(); } catch (cause) { setError(message(cause)); } }
+  async function run(value: SpecterModule) { try { const task = await request<GatewayTaskView>(`/api/Modules/Modules/${encodeURIComponent(value.name)}/run`, { method: "POST", body: JSON.stringify({ agentId, command }) }); setNotice(`Task ${task.id} queued`); } catch (cause) { setError(message(cause)); } }
   async function remove(name: string) { await request(`/api/Modules/Modules/${encodeURIComponent(name)}`, { method: "DELETE" }); await load(); }
-  return <CatalogLayout title="Module blobs" subtitle="Opaque compatibility storage; assemblies are never loaded, reflected, or executed" form={<form className="inline-form" onSubmit={upload}>
-    <label className="wide">Blob (max 4 MiB)<input name="module" type="file" required /></label><button className="primary">Store opaque blob</button>
-  </form>} error={error} empty={!values.length}>
-    {values.map((value) => <article className="resource-card" key={value.name}><div><span className="badge">opaque</span><small>never loaded</small></div><h3>{value.name}</h3><p>{value.runtimeVersion}</p><code>{value.version}</code><footer><button className="secondary" onClick={() => save(value)}>Download</button><button className="danger-link" onClick={() => remove(value.name)}>Delete</button></footer></article>)}
-  </CatalogLayout>;
+  return <Layout title="Modules" subtitle="PowerShell modules are prepended to a command and executed by the selected beacon." error={error} notice={notice} form={<><form className="inline-form" onSubmit={upload}><label>Name<input name="name" required /></label><label>Version<input name="version" required defaultValue="1.0.0" /></label><label className="wide">.ps1 / .psm1<input name="module" type="file" accept=".ps1,.psm1,text/plain" required /></label><button className="primary">Upload module</button></form><div className="inline-form"><AgentSelect agents={agents} value={agentId} onChange={setAgentId} /><label className="wide">Command after import<input value={command} onChange={event => setCommand(event.target.value)} placeholder="Invoke-ModuleCommand" /></label></div></>}>{values.map(value => <Card key={value.name} title={value.name} badge={value.runtimeVersion} detail={value.version}><button className="primary" disabled={!agentId || !command} onClick={() => run(value)}>Run module</button><button className="danger-link" onClick={() => remove(value.name)}>Delete</button></Card>)}</Layout>;
 }
 
 export function NotebooksScreen() {
-  const { request } = useAuth();
-  const [values, setValues] = useState<PowerShellNotebook[]>([]);
-  const [error, setError] = useState("");
-  const load = useCallback(() => request<PowerShellNotebook[]>("/api/PowerShellNotebooks").then(setValues), [request]);
-  useEffect(() => { void load().catch((cause) => setError(message(cause))); }, [load]);
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); const data = new FormData(event.currentTarget);
-    try {
-      await request("/api/PowerShellNotebooks", { method: "POST", body: JSON.stringify({ name: String(data.get("name")), description: String(data.get("description")), cells: [{ type: "code", contents: String(data.get("contents")) }] }) });
-      event.currentTarget.reset(); await load();
-    } catch (cause) { setError(message(cause)); }
-  }
+  const { request } = useAuth(); const { agents } = useTargets(); const [values, setValues] = useState<PowerShellNotebook[]>([]); const [agentId, setAgentId] = useState(""); const [error, setError] = useState(""); const [notice, setNotice] = useState("");
+  const load = useCallback(() => request<PowerShellNotebook[]>("/api/PowerShellNotebooks").then(setValues), [request]); useEffect(() => { void load().catch(cause => setError(message(cause))); }, [load]); useEffect(() => { if (!agentId && agents[0]) setAgentId(agents[0].id); }, [agentId, agents]);
+  async function save(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const data = new FormData(event.currentTarget); const cells = String(data.get("contents")).split(/\n---\n/).map(contents => ({ type: "code", contents })); try { await request("/api/PowerShellNotebooks", { method: "POST", body: JSON.stringify({ name: String(data.get("name")), description: String(data.get("description")), cells }) }); event.currentTarget.reset(); await load(); } catch (cause) { setError(message(cause)); } }
+  async function run(value: PowerShellNotebook) { try { const tasks = await request<GatewayTaskView[]>(`/api/PowerShellNotebooks/${encodeURIComponent(value.notebookId)}/run`, { method: "POST", body: JSON.stringify({ agentId }) }); setNotice(`${tasks.length} workflow task(s) queued in order`); } catch (cause) { setError(message(cause)); } }
   async function remove(id: string) { await request(`/api/PowerShellNotebooks/${encodeURIComponent(id)}`, { method: "DELETE" }); await load(); }
-  return <CatalogLayout title="PowerShell notebooks" subtitle="Notebook data is preserved; interpreter sessions require a separate isolated worker" form={<form className="inline-form catalog-form" onSubmit={save}>
-    <label>Name<input name="name" required /></label><label>Description<input name="description" /></label><label className="wide">Cell contents<textarea name="contents" rows={3} placeholder="Data only — not executed" /></label><button className="primary">Create notebook</button>
-  </form>} error={error} empty={!values.length}>
-    {values.map((value) => <article className="resource-card" key={value.notebookId}><div><span className="badge success">{value.cells.length} cells</span><small>{value.notebookId}</small></div><h3>{value.name}</h3><p>{value.description || "No description"}</p><code>execution unavailable in management plane</code><footer><time>{new Date(value.timeUpdated).toLocaleString()}</time><button className="danger-link" onClick={() => remove(value.notebookId)}>Delete</button></footer></article>)}
-  </CatalogLayout>;
+  return <Layout title="Workflows" subtitle="Each PowerShell code cell becomes an ordered beacon task. Separate cells with a line containing ---." error={error} notice={notice} form={<><form className="inline-form catalog-form" onSubmit={save}><label>Name<input name="name" required /></label><label>Description<input name="description" /></label><label className="wide">PowerShell cells<textarea name="contents" required rows={8} /></label><button className="primary">Create workflow</button></form><div className="inline-form"><AgentSelect agents={agents} value={agentId} onChange={setAgentId} /></div></>}>{values.map(value => <Card key={value.notebookId} title={value.name} badge={`${value.cells.filter(cell => cell.type === "code").length} tasks`} detail={value.notebookId} description={value.description}><button className="primary" disabled={!agentId} onClick={() => run(value)}>Run workflow</button><button className="danger-link" onClick={() => remove(value.notebookId)}>Delete</button></Card>)}</Layout>;
 }
 
-function CatalogLayout({ title, subtitle, form, error, empty, children }: { title: string; subtitle: string; form: ReactNode; error: string; empty: boolean; children: ReactNode }) {
-  return <section className="panel"><div className="panel-title"><div><h2>{title}</h2><p>{subtitle}</p></div><span className="badge success">typed legacy DTO</span></div>{form}{error && <div className="state error" role="alert">{error}</div>}{empty ? <div className="state empty">No records yet.</div> : <div className="resource-grid">{children}</div>}</section>;
-}
-
-function splitList(value: string) { return value.split(",").map((item) => item.trim()).filter(Boolean); }
+function AgentSelect({ agents, value, onChange }: { agents: RealAgent[]; value: string; onChange: (value: string) => void }) { return <label>Beacon session<select value={value} onChange={event => onChange(event.target.value)} required><option value="">Select online beacon</option>{agents.map(agent => <option value={agent.id} key={agent.id}>{agent.name} · {agent.os}</option>)}</select></label>; }
+function Layout({ title, subtitle, form, error, notice, children }: { title: string; subtitle: string; form: ReactNode; error: string; notice?: string; children: ReactNode }) { return <section className="panel"><div className="panel-title"><div><h2>{title}</h2><p>{subtitle}</p></div></div>{form}{error && <div className="state error" role="alert">{error}</div>}{notice && <div className="state success" role="status">{notice}</div>}<div className="resource-grid">{children}</div></section>; }
+function Card({ title, badge, detail, description, children, className = "" }: { title: string; badge: string; detail?: ReactNode; description?: string; children: ReactNode; className?: string }) { return <article className={`resource-card ${className}`.trim()}><div><span className="badge success">{badge}</span><small>{detail}</small></div><h3>{title}</h3>{description && <p>{description}</p>}<footer>{children}</footer></article>; }
+function compactFingerprint(value: string) { return value.length > 24 ? `${value.slice(0, 12)}…${value.slice(-12)}` : value; }
+function splitList(value: string) { return value.split(",").map(item => item.trim()).filter(Boolean); }
 function message(cause: unknown) { return cause instanceof Error ? cause.message : "Request failed"; }
-async function fileBase64(file: File) {
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  let binary = "";
-  for (let offset = 0; offset < bytes.length; offset += 0x8000) binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
-  return btoa(binary);
-}
+async function fileBase64(file: File) { const bytes = new Uint8Array(await file.arrayBuffer()); let binary = ""; for (let offset = 0; offset < bytes.length; offset += 0x8000) binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000)); return btoa(binary); }
+function saveBlob(blob: Blob, name: string) { const url = URL.createObjectURL(blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = name; anchor.click(); URL.revokeObjectURL(url); }
