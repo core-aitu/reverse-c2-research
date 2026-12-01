@@ -1,0 +1,18 @@
+id: module-inventory
+purpose: Preserved reproducible evidence for module-inventory.
+capabilities: []
+evidence_type: static-or-controlled-experiment
+inputs: []
+environment: See retained environment/result records; original binaries are not required
+  by the corpus audit.
+runner: repeat.sh when present; otherwise inspect retained machine-readable results
+outputs:
+- path: README.md
+  sha256: 1ec834a526d8ecf246722032045a4630aeafb98abf56728a5af372c7028161a7
+- path: result.json
+  sha256: 939262c2eb69dff5d003b8fab43358a64f0585150bdabbcf7465811cd66b54dd
+repetitions: retained as recorded; byte-identical repetitions were not collapsed by
+  this migration
+result: preserved
+limitations:
+- This migration does not upgrade the evidentiary status of legacy results.

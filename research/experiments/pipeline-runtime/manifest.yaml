@@ -1,0 +1,32 @@
+id: pipeline-runtime
+purpose: Preserved reproducible evidence for pipeline-runtime.
+capabilities: []
+evidence_type: static-or-controlled-experiment
+inputs: []
+environment: See retained environment/result records; original binaries are not required
+  by the corpus audit.
+runner: repeat.sh when present; otherwise inspect retained machine-readable results
+outputs:
+- path: results/artifact-hashes.txt
+  sha256: fb97eacb0e746a8ffd9467282d9b2cc18d4ac1e6aaa0959877b3eeac15456263
+- path: results/bflat-dependencies.txt
+  sha256: 7071aa3f9415d2bc3655248011eeb84f9cb9d18ae41b78a73f22fb42b7655db0
+- path: results/bflat-direct.log
+  sha256: b6cb8ad2c431d318ed28a842c845138e405086950df9e7e0d15ca31966a18c8b
+- path: results/cache-e2e-report.json
+  sha256: 1bc79c8fd0de7e6addcce2146f28f83ed6219473966caf8c2450ce7df3594546
+- path: results/environment.txt
+  sha256: 7d0b6e425c614d6cf9892c53cff38fda33c28f1975d9b83e1e75031ba4a8f085
+- path: results/file-types.txt
+  sha256: 2e3e77e3898c83cd69a8e4c05991b4894d388d22930ebe2b5b0bd411ad6565e2
+- path: results/ps-sct-reference.txt
+  sha256: 721b706bf96b26d068e3ef23f47640eb7023bf2659fcf0e32d46b1ddf5883295
+- path: results/runtime-report.json
+  sha256: 129b103f58a5d754229434a149d2dc327b665f21702c2335b1ca3297f7f8f81d
+- path: results/tool-hashes.txt
+  sha256: 924f401be73abe91b2bab76b11f0e25190fbb0b4538258876986f22a503cbc16
+repetitions: retained as recorded; byte-identical repetitions were not collapsed by
+  this migration
+result: preserved
+limitations:
+- This migration does not upgrade the evidentiary status of legacy results.

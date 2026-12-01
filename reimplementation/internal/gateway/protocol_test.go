@@ -36,7 +36,7 @@ func TestGoldenVectorCompatibility(t *testing.T) {
 				t.Fatal(err)
 			}
 			if !bytes.Equal(got, want) {
-				t.Fatalf("encoded frame differs from research/validation/gateway-protocol/golden-vectors.json\n got: %s\nwant: %s", base64.StdEncoding.EncodeToString(got), tc.golden)
+				t.Fatalf("encoded frame differs from research/experiments/gateway-protocol/golden-vectors.json\n got: %s\nwant: %s", base64.StdEncoding.EncodeToString(got), tc.golden)
 			}
 		})
 	}

@@ -1,0 +1,24 @@
+id: csv-backlog
+purpose: Preserved reproducible evidence for csv-backlog.
+capabilities: []
+evidence_type: static-or-controlled-experiment
+inputs: []
+environment: See retained environment/result records; original binaries are not required
+  by the corpus audit.
+runner: repeat.sh when present; otherwise inspect retained machine-readable results
+outputs:
+- path: audit.json
+  sha256: bb6961fb97b25de25fe9508ad9303341ff8a975aa7c061cf2bc6593cf43e2888
+- path: finding.md
+  sha256: d6512a849377e4a66d1dbdef93a9a1d3ac27ec738ab3411f7a0c8d04cc765aeb
+- path: runtime-1.json
+  sha256: 0ad4bdaecc0e909400a58973904331f583e749f5b8da3576fc3824c90f0c1ef0
+- path: runtime-2.json
+  sha256: 0ad4bdaecc0e909400a58973904331f583e749f5b8da3576fc3824c90f0c1ef0
+- path: server-il.json
+  sha256: 4d1b50a9824026d765628c1258bb199e1ab99ee609729b4d193ab72adf37b7f5
+repetitions: retained as recorded; byte-identical repetitions were not collapsed by
+  this migration
+result: preserved
+limitations:
+- This migration does not upgrade the evidentiary status of legacy results.

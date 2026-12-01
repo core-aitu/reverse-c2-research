@@ -1,0 +1,22 @@
+id: stage8-archives
+purpose: Preserved reproducible evidence for stage8-archives.
+capabilities: []
+evidence_type: static-or-controlled-experiment
+inputs: []
+environment: See retained environment/result records; original binaries are not required
+  by the corpus audit.
+runner: repeat.sh when present; otherwise inspect retained machine-readable results
+outputs:
+- path: .gitignore
+  sha256: fa9db4d928da2ade54d2eb68051801154a24a46ef7301bb24f3f9f371d6ea958
+- path: archive-analysis.json
+  sha256: 94344f208fdd73e2823e24ba41e024cf476e6cdf15fc8d5a0571346b217f26dd
+- path: chain-analysis.json
+  sha256: 1264dce9347fb1144e14fa353e01809581903480e7a99c4df4cb1d7e89509298
+- path: office-analysis.json
+  sha256: c24c59e6fb90fecd619bdbd98b11c9af932321182ddd7a3995f98883843caf97
+repetitions: retained as recorded; byte-identical repetitions were not collapsed by
+  this migration
+result: preserved
+limitations:
+- This migration does not upgrade the evidentiary status of legacy results.

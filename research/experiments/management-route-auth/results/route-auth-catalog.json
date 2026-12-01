@@ -1,0 +1,4065 @@
+{
+  "schema_version": 1,
+  "result": "partial",
+  "artifacts": [
+    {
+      "artifact_id": "ART-91d2f15300146c3e7783",
+      "sha256": "a6c454cdfc80e5d9bd3906747d30edbe4fcf69ab2e3c2b52b301b6f4b60e46a5",
+      "mvid": "1323c471-66a2-40e3-a048-50e1f9d4dcfb",
+      "role": "legacy-server-static-metadata"
+    },
+    {
+      "artifact_id": "ART-2b1454cf99d7226ab10c",
+      "sha256": "5c658f03289e5804a692ee66ca7beff3883631f4a3d81b301bdade0e7fa45422",
+      "role": "legacy-api-client-contract"
+    }
+  ],
+  "rea_evidence": [
+    "ev_2fe63c0e12df4dd49523b1179c144621362774657c35544a6b8c43e2922bbdbe",
+    "ev_07c5a862f0dd8eb039847765bddc75bf44bb6f827db08f0f136c8f0fd95f4a01"
+  ],
+  "operation_count": 202,
+  "operations": [
+    {
+      "operation_id": "AuthenticateAsync",
+      "method": "POST",
+      "path": "/api/Accounts/authenticate",
+      "client_contract_auth": "public",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "RefreshTokenAsync",
+      "method": "POST",
+      "path": "/api/Accounts/refresh-token",
+      "client_contract_auth": "public",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "RevokeTokenAsync",
+      "method": "POST",
+      "path": "/api/Accounts/revoke-token",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "AccountsAllAsync",
+      "method": "GET",
+      "path": "/api/Accounts",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "AccountsPOSTAsync",
+      "method": "POST",
+      "path": "/api/Accounts",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "AccountsGETAsync",
+      "method": "GET",
+      "path": "/api/Accounts/{username}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "AccountsDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/Accounts/{username}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "AccountsPUTAsync",
+      "method": "PUT",
+      "path": "/api/Accounts/{name}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "AcmeChallengeAsync",
+      "method": "GET",
+      "path": "/api/{controller}/Acme/acme-challenge/{token}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "AcmeAccountAllAsync",
+      "method": "GET",
+      "path": "/api/AcmeAccount",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "AcmeAccountPUTAsync",
+      "method": "PUT",
+      "path": "/api/AcmeAccount",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "AcmeAccountDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/AcmeAccount/AcmeAccount/{email}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "RegisterdnsAsync",
+      "method": "PUT",
+      "path": "/api/AcmeAccount/AcmeAccount/registerdns?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ValidateAsync",
+      "method": "PUT",
+      "path": "/api/AcmeAccount/AcmeAccount/validate",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "AiAgentDefinitionsAllAsync",
+      "method": "GET",
+      "path": "/api/AiAgentDefinitions",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "AiAgentDefinitionsPOSTAsync",
+      "method": "POST",
+      "path": "/api/AiAgentDefinitions",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "AiAgentDefinitionsPUTAsync",
+      "method": "PUT",
+      "path": "/api/AiAgentDefinitions/{agentId}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "AiAgentDefinitionsDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/AiAgentDefinitions/{agentId}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "AiFunctionDefinitionsPOSTAsync",
+      "method": "POST",
+      "path": "/api/AiFunctionDefinitions",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "AiFunctionDefinitionsAllAsync",
+      "method": "GET",
+      "path": "/api/AiFunctionDefinitions",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "AiFunctionDefinitionsPUTAsync",
+      "method": "PUT",
+      "path": "/api/AiFunctionDefinitions/{funcId}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "AiFunctionDefinitionsDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/AiFunctionDefinitions/{funcId}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "RunAsync",
+      "method": "POST",
+      "path": "/api/AiFunctionDefinitions/{funcId}/run",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "AiModelsListAsync",
+      "method": "GET",
+      "path": "/api/AiSessions/AiModelsList?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "AiModelsListAllAsync",
+      "method": "GET",
+      "path": "/api/AiSessions/AiModelsListAll",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "NewAiSessionAsync",
+      "method": "POST",
+      "path": "/api/AiSessions/NewAiSession",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "GetAiSessionsAsync",
+      "method": "GET",
+      "path": "/api/AiSessions/GetAiSessions",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "GetAiSessionBySessionIdAsync",
+      "method": "GET",
+      "path": "/api/AiSessions/GetAiSessionBySessionId?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "DeleteAiSessionAsync",
+      "method": "POST",
+      "path": "/api/AiSessions/DeleteAiSession?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "GetAiMessagesBySessionIdAsync",
+      "method": "GET",
+      "path": "/api/AiSessions/GetAiMessagesBySessionId?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "NewUserMessageAsync",
+      "method": "GET",
+      "path": "/api/AiSessions/NewUserMessage",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ApproveOrDenyAiSessionTaskAsync",
+      "method": "GET",
+      "path": "/api/AiSessions/ApproveOrDenyAiSessionTask?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "GetAiFunctionCallResultsBySessionIdAsync",
+      "method": "GET",
+      "path": "/api/AiSessions/GetAiFunctionCallResultsBySessionId?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PauseAiSessionAsync",
+      "method": "POST",
+      "path": "/api/AiSessions/PauseAiSession?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ResumeAiSessionAsync",
+      "method": "POST",
+      "path": "/api/AiSessions/ResumeAiSession?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "CancelAiSessionTaskAsync",
+      "method": "GET",
+      "path": "/api/AiSessions/CancelAiSessionTask?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "GetSessionStatusAsync",
+      "method": "GET",
+      "path": "/api/AiSessions/GetSessionStatus?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ArtifactsAllAsync",
+      "method": "GET",
+      "path": "/api/Artifacts",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ArtifactsAll2Async",
+      "method": "GET",
+      "path": "/api/Artifacts/Artifacts/{host}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ArtifactsGETAsync",
+      "method": "GET",
+      "path": "/api/Artifacts/Artifacts/{host}/{name}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ArtifactsDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/Artifacts/Artifacts/{host}/{name}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "CertificatesAllAsync",
+      "method": "GET",
+      "path": "/api/Certificates",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "CertificatesPUTAsync",
+      "method": "PUT",
+      "path": "/api/Certificates",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "CertificatesDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/Certificates/Certificates/{name}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ImportAsync",
+      "method": "PUT",
+      "path": "/api/Certificates/Certificates/import",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "DocumentationAsync",
+      "method": "GET",
+      "path": "/api/Documentation",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "SearchAsync",
+      "method": "POST",
+      "path": "/api/Documentation/search",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "IndexStatusAsync",
+      "method": "GET",
+      "path": "/api/Documentation/index-status",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "EmbeddingProvidersAsync",
+      "method": "GET",
+      "path": "/api/Documentation/embedding-providers",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "IndexAsync",
+      "method": "POST",
+      "path": "/api/Documentation/index",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "DownloadsAllAsync",
+      "method": "GET",
+      "path": "/api/Downloads",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "DownloadsPUTAsync",
+      "method": "PUT",
+      "path": "/api/Downloads",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "DownloadsDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/Downloads",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "DownloadsDELETE2Async",
+      "method": "DELETE",
+      "path": "/api/Downloads/Downloads/{identifier}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "EmailAccountsAllAsync",
+      "method": "GET",
+      "path": "/api/EmailAccounts?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "EmailAccountsPOSTAsync",
+      "method": "POST",
+      "path": "/api/EmailAccounts",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "EmailAccountsGETAsync",
+      "method": "GET",
+      "path": "/api/EmailAccounts/{id}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "EmailAccountsPUTAsync",
+      "method": "PUT",
+      "path": "/api/EmailAccounts/{id}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "EmailAccountsDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/EmailAccounts/{id}?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ProvidersAsync",
+      "method": "GET",
+      "path": "/api/EmailAccounts/Providers",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "RegisterAsync",
+      "method": "POST",
+      "path": "/api/EmailAccounts/Register",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "GetAllEventsAsync",
+      "method": "GET",
+      "path": "/api/Events/Events/GetAllEvents",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "GetLatestEventsAsync",
+      "method": "GET",
+      "path": "/api/Events/Events/GetLatestEvents?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "IdentityAsync",
+      "method": "GET",
+      "path": "/api/Identity",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "RunscriptAsync",
+      "method": "POST",
+      "path": "/api/tasks/runscript",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "RunscriptAllAsync",
+      "method": "GET",
+      "path": "/api/tasks/runscript?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "LicenseGETAsync",
+      "method": "GET",
+      "path": "/api/License",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "LicensePUTAsync",
+      "method": "PUT",
+      "path": "/api/License",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ListenersAllAsync",
+      "method": "GET",
+      "path": "/api/Listeners",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ListenersPOSTAsync",
+      "method": "POST",
+      "path": "/api/Listeners",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ListenersDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/Listeners",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ListenersPUTAsync",
+      "method": "PUT",
+      "path": "/api/Listeners",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "BundleAsync",
+      "method": "GET",
+      "path": "/api/Loaders/{loaderId}/bundle/{platform}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "FlatBundleAsync",
+      "method": "GET",
+      "path": "/api/Loaders/{loaderId}/flat-bundle/{platform}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "DepsAsync",
+      "method": "GET",
+      "path": "/api/Loaders/{loaderId}/deps/{platform}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "AssemblyGETAsync",
+      "method": "GET",
+      "path": "/api/Loaders/{loaderId}/assembly/{platform}/{assemblyName}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "AssemblyManifestAsync",
+      "method": "GET",
+      "path": "/api/Loaders/{loaderId}/assembly-manifest/{platform}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ModulesAllAsync",
+      "method": "GET",
+      "path": "/api/Modules",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ModulesPOSTAsync",
+      "method": "POST",
+      "path": "/api/Modules",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ModulesGETAsync",
+      "method": "GET",
+      "path": "/api/Modules/Modules/{name}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ModulesDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/Modules/Modules/{name}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "GetAllHostsAsync",
+      "method": "GET",
+      "path": "/api/NetworkIntelligence/GetAllHosts",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "GetHostByIdAsync",
+      "method": "GET",
+      "path": "/api/NetworkIntelligence/GetHostById?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "UpsertHostAsync",
+      "method": "POST",
+      "path": "/api/NetworkIntelligence/UpsertHost",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "DeleteHostAsync",
+      "method": "POST",
+      "path": "/api/NetworkIntelligence/DeleteHost?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "GetIpAddressesByHostIdAsync",
+      "method": "GET",
+      "path": "/api/NetworkIntelligence/GetIpAddressesByHostId?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "UpsertIpAddressAsync",
+      "method": "POST",
+      "path": "/api/NetworkIntelligence/UpsertIpAddress",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "GetAllCredentialsAsync",
+      "method": "GET",
+      "path": "/api/NetworkIntelligence/GetAllCredentials",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "GetCredentialsByHostIdAsync",
+      "method": "GET",
+      "path": "/api/NetworkIntelligence/GetCredentialsByHostId?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "UpsertCredentialAsync",
+      "method": "POST",
+      "path": "/api/NetworkIntelligence/UpsertCredential",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "GetOpenPortsByHostIdAsync",
+      "method": "GET",
+      "path": "/api/NetworkIntelligence/GetOpenPortsByHostId?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "UpsertOpenPortAsync",
+      "method": "POST",
+      "path": "/api/NetworkIntelligence/UpsertOpenPort",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "GetServicesByHostIdAsync",
+      "method": "GET",
+      "path": "/api/NetworkIntelligence/GetServicesByHostId?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "UpsertServiceAsync",
+      "method": "POST",
+      "path": "/api/NetworkIntelligence/UpsertService",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "GetProcessesByHostIdAsync",
+      "method": "GET",
+      "path": "/api/NetworkIntelligence/GetProcessesByHostId?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ReplaceProcessSnapshotAsync",
+      "method": "POST",
+      "path": "/api/NetworkIntelligence/ReplaceProcessSnapshot?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "GetUsersByHostIdAsync",
+      "method": "GET",
+      "path": "/api/NetworkIntelligence/GetUsersByHostId?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "UpsertUserAsync",
+      "method": "POST",
+      "path": "/api/NetworkIntelligence/UpsertUser",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ResolveNetHostIdAsync",
+      "method": "GET",
+      "path": "/api/NetworkIntelligence/ResolveNetHostId?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "GetCachedFilesByHostIdAsync",
+      "method": "GET",
+      "path": "/api/NetworkIntelligence/GetCachedFilesByHostId?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "GetCachedFileByIdAsync",
+      "method": "GET",
+      "path": "/api/NetworkIntelligence/GetCachedFileById?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "DownloadCachedFileContentAsync",
+      "method": "GET",
+      "path": "/api/NetworkIntelligence/DownloadCachedFileContent?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "UpsertCachedFileAsync",
+      "method": "POST",
+      "path": "/api/NetworkIntelligence/UpsertCachedFile",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "NotebookFilesAllAsync",
+      "method": "GET",
+      "path": "/api/NotebookFiles/{notebookId}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "NotebookFilesGETAsync",
+      "method": "GET",
+      "path": "/api/NotebookFiles/{notebookId}/{filename}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "NotebookFilesDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/NotebookFiles/{notebookId}/{filename}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PayloadPipelinePUTAsync",
+      "method": "PUT",
+      "path": "/api/PayloadPipeline",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PayloadPipelineAllAsync",
+      "method": "GET",
+      "path": "/api/PayloadPipeline?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PayloadPipelineGETAsync",
+      "method": "GET",
+      "path": "/api/PayloadPipeline/PayloadPipeline/{pipelineId}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PayloadPipelineDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/PayloadPipeline/PayloadPipeline/{pipelineId}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PayloadPipelineRunAsync",
+      "method": "GET",
+      "path": "/api/PayloadPipeline/PayloadPipeline/{pipelineId}/run?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PayloadPipelineRunPostAsync",
+      "method": "POST",
+      "path": "/api/PayloadPipeline/PayloadPipeline/{pipelineId}/run",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PayloadPipelineTestAsync",
+      "method": "POST",
+      "path": "/api/PayloadPipeline/PayloadPipeline/test?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PayloadPipelineDocumentationAsync",
+      "method": "GET",
+      "path": "/api/PayloadPipeline/PayloadPipeline/documentation",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PayloadPipelineClearCacheAsync",
+      "method": "POST",
+      "path": "/api/PayloadPipeline/PayloadPipeline/clear",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PayloadsAllAsync",
+      "method": "GET",
+      "path": "/api/Payloads",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PayloadsPOSTAsync",
+      "method": "POST",
+      "path": "/api/Payloads",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PayloadsDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/Payloads?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PayloadsGETAsync",
+      "method": "GET",
+      "path": "/api/Payloads/Payloads/{build}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "DownloadPOSTAsync",
+      "method": "POST",
+      "path": "/api/download",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PersonasAllAsync",
+      "method": "GET",
+      "path": "/api/Personas",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PersonasPOSTAsync",
+      "method": "POST",
+      "path": "/api/Personas",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PersonasGETAsync",
+      "method": "GET",
+      "path": "/api/Personas/{id}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PersonasPUTAsync",
+      "method": "PUT",
+      "path": "/api/Personas/{id}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PersonasDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/Personas/{id}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "SendAsync",
+      "method": "POST",
+      "path": "/api/Phishing/Send",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "TargetsAsync",
+      "method": "GET",
+      "path": "/api/Phishing/Targets",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PowerShellNotebooksAllAsync",
+      "method": "GET",
+      "path": "/api/PowerShellNotebooks",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PowerShellNotebooksPOSTAsync",
+      "method": "POST",
+      "path": "/api/PowerShellNotebooks",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PowerShellNotebooksGETAsync",
+      "method": "GET",
+      "path": "/api/PowerShellNotebooks/{notebookId}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PowerShellNotebooksPUTAsync",
+      "method": "PUT",
+      "path": "/api/PowerShellNotebooks/{notebookId}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PowerShellNotebooksDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/PowerShellNotebooks/{notebookId}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "UpsertAsync",
+      "method": "PUT",
+      "path": "/api/PowerShellNotebooks/upsert",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "SessionPOSTAsync",
+      "method": "POST",
+      "path": "/api/PowerShellNotebooks/{notebookId}/session",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "SessionDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/PowerShellNotebooks/{notebookId}/session",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ResetAsync",
+      "method": "POST",
+      "path": "/api/PowerShellNotebooks/{notebookId}/session/reset",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PowerShellSessionsAllAsync",
+      "method": "GET",
+      "path": "/api/PowerShellSessions",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PowerShellSessionsPOSTAsync",
+      "method": "POST",
+      "path": "/api/PowerShellSessions",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PowerShellSessionsDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/PowerShellSessions/{sessionId}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "Run2Async",
+      "method": "POST",
+      "path": "/api/PowerShellSessions/{sessionId}/run",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ScriptsAllAsync",
+      "method": "GET",
+      "path": "/api/Scripts",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ScriptsPUTAsync",
+      "method": "PUT",
+      "path": "/api/Scripts",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ScriptsDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/Scripts?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "SessionsAllAsync",
+      "method": "GET",
+      "path": "/api/Sessions",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "SessionsPUTAsync",
+      "method": "PUT",
+      "path": "/api/Sessions?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "SessionsDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/Sessions?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "SessionUpateNicknameAndNotesAsync",
+      "method": "PUT",
+      "path": "/api/Sessions/SessionUpateNicknameAndNotes",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "SettingsAllAsync",
+      "method": "GET",
+      "path": "/api/Settings",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "SettingsAsync",
+      "method": "PUT",
+      "path": "/api/Settings",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "DefaultsettingsAsync",
+      "method": "GET",
+      "path": "/api/Settings/Settings/defaultsettings",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "SshSessionsAllAsync",
+      "method": "GET",
+      "path": "/api/SshSessions",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "SshSessionsPOSTAsync",
+      "method": "POST",
+      "path": "/api/SshSessions",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "SshSessionsDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/SshSessions/{sessionId}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "TasksAsync",
+      "method": "GET",
+      "path": "/api/SshSessions/{sessionId}/tasks?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "CommandAsync",
+      "method": "POST",
+      "path": "/api/SshSessions/{sessionId}/command",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "UploadAsync",
+      "method": "POST",
+      "path": "/api/SshSessions/{sessionId}/upload",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "DownloadGETAsync",
+      "method": "GET",
+      "path": "/api/SshSessions/{sessionId}/download?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "SshTunnelsAllAsync",
+      "method": "GET",
+      "path": "/api/SshTunnels",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "SshTunnelsPOSTAsync",
+      "method": "POST",
+      "path": "/api/SshTunnels",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "SshTunnelsDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/SshTunnels/{id}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "StartAsync",
+      "method": "POST",
+      "path": "/api/Tor/start",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "StopAsync",
+      "method": "POST",
+      "path": "/api/Tor/stop",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "StatusAsync",
+      "method": "GET",
+      "path": "/api/Tor/status",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ExitnodesAsync",
+      "method": "GET",
+      "path": "/api/Tor/exitnodes?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ExitcountryAsync",
+      "method": "POST",
+      "path": "/api/Tor/exitcountry",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ExitnodeAsync",
+      "method": "POST",
+      "path": "/api/Tor/exitnode",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ExitAsync",
+      "method": "DELETE",
+      "path": "/api/Tor/exit",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "RotateAsync",
+      "method": "POST",
+      "path": "/api/Tor/rotate",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "TorTunnelsAllAsync",
+      "method": "GET",
+      "path": "/api/TorTunnels",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "TorTunnelsPOSTAsync",
+      "method": "POST",
+      "path": "/api/TorTunnels",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "TorTunnelsDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/TorTunnels/{id}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "TunnelsAllAsync",
+      "method": "GET",
+      "path": "/api/Tunnels",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "TunnelsPOSTAsync",
+      "method": "POST",
+      "path": "/api/Tunnels",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "TunnelsDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/Tunnels/Tunnels/{lport}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "UpdatesGETAsync",
+      "method": "GET",
+      "path": "/api/Updates",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "UpdatesPOSTAsync",
+      "method": "POST",
+      "path": "/api/Updates",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ClientAsync",
+      "method": "GET",
+      "path": "/api/Updates/Updates/client",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "Status2Async",
+      "method": "GET",
+      "path": "/api/Updates/Updates/status",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ServerversionAsync",
+      "method": "GET",
+      "path": "/api/serverversion",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "WebDavFilesAllAsync",
+      "method": "GET",
+      "path": "/api/WebDavFiles",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "WebDavFilesPOSTAsync",
+      "method": "POST",
+      "path": "/api/WebDavFiles",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "WebDavFilesDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/WebDavFiles",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "TreeAsync",
+      "method": "GET",
+      "path": "/api/WebDavFiles/tree",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "DirectoryAsync",
+      "method": "POST",
+      "path": "/api/WebDavFiles/directory",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "WinRmSessionsAllAsync",
+      "method": "GET",
+      "path": "/api/WinRmSessions",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "WinRmSessionsPOSTAsync",
+      "method": "POST",
+      "path": "/api/WinRmSessions",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "WinRmSessionsDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/WinRmSessions/{sessionId}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "Tasks2Async",
+      "method": "GET",
+      "path": "/api/WinRmSessions/{sessionId}/tasks?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "Command2Async",
+      "method": "POST",
+      "path": "/api/WinRmSessions/{sessionId}/command",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "Upload2Async",
+      "method": "POST",
+      "path": "/api/WinRmSessions/{sessionId}/upload",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "DownloadGET2Async",
+      "method": "GET",
+      "path": "/api/WinRmSessions/{sessionId}/download?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "ServicesAsync",
+      "method": "GET",
+      "path": "/api/WinRmSessions/{sessionId}/services",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "PscriptAsync",
+      "method": "POST",
+      "path": "/api/WinRmSessions/{sessionId}/load/pscript",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "DllAsync",
+      "method": "POST",
+      "path": "/api/WinRmSessions/{sessionId}/load/dll",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "AssemblyPOSTAsync",
+      "method": "POST",
+      "path": "/api/WinRmSessions/{sessionId}/load/assembly",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "AmsiAsync",
+      "method": "POST",
+      "path": "/api/WinRmSessions/{sessionId}/load/amsi",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "EtwAsync",
+      "method": "POST",
+      "path": "/api/WinRmSessions/{sessionId}/load/etw",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "WordlistsAllAsync",
+      "method": "GET",
+      "path": "/api/Wordlists?",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "WordlistsPOSTAsync",
+      "method": "POST",
+      "path": "/api/Wordlists",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "WordlistsGETAsync",
+      "method": "GET",
+      "path": "/api/Wordlists/{id}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "WordlistsPUTAsync",
+      "method": "PUT",
+      "path": "/api/Wordlists/{id}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    },
+    {
+      "operation_id": "WordlistsDELETEAsync",
+      "method": "DELETE",
+      "path": "/api/Wordlists/{id}",
+      "client_contract_auth": "required-by-reimplementation",
+      "legacy_server_authorization": "unknown"
+    }
+  ],
+  "legacy_server_action_count": 202,
+  "legacy_authorization_summary": {
+    "authorize_attribute": 182,
+    "no_authorize_attribute": 20
+  },
+  "legacy_server_actions": [
+    {
+      "controller": "SpecterInsight.Server.Controllers.AccountsController",
+      "action": "Authenticate",
+      "method_token": "0x06001939",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": false,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AccountsController",
+      "action": "RefreshToken",
+      "method_token": "0x0600193a",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": false,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AccountsController",
+      "action": "RevokeToken",
+      "method_token": "0x0600193b",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AccountsController",
+      "action": "GetAll",
+      "method_token": "0x0600193c",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AccountsController",
+      "action": "GetByUsername",
+      "method_token": "0x0600193d",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AccountsController",
+      "action": "Create",
+      "method_token": "0x0600193e",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AccountsController",
+      "action": "Update",
+      "method_token": "0x0600193f",
+      "http_methods": [
+        "PUT"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPutAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AccountsController",
+      "action": "Delete",
+      "method_token": "0x06001940",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AcmeAccountController",
+      "action": "GetAcmeAccounts",
+      "method_token": "0x06001944",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AcmeAccountController",
+      "action": "CreateAcmeAccount",
+      "method_token": "0x06001945",
+      "http_methods": [
+        "PUT"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPutAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AcmeAccountController",
+      "action": "DeleteAcmeAccount",
+      "method_token": "0x06001946",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AcmeAccountController",
+      "action": "CreateAcmeCertificateDns",
+      "method_token": "0x06001947",
+      "http_methods": [
+        "PUT"
+      ],
+      "authorize_attribute": false,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPutAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AcmeAccountController",
+      "action": "ValidateAcmeCertificate",
+      "method_token": "0x06001948",
+      "http_methods": [
+        "PUT"
+      ],
+      "authorize_attribute": false,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPutAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AcmeController",
+      "action": "HandleChallenge",
+      "method_token": "0x06001949",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": false,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AiAgentDefinitionsController",
+      "action": "GetAllAgents",
+      "method_token": "0x0600194c",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": false,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AiAgentDefinitionsController",
+      "action": "UpsertAgent",
+      "method_token": "0x0600194d",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": false,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AiAgentDefinitionsController",
+      "action": "UpdateAgent",
+      "method_token": "0x0600194e",
+      "http_methods": [
+        "PUT"
+      ],
+      "authorize_attribute": false,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPutAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AiAgentDefinitionsController",
+      "action": "DeleteAgent",
+      "method_token": "0x0600194f",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": false,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AiFunctionDefinitionsController",
+      "action": "CreateAsync",
+      "method_token": "0x06001956",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": false,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AiFunctionDefinitionsController",
+      "action": "GetAllAsync",
+      "method_token": "0x06001957",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": false,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AiFunctionDefinitionsController",
+      "action": "UpdateAsync",
+      "method_token": "0x06001958",
+      "http_methods": [
+        "PUT"
+      ],
+      "authorize_attribute": false,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPutAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AiFunctionDefinitionsController",
+      "action": "DeleteAsync",
+      "method_token": "0x06001959",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": false,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AiFunctionDefinitionsController",
+      "action": "RunAsync",
+      "method_token": "0x0600195a",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": false,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AiSessionsController",
+      "action": "GetAiModelsAsync",
+      "method_token": "0x0600195c",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AiSessionsController",
+      "action": "GetAllAiModelsAsync",
+      "method_token": "0x0600195d",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AiSessionsController",
+      "action": "NewAiSessionAsync",
+      "method_token": "0x0600195e",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AiSessionsController",
+      "action": "GetAiSessionsAsync",
+      "method_token": "0x0600195f",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AiSessionsController",
+      "action": "GetAiSessionAsync",
+      "method_token": "0x06001960",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AiSessionsController",
+      "action": "DeleteAiSessionAsync",
+      "method_token": "0x06001961",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AiSessionsController",
+      "action": "GetAiSessionMessagesBySessionIdAsync",
+      "method_token": "0x06001962",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AiSessionsController",
+      "action": "NewUserMessageAsync",
+      "method_token": "0x06001963",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AiSessionsController",
+      "action": "ApproveOrDenyAiSessionTaskAsync",
+      "method_token": "0x06001964",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AiSessionsController",
+      "action": "GetAiFunctionCallResultsBySessionIdAsync",
+      "method_token": "0x06001965",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AiSessionsController",
+      "action": "PauseAiSessionAsync",
+      "method_token": "0x06001966",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AiSessionsController",
+      "action": "ResumeAiSessionAsync",
+      "method_token": "0x06001967",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AiSessionsController",
+      "action": "CancelAiSessionTaskBySessionIdAsync",
+      "method_token": "0x06001968",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.AiSessionsController",
+      "action": "GetAiSessionStatusAsync",
+      "method_token": "0x06001969",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.ArtifactsController",
+      "action": "GetAll",
+      "method_token": "0x0600196b",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.ArtifactsController",
+      "action": "Get",
+      "method_token": "0x0600196c",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.ArtifactsController",
+      "action": "Get",
+      "method_token": "0x0600196d",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.ArtifactsController",
+      "action": "Delete",
+      "method_token": "0x0600196e",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.CertificatesController",
+      "action": "GetAll",
+      "method_token": "0x06001972",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.CertificatesController",
+      "action": "Create",
+      "method_token": "0x06001973",
+      "http_methods": [
+        "PUT"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPutAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.CertificatesController",
+      "action": "Delete",
+      "method_token": "0x06001974",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.CertificatesController",
+      "action": "Upload",
+      "method_token": "0x06001975",
+      "http_methods": [
+        "PUT"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPutAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.DocumentationController",
+      "action": "GetAllDocumentation",
+      "method_token": "0x0600199e",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.DocumentationController",
+      "action": "SearchDocumentation",
+      "method_token": "0x0600199f",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.DocumentationController",
+      "action": "GetIndexStatus",
+      "method_token": "0x060019a0",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.DocumentationController",
+      "action": "GetEmbeddingProviders",
+      "method_token": "0x060019a1",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.DocumentationController",
+      "action": "StartIndexing",
+      "method_token": "0x060019a2",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.DownloadsController",
+      "action": "GetAll",
+      "method_token": "0x060019a5",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.DownloadsController",
+      "action": "AddDownload",
+      "method_token": "0x060019a6",
+      "http_methods": [
+        "PUT"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPutAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.DownloadsController",
+      "action": "Delete",
+      "method_token": "0x060019a7",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.DownloadsController",
+      "action": "Delete",
+      "method_token": "0x060019a8",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.EmailAccountsController",
+      "action": "GetAll",
+      "method_token": "0x060019aa",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.EmailAccountsController",
+      "action": "Get",
+      "method_token": "0x060019ab",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.EmailAccountsController",
+      "action": "GetProviders",
+      "method_token": "0x060019ac",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.EmailAccountsController",
+      "action": "Add",
+      "method_token": "0x060019ad",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.EmailAccountsController",
+      "action": "Register",
+      "method_token": "0x060019ae",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.EmailAccountsController",
+      "action": "Update",
+      "method_token": "0x060019af",
+      "http_methods": [
+        "PUT"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPutAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.EmailAccountsController",
+      "action": "Delete",
+      "method_token": "0x060019b0",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.EventsController",
+      "action": "GetAll",
+      "method_token": "0x060019b2",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.EventsController",
+      "action": "GetLatest",
+      "method_token": "0x060019b3",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.IdentityController",
+      "action": "GetServerIdentity",
+      "method_token": "0x060019b5",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.ImplantTasksController",
+      "action": "CreateTaskAsync",
+      "method_token": "0x060019b7",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.ImplantTasksController",
+      "action": "GetTasksBySessionId",
+      "method_token": "0x060019b8",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.LicenseController",
+      "action": "GetLicenseInfo",
+      "method_token": "0x060019ba",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.LicenseController",
+      "action": "ApplyLicense",
+      "method_token": "0x060019bb",
+      "http_methods": [
+        "PUT"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPutAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.ListenersController",
+      "action": "GetAll",
+      "method_token": "0x060019bd",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.ListenersController",
+      "action": "AddListener",
+      "method_token": "0x060019be",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.ListenersController",
+      "action": "RemoveListener",
+      "method_token": "0x060019bf",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.ListenersController",
+      "action": "UpdateListener",
+      "method_token": "0x060019c0",
+      "http_methods": [
+        "PUT"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPutAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.LoadersController",
+      "action": "GetBundle",
+      "method_token": "0x060019c2",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": false,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.LoadersController",
+      "action": "GetFlatBundle",
+      "method_token": "0x060019c3",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": false,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.LoadersController",
+      "action": "GetDeps",
+      "method_token": "0x060019c4",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": false,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.LoadersController",
+      "action": "GetAssembly",
+      "method_token": "0x060019c5",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": false,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.LoadersController",
+      "action": "GetAssemblyManifest",
+      "method_token": "0x060019c6",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": false,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.ModulesController",
+      "action": "GetAll",
+      "method_token": "0x060019c8",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.ModulesController",
+      "action": "GetModule",
+      "method_token": "0x060019c9",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.ModulesController",
+      "action": "RemoveModule",
+      "method_token": "0x060019ca",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.ModulesController",
+      "action": "UploadModule",
+      "method_token": "0x060019cb",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NetworkIntelligenceController",
+      "action": "GetAllHostsAsync",
+      "method_token": "0x060019cd",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NetworkIntelligenceController",
+      "action": "GetHostByIdAsync",
+      "method_token": "0x060019ce",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NetworkIntelligenceController",
+      "action": "UpsertHostAsync",
+      "method_token": "0x060019cf",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NetworkIntelligenceController",
+      "action": "DeleteHostAsync",
+      "method_token": "0x060019d0",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NetworkIntelligenceController",
+      "action": "GetIpAddressesByHostIdAsync",
+      "method_token": "0x060019d1",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NetworkIntelligenceController",
+      "action": "UpsertIpAddressAsync",
+      "method_token": "0x060019d2",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NetworkIntelligenceController",
+      "action": "GetAllCredentialsAsync",
+      "method_token": "0x060019d3",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NetworkIntelligenceController",
+      "action": "GetCredentialsByHostIdAsync",
+      "method_token": "0x060019d4",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NetworkIntelligenceController",
+      "action": "UpsertCredentialAsync",
+      "method_token": "0x060019d5",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NetworkIntelligenceController",
+      "action": "GetOpenPortsByHostIdAsync",
+      "method_token": "0x060019d6",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NetworkIntelligenceController",
+      "action": "UpsertOpenPortAsync",
+      "method_token": "0x060019d7",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NetworkIntelligenceController",
+      "action": "GetServicesByHostIdAsync",
+      "method_token": "0x060019d8",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NetworkIntelligenceController",
+      "action": "UpsertServiceAsync",
+      "method_token": "0x060019d9",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NetworkIntelligenceController",
+      "action": "GetProcessesByHostIdAsync",
+      "method_token": "0x060019da",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NetworkIntelligenceController",
+      "action": "ReplaceProcessSnapshotAsync",
+      "method_token": "0x060019db",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NetworkIntelligenceController",
+      "action": "GetUsersByHostIdAsync",
+      "method_token": "0x060019dc",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NetworkIntelligenceController",
+      "action": "UpsertUserAsync",
+      "method_token": "0x060019dd",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NetworkIntelligenceController",
+      "action": "ResolveNetHostIdAsync",
+      "method_token": "0x060019de",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NetworkIntelligenceController",
+      "action": "GetCachedFilesByHostIdAsync",
+      "method_token": "0x060019df",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NetworkIntelligenceController",
+      "action": "GetCachedFileByIdAsync",
+      "method_token": "0x060019e0",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NetworkIntelligenceController",
+      "action": "DownloadCachedFileContentAsync",
+      "method_token": "0x060019e1",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NetworkIntelligenceController",
+      "action": "UpsertCachedFileAsync",
+      "method_token": "0x060019e2",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NotebookFilesController",
+      "action": "ListFiles",
+      "method_token": "0x06001a46",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NotebookFilesController",
+      "action": "DownloadFile",
+      "method_token": "0x06001a47",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.NotebookFilesController",
+      "action": "DeleteFile",
+      "method_token": "0x06001a48",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PayloadPipelineController",
+      "action": "Upsert",
+      "method_token": "0x06001a4c",
+      "http_methods": [
+        "PUT"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPutAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PayloadPipelineController",
+      "action": "GetPipelineById",
+      "method_token": "0x06001a4d",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PayloadPipelineController",
+      "action": "RunPipelineById",
+      "method_token": "0x06001a4e",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PayloadPipelineController",
+      "action": "RunPipelineByIdPost",
+      "method_token": "0x06001a4f",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PayloadPipelineController",
+      "action": "TestPipelineById",
+      "method_token": "0x06001a51",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PayloadPipelineController",
+      "action": "GetPipelines",
+      "method_token": "0x06001a52",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PayloadPipelineController",
+      "action": "DeletePipelineById",
+      "method_token": "0x06001a53",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PayloadPipelineController",
+      "action": "GetCmdletDocumentation",
+      "method_token": "0x06001a54",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PayloadPipelineController",
+      "action": "ClearCache",
+      "method_token": "0x06001a55",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PayloadsController",
+      "action": "GetAll",
+      "method_token": "0x06001a57",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PayloadsController",
+      "action": "GetAll",
+      "method_token": "0x06001a58",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PayloadsController",
+      "action": "Download",
+      "method_token": "0x06001a59",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PayloadsController",
+      "action": "CreateImplant",
+      "method_token": "0x06001a5a",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PayloadsController",
+      "action": "RemoveImplant",
+      "method_token": "0x06001a5b",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PersonasController",
+      "action": "GetAll",
+      "method_token": "0x06001a5d",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PersonasController",
+      "action": "Get",
+      "method_token": "0x06001a5e",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PersonasController",
+      "action": "Create",
+      "method_token": "0x06001a5f",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PersonasController",
+      "action": "Update",
+      "method_token": "0x06001a60",
+      "http_methods": [
+        "PUT"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPutAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PersonasController",
+      "action": "Delete",
+      "method_token": "0x06001a61",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PhishingController",
+      "action": "SendAsync",
+      "method_token": "0x06001a63",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PhishingController",
+      "action": "GetTargetsAsync",
+      "method_token": "0x06001a64",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PowerShellNotebooksController",
+      "action": "GetAll",
+      "method_token": "0x06001a66",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PowerShellNotebooksController",
+      "action": "GetById",
+      "method_token": "0x06001a67",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PowerShellNotebooksController",
+      "action": "Create",
+      "method_token": "0x06001a68",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PowerShellNotebooksController",
+      "action": "Update",
+      "method_token": "0x06001a69",
+      "http_methods": [
+        "PUT"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPutAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PowerShellNotebooksController",
+      "action": "Upsert",
+      "method_token": "0x06001a6a",
+      "http_methods": [
+        "PUT"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPutAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PowerShellNotebooksController",
+      "action": "Delete",
+      "method_token": "0x06001a6b",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PowerShellNotebooksController",
+      "action": "GetOrCreateSession",
+      "method_token": "0x06001a6c",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PowerShellNotebooksController",
+      "action": "RemoveSession",
+      "method_token": "0x06001a6d",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PowerShellNotebooksController",
+      "action": "ResetSession",
+      "method_token": "0x06001a6e",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PowerShellSessionsController",
+      "action": "GetAll",
+      "method_token": "0x06001a87",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PowerShellSessionsController",
+      "action": "Create",
+      "method_token": "0x06001a88",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PowerShellSessionsController",
+      "action": "Delete",
+      "method_token": "0x06001a89",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.PowerShellSessionsController",
+      "action": "RunCommand",
+      "method_token": "0x06001a8a",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.ScriptsController",
+      "action": "GetAll",
+      "method_token": "0x06001a8c",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.ScriptsController",
+      "action": "Upsert",
+      "method_token": "0x06001a8d",
+      "http_methods": [
+        "PUT"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPutAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.ScriptsController",
+      "action": "Remove",
+      "method_token": "0x06001a8e",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.SessionsController",
+      "action": "GetAll",
+      "method_token": "0x06001a90",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.SessionsController",
+      "action": "SetEnabled",
+      "method_token": "0x06001a91",
+      "http_methods": [
+        "PUT"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPutAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.SessionsController",
+      "action": "SetNicknameAndNotes",
+      "method_token": "0x06001a92",
+      "http_methods": [
+        "PUT"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPutAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.SessionsController",
+      "action": "Remove",
+      "method_token": "0x06001a93",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.SettingsController",
+      "action": "GetAll",
+      "method_token": "0x06001a95",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.SettingsController",
+      "action": "GetDefault",
+      "method_token": "0x06001a96",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.SettingsController",
+      "action": "UpdateSettings",
+      "method_token": "0x06001a97",
+      "http_methods": [
+        "PUT"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPutAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.SshSessionsController",
+      "action": "GetAll",
+      "method_token": "0x06001abc",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.SshSessionsController",
+      "action": "Create",
+      "method_token": "0x06001abd",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.SshSessionsController",
+      "action": "Remove",
+      "method_token": "0x06001abe",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.SshSessionsController",
+      "action": "GetTasks",
+      "method_token": "0x06001abf",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.SshSessionsController",
+      "action": "RunCommand",
+      "method_token": "0x06001ac0",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.SshSessionsController",
+      "action": "UploadFile",
+      "method_token": "0x06001ac1",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.SshSessionsController",
+      "action": "DownloadFile",
+      "method_token": "0x06001ac2",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.SshTunnelsController",
+      "action": "GetTunnels",
+      "method_token": "0x06001ac4",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.SshTunnelsController",
+      "action": "CreateTunnelAsync",
+      "method_token": "0x06001ac5",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.SshTunnelsController",
+      "action": "DeleteTunnelAsync",
+      "method_token": "0x06001ac6",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.TorController",
+      "action": "Start",
+      "method_token": "0x06001ac8",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.TorController",
+      "action": "Stop",
+      "method_token": "0x06001ac9",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.TorController",
+      "action": "Status",
+      "method_token": "0x06001aca",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.TorController",
+      "action": "ExitNodes",
+      "method_token": "0x06001acb",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.TorController",
+      "action": "SetExitCountry",
+      "method_token": "0x06001acc",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.TorController",
+      "action": "SetExitNode",
+      "method_token": "0x06001acd",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.TorController",
+      "action": "ClearExit",
+      "method_token": "0x06001ace",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.TorController",
+      "action": "Rotate",
+      "method_token": "0x06001acf",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.TorTunnelController",
+      "action": "GetTunnels",
+      "method_token": "0x06001ad1",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.TorTunnelController",
+      "action": "CreateTunnelAsync",
+      "method_token": "0x06001ad2",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.TorTunnelController",
+      "action": "DeleteTunnelAsync",
+      "method_token": "0x06001ad3",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.TunnelsController",
+      "action": "GetAll",
+      "method_token": "0x06001ad5",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.TunnelsController",
+      "action": "StartTunnelAsync",
+      "method_token": "0x06001ad6",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.TunnelsController",
+      "action": "StartTunnelAsync",
+      "method_token": "0x06001ad7",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.UpdatesController",
+      "action": "GetLatest",
+      "method_token": "0x06001ad9",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.UpdatesController",
+      "action": "Get",
+      "method_token": "0x06001ada",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": false,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.UpdatesController",
+      "action": "Update",
+      "method_token": "0x06001adb",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.UpdatesController",
+      "action": "GetStatus",
+      "method_token": "0x06001adc",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.UpdatesController",
+      "action": "GetServerVersion",
+      "method_token": "0x06001add",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.WebDavFilesController",
+      "action": "GetAll",
+      "method_token": "0x06001adf",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.WebDavFilesController",
+      "action": "RegisterFile",
+      "method_token": "0x06001ae0",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.WebDavFilesController",
+      "action": "GetAllEntries",
+      "method_token": "0x06001ae1",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.WebDavFilesController",
+      "action": "CreateDirectory",
+      "method_token": "0x06001ae2",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.WebDavFilesController",
+      "action": "UnregisterFile",
+      "method_token": "0x06001ae3",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.WinRmSessionsController",
+      "action": "GetAll",
+      "method_token": "0x06001ae5",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.WinRmSessionsController",
+      "action": "Create",
+      "method_token": "0x06001ae6",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.WinRmSessionsController",
+      "action": "Remove",
+      "method_token": "0x06001ae7",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.WinRmSessionsController",
+      "action": "GetTasks",
+      "method_token": "0x06001ae8",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.WinRmSessionsController",
+      "action": "RunCommand",
+      "method_token": "0x06001ae9",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.WinRmSessionsController",
+      "action": "UploadFile",
+      "method_token": "0x06001aea",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.WinRmSessionsController",
+      "action": "DownloadFile",
+      "method_token": "0x06001aeb",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.WinRmSessionsController",
+      "action": "GetServices",
+      "method_token": "0x06001aec",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.WinRmSessionsController",
+      "action": "LoadPsScript",
+      "method_token": "0x06001aed",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.WinRmSessionsController",
+      "action": "LoadDll",
+      "method_token": "0x06001aee",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.WinRmSessionsController",
+      "action": "LoadAssembly",
+      "method_token": "0x06001aef",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.WinRmSessionsController",
+      "action": "LoadAmsiBypass",
+      "method_token": "0x06001af0",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.WinRmSessionsController",
+      "action": "LoadEtwBypass",
+      "method_token": "0x06001af1",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.WordlistsController",
+      "action": "GetAll",
+      "method_token": "0x06001af4",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.WordlistsController",
+      "action": "Get",
+      "method_token": "0x06001af5",
+      "http_methods": [
+        "GET"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpGetAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.WordlistsController",
+      "action": "Create",
+      "method_token": "0x06001af6",
+      "http_methods": [
+        "POST"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPostAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.WordlistsController",
+      "action": "Update",
+      "method_token": "0x06001af7",
+      "http_methods": [
+        "PUT"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpPutAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    },
+    {
+      "controller": "SpecterInsight.Server.Controllers.WordlistsController",
+      "action": "Delete",
+      "method_token": "0x06001af8",
+      "http_methods": [
+        "DELETE"
+      ],
+      "authorize_attribute": true,
+      "attribute_types": [
+        "Microsoft.AspNetCore.Mvc.HttpDeleteAttribute",
+        "SpecterInsight.Server.Classes.AuthorizeAttribute"
+      ]
+    }
+  ],
+  "legacy_signalr_hub": {
+    "type": "SpecterInsight.Server.Controllers.SpecterEventHub",
+    "type_token": "0x020002bd",
+    "authorize_attribute": false,
+    "attribute_types": [
+      "System.Runtime.CompilerServices.NullableAttribute",
+      "System.Runtime.CompilerServices.NullableContextAttribute"
+    ]
+  },
+  "limitations": [
+    "The 202 client routes and 202 Server actions are static observations; no original binary was executed.",
+    "The managed attribute decoder did not recover Route/Http* constructor strings, so client routes are not joined to Server actions by path; controller/action/token authorization is complete for the pinned artifact.",
+    "client_contract_auth records the clean-room product policy and must not be represented as an observed legacy authorization attribute."
+  ]
+}

@@ -1,0 +1,4 @@
+required: [id, purpose, capabilities, evidence_type, inputs, environment, runner, outputs, repetitions, result, limitations]
+input_required: [artifact_id, sha256]
+output_required: [path, sha256]
+

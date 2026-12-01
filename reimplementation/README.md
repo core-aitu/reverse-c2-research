@@ -33,7 +33,7 @@ bounded output archived in S3. The standalone
 API process. This is an evidence-informed safe protocol, not a claim that the
 unobserved legacy wire session has been reproduced byte-for-byte. Protocol
 evidence, golden vectors and the restart scenario are in
-[`research/validation/gateway-protocol`](../research/validation/gateway-protocol/README.md).
+[`research/experiments/gateway-protocol`](../research/experiments/gateway-protocol/README.md).
 The current pipeline worker accepts deterministic transforms and receives no
 management database credentials. These are the delivered baseline, not the
 final compatibility target. The superseded boundary is retained in
@@ -201,7 +201,7 @@ SPECTER_ADMIN_PASSWORD='your configured password' pnpm run test:e2e
 
 ## Documentation viewer
 
-The web documentation viewer accepts both nested `name`/`contents`/`children` entries observed in the research and the current store's flat slash-separated paths. It supports collapsible navigation, explicit search loading/error/empty states, and reloads without clearing the last successfully loaded document. It aborts superseded requests on dependency changes and unmount. This is a deliberate web UX improvement over the response-order behavior documented in `../research/reports/documentation-ui-semantics.md`. Document content is displayed as escaped text with preserved line breaks, not rendered HTML or full Markdown. The REST contracts and database remain unchanged.
+The web documentation viewer accepts both nested `name`/`contents`/`children` entries observed in the research and the current store's flat slash-separated paths. It supports collapsible navigation, explicit search loading/error/empty states, and reloads without clearing the last successfully loaded document. It aborts superseded requests on dependency changes and unmount. This is a deliberate web UX improvement over the response-order behavior documented in `../research/reports/topics/documentation-ui-semantics.md`. Document content is displayed as escaped text with preserved line breaks, not rendered HTML or full Markdown. The REST contracts and database remain unchanged.
 
 Run the standalone tree/selection tests with `cd web && pnpm run test:docs` on the pinned Node version. On Node 22.16, use `node --experimental-strip-types --test tests/documentation.test.mjs` instead.
 
@@ -217,7 +217,7 @@ python3 tools/extract_contracts.py \
   --openapi contracts/openapi.json
 
 python3 tools/export_schema.py \
-  --catalog ../research/validation/stage5/evidence/postgres-catalog.json \
+  --catalog ../research/experiments/stage5/evidence/postgres-catalog.json \
   --output migrations/001_legacy_baseline.sql
 ```
 

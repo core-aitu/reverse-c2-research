@@ -1,0 +1,20 @@
+id: documentation
+purpose: Preserved reproducible evidence for documentation.
+capabilities: []
+evidence_type: static-or-controlled-experiment
+inputs: []
+environment: See retained environment/result records; original binaries are not required
+  by the corpus audit.
+runner: repeat.sh when present; otherwise inspect retained machine-readable results
+outputs:
+- path: run-1.jsonl
+  sha256: da33359e281d1d871ee4a49c5c5b208de7853f8697dae2eb60d16460acba15fa
+- path: run-2.jsonl
+  sha256: da33359e281d1d871ee4a49c5c5b208de7853f8697dae2eb60d16460acba15fa
+- path: run-control.jsonl
+  sha256: da33359e281d1d871ee4a49c5c5b208de7853f8697dae2eb60d16460acba15fa
+repetitions: retained as recorded; byte-identical repetitions were not collapsed by
+  this migration
+result: preserved
+limitations:
+- This migration does not upgrade the evidentiary status of legacy results.

@@ -1,0 +1,11 @@
+schema_version: 1
+source_of_truth: registry/findings.jsonl
+rules:
+  - An evidence-gap finding must name the concrete evidence required to resolve it.
+  - Archived prose is provenance for a historical claim, not evidence for that claim.
+  - Exact legacy compatibility cannot be claimed from a clean-room product contract.
+groups:
+  legacy_security_claims: [FND-038, FND-039, FND-040, FND-041, FND-044, FND-050]
+  lost_historical_claims: [FND-042, FND-043, FND-045, FND-046, FND-047, FND-048]
+  service_runtime_boundaries: [FND-049, FND-051, FND-052, FND-053]
+

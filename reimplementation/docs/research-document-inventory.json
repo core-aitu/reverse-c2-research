@@ -19,37 +19,17 @@
     {
       "path": "reimplementation/docs/adr/0003-full-compatibility-execution-plane.md",
       "bytes": 7807,
-      "sha256": "aaecb7263316d814ca66ab51240e0122079b855b0d3fe5cbb2aba4c2f34301c2"
-    },
-    {
-      "path": "research/reports/documentation-ui-semantics.md",
-      "bytes": 11766,
-      "sha256": "a37f270f3dcb279c9e1faf0cef090072312cd8f6e3bfda7c590f68bcc3de93c3"
-    },
-    {
-      "path": "research/reports/encrypted-archives.md",
-      "bytes": 16109,
-      "sha256": "43415b3bbfac3c555831659ff5bbe10ad32c80d209041e1a414bc89174944bd0"
-    },
-    {
-      "path": "research/reports/evidence-audit.md",
-      "bytes": 8253,
-      "sha256": "d05155f4f4e1885951299b69ec6f09296ca0ec83b78fcf27c18adec96142d74e"
-    },
-    {
-      "path": "research/reports/extended-findings.md",
-      "bytes": 15067,
-      "sha256": "16aa2a07eb81691f68104074e37318fbb71cebda9a73262966a53bc456bbcf62"
-    },
-    {
-      "path": "research/reports/final.md",
-      "bytes": 22419,
-      "sha256": "f299d728a29dc800ed35f5c138bdfb03c3c2c947c9c62f79170d7e9fa92263db"
+      "sha256": "482b5806bb25dd63b4af778fd79047bb418f20487a9383540853a139757c4528"
     },
     {
       "path": "research/reports/reproducibility.md",
-      "bytes": 10067,
-      "sha256": "915057e774acb67919c162eee53b9db653bf05df159f337787470e3d5e595493"
+      "bytes": 10165,
+      "sha256": "2fc9285af23e30015e28155bd514021708430037e57cb237c7dc37f766640bad"
+    },
+    {
+      "path": "research/reports/research-summary.md",
+      "bytes": 2218,
+      "sha256": "2d4638f690526337405e49296638bbaedf41c644450d33c8d305f74f65343d89"
     }
   ]
 }

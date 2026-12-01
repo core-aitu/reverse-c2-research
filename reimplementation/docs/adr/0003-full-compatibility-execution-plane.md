@@ -57,7 +57,7 @@ work.
    and Origin enforcement, and unsafe anonymous behavior is not reproduced.
 9. No undocumented wire behavior is invented. When evidence is insufficient,
    the capability remains explicitly `evidence-blocked` and references the
-   corresponding entry in `research/validation/gaps.md`.
+   corresponding entry in `research/registry/gaps.yaml`.
 
 ## Capability state model
 

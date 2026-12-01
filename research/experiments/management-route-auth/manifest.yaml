@@ -1,0 +1,25 @@
+id: management-route-auth
+purpose: Rebuild the pinned management route catalog and state the unresolved legacy
+  authorization boundary.
+capabilities:
+- CAP-AUTH-RBAC
+- CAP-OPERATOR-UI
+evidence_type: static
+inputs:
+- artifact_id: ART-91d2f15300146c3e7783
+  sha256: a6c454cdfc80e5d9bd3906747d30edbe4fcf69ab2e3c2b52b301b6f4b60e46a5
+- artifact_id: ART-2b1454cf99d7226ab10c
+  sha256: 5c658f03289e5804a692ee66ca7beff3883631f4a3d81b301bdade0e7fa45422
+environment: REA static metadata decoder plus the checked-in clean-room ApiClient
+  contract; no original binary execution.
+runner: python3 research/tools/normalize_registry.py
+outputs:
+- path: results/rea-evidence.json.gz
+  sha256: cd5fd8146d03b26f24de80643f885b5d64819a68ba6e9e1e9edc4807c225ccbb
+- path: results/route-auth-catalog.json
+  sha256: ac0b6d159ec892b1d35fde3fe91b39843dfa29bdfe5cc9fb1db07744b8c23abb
+repetitions: 1
+result: 'partial: 202 client routes and 202 legacy Server actions cataloged; the route-to-action
+  path join remains evidence-blocked'
+limitations:
+- This migration does not upgrade the evidentiary status of legacy results.

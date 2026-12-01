@@ -1,0 +1,18 @@
+id: beacon-provenance
+purpose: Preserved reproducible evidence for beacon-provenance.
+capabilities: []
+evidence_type: static-or-controlled-experiment
+inputs: []
+environment: See retained environment/result records; original binaries are not required
+  by the corpus audit.
+runner: repeat.sh when present; otherwise inspect retained machine-readable results
+outputs:
+- path: image-kinds.json
+  sha256: fb66c1f44030d7f168db439eb014e4a2234bc5144c56bebbd43fdd3068139614
+- path: result.json
+  sha256: d33df0bbc058198bccb69da8d3868038bf5cd200b61305ab3a2ad194caffa1c9
+repetitions: retained as recorded; byte-identical repetitions were not collapsed by
+  this migration
+result: preserved
+limitations:
+- This migration does not upgrade the evidentiary status of legacy results.

@@ -1,0 +1,30 @@
+id: gateway-protocol
+purpose: Preserved reproducible evidence for gateway-protocol.
+capabilities: []
+evidence_type: static-or-controlled-experiment
+inputs: []
+environment: See retained environment/result records; original binaries are not required
+  by the corpus audit.
+runner: repeat.sh when present; otherwise inspect retained machine-readable results
+outputs:
+- path: README.md
+  sha256: 5a765e2b909e84102808f578fc79001d9b91eea5179fe29b0029c99cf69a7816
+- path: golden-vectors.json
+  sha256: 074cc5e4dc5d45ffd3f5a5c63d55266a954259f97cf2f86a4aa01c14c05950a9
+- path: legacy-replay-summary.json
+  sha256: 05ae44c104e6cbb39660d70411b39ff381b9deb37890b76016bd348dc9602b97
+- path: malformed-vectors.json
+  sha256: cf303cddb9118451ce496c428fe5b0834381329adff3329defe3f17685b7cb68
+- path: p1-runtime-summary.json
+  sha256: 5cb3c98eaf1588058133e211ab980d361870455842dc7d6a7989678a2ee9895f
+- path: p1-validation.md
+  sha256: 01aabade5bb858f02efc0ad72f6b3b79544f4dc1d71c19287d929cc267ccb6e4
+- path: p2-validation.md
+  sha256: 45e9e7f49965a4e5d30178ada7f6fdd59ea084b689ccc6d347b3a2ac8be6c376
+- path: runtime-summary.json
+  sha256: ebbc54b1d949c0d5ee0569698c99a56c0d388cd7c6f3cd5a77475b691992b9ad
+repetitions: retained as recorded; byte-identical repetitions were not collapsed by
+  this migration
+result: preserved
+limitations:
+- This migration does not upgrade the evidentiary status of legacy results.

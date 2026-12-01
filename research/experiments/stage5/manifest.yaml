@@ -1,0 +1,40 @@
+id: stage5
+purpose: Preserved reproducible evidence for stage5.
+capabilities: []
+evidence_type: static-or-controlled-experiment
+inputs: []
+environment: See retained environment/result records; original binaries are not required
+  by the corpus audit.
+runner: repeat.sh when present; otherwise inspect retained machine-readable results
+outputs:
+- path: README.md
+  sha256: 06687c11d9bf396c1e72f9d002fcfd3c641198492bd3d8752c4ec742796d2e59
+- path: evidence/01-eula.png
+  sha256: 6129a47bfc31fb654e2ca02dece21581fc830e4c756a6f6d28161d34fe810f15
+- path: evidence/02-login-http-error.png
+  sha256: 7505f4c9f8f317c6d649c103a072537230051113c3148d339482ffd8b55cf694
+- path: evidence/03-navigation.png
+  sha256: 3201022ea56a9735c42f16dfd02ede854d0eb620338011d5d7c47afa4b71e004
+- path: evidence/04-disconnected.png
+  sha256: 7de35f2f85e6a89ff38d3801f933b12db5e7b9fadb843e0cbf06798b9f435dd7
+- path: evidence/05-reconnect-failed.png
+  sha256: 7de35f2f85e6a89ff38d3801f933b12db5e7b9fadb843e0cbf06798b9f435dd7
+- path: evidence/06-logout.png
+  sha256: 92137ee1511abbd6ad7b07fa022c187dec83130fcff9acd457d35dbba2ce3cbc
+- path: evidence/correlated-chain.jsonl
+  sha256: 55934383ab774e0cba186fa32e19a6f314d15796cfb70d2b78539012fe149777
+- path: evidence/postgres-catalog.json
+  sha256: ab423304fca6500456b7bad8517a3105338112cca8b51478265bdc84720c48c4
+- path: evidence/settings-summary.json
+  sha256: af3766d90c92fd3762e18c28333d701f7d5da97d4259d6ce615f64f23e99e28c
+- path: evidence/ui-server-network.jsonl
+  sha256: a9bac5583331cc47b507afc87059c6b76553ef6b9a3125592b3c7cce002a32fb
+- path: evidence/workflow-smoke.json
+  sha256: 005d327b1f30a6b7111aeb0762d17934a106055684951ff9ab7daeab029bf7e1
+- path: result-summary.json
+  sha256: e531e40ae4cc3ec55dee399eaf5249537e4fba66babd5f372325f604a9a8052d
+repetitions: retained as recorded; byte-identical repetitions were not collapsed by
+  this migration
+result: preserved
+limitations:
+- This migration does not upgrade the evidentiary status of legacy results.

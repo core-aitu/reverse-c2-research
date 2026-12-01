@@ -1,0 +1,16 @@
+id: mvc-census
+purpose: Preserved reproducible evidence for mvc-census.
+capabilities: []
+evidence_type: static-or-controlled-experiment
+inputs: []
+environment: See retained environment/result records; original binaries are not required
+  by the corpus audit.
+runner: repeat.sh when present; otherwise inspect retained machine-readable results
+outputs:
+- path: result.json
+  sha256: 0558777113f48a867ae212762faf5ef2fefc17a4780b5eefe67bc684d4496074
+repetitions: retained as recorded; byte-identical repetitions were not collapsed by
+  this migration
+result: preserved
+limitations:
+- This migration does not upgrade the evidentiary status of legacy results.

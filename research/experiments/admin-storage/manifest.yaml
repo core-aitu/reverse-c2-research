@@ -1,0 +1,20 @@
+id: admin-storage
+purpose: Preserved reproducible evidence for admin-storage.
+capabilities: []
+evidence_type: static-or-controlled-experiment
+inputs: []
+environment: See retained environment/result records; original binaries are not required
+  by the corpus audit.
+runner: repeat.sh when present; otherwise inspect retained machine-readable results
+outputs:
+- path: run-1.json
+  sha256: 7b5a190bfe4286c65bf1e270703c6ca826b7b3e95d2725fba73b1ce5c8f47ca5
+- path: run-2.json
+  sha256: 7b5a190bfe4286c65bf1e270703c6ca826b7b3e95d2725fba73b1ce5c8f47ca5
+- path: runs.json
+  sha256: 7f2e663a75250d13cdcfad911e2f72489edbbd50e51e9fbec9a2cbf0da2f918d
+repetitions: retained as recorded; byte-identical repetitions were not collapsed by
+  this migration
+result: preserved
+limitations:
+- This migration does not upgrade the evidentiary status of legacy results.

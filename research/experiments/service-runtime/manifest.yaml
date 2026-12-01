@@ -1,0 +1,60 @@
+id: service-runtime
+purpose: Preserved reproducible evidence for service-runtime.
+capabilities: []
+evidence_type: static-or-controlled-experiment
+inputs: []
+environment: See retained environment/result records; original binaries are not required
+  by the corpus audit.
+runner: repeat.sh when present; otherwise inspect retained machine-readable results
+outputs:
+- path: results/01-postgres-queues.json
+  sha256: 173ec5fca6e8e4d07e3cde2c6a4ff47a66ffc7ef988095f28d8586c63237761f
+- path: results/02-elasticsearch-kibana/http.jsonl
+  sha256: a67e15aa9aaee22ed75f60b3d9dc47c61bf9010e076b053fc8d950f65e2b664f
+- path: results/02-elasticsearch-kibana/kibana-status.json
+  sha256: 4429cb6a4dd56cd0343d167ac01f86ec07707dbe186ebf9a9859d0d83921af0a
+- path: results/02-elasticsearch-kibana/summary.json
+  sha256: 1475c252910976b8269ec7d3ee1aba342e01cd2bda5592df2dcc159a3285a7c5
+- path: results/03-acme/http-proxy.jsonl
+  sha256: eb84a96de589f1414b393e41ddda1b29f8d90c1fa881dfa2b5c05ff636c8cdde
+- path: results/03-acme/summary.json
+  sha256: 18446007d488dee52bfb4abf8072db960229aececd38b27a566e704dc7bbad2e
+- path: results/04-webdav.json
+  sha256: f970b6ad875a278717d928a682e20a11c9fcebaeab9979a9e26d6a85f6cbed0b
+- path: results/05-smtp-imap-phishing/message.eml
+  sha256: 7e32bb4f594269ed16bd09ddde0bf1377b9eea7f8c1460e4815ce39e294eb837
+- path: results/05-smtp-imap-phishing/summary.json
+  sha256: 2af6a7882840c92404102eda4185068f3a2ae14ffa3e990b1be5663e89f60ff6
+- path: results/05-smtp-imap-phishing/transcript.jsonl
+  sha256: e75cf2034aeae44706c21a02c3f9c1201cc4dbd90d0a8153af09710953773a2a
+- path: results/06-ai-mcp/ollama.jsonl
+  sha256: 61ee70b3476a2393c57e7e33dca0fc1e72393f49b41285e705bb54b43d3af157
+- path: results/06-ai-mcp/proxy.jsonl
+  sha256: f693712fa2a80c88eada60614c10c13954a7a4976d8b2253bae17c29def93f08
+- path: results/06-ai-mcp/summary.json
+  sha256: fb804cbeebfd1f041c37fde22a2fdc7775ee9517a0f2691b0f83af1580d6ce3d
+- path: results/07-tor/network.jsonl
+  sha256: 9e9ee7a67e52fd4f7ab2e1afcaea531cc41a5958c61f4ae034465939f2eb4535
+- path: results/07-tor/summary.json
+  sha256: 072a018879b6c4708abc64bfb8892a16d0fb7717e00eea657dedc3a0e1533f2f
+- path: results/08-ssh/sshd.log
+  sha256: 5829c5cfb4878dd92fbaf6dd2f4aa8862fbcdb51a2161adf3f59b57f5cbabd3e
+- path: results/08-ssh/summary.json
+  sha256: 8b0d773cc33ef9f26125b629b0148da8c576f9d8d18b3f5604e59ebb41be2117
+- path: results/09-winrm/network.jsonl
+  sha256: 4a15ce460c88ed3570e2e134490ff84dfbd96642f01773140350049fe52f09bf
+- path: results/09-winrm/summary.json
+  sha256: d5d1a7d3d7653e5bf65f6ff9e93fb02866fc63b30cc2f001bfc0f2ded34afd31
+- path: results/10-tunnels.json
+  sha256: 7e81898cce827b7bcce23dc91b53650da7f3471919d7bdc15ab744e9fd8c58a5
+- path: results/11-updates/network.jsonl
+  sha256: e0c56571f9cbd1b189081ade35fc2cec6f029597d5b93fb639c64d608a268e35
+- path: results/11-updates/summary.json
+  sha256: c6efeb0aa169fcc26f1957e77e6227b0f23c4acb1cbc82482ec609fa8f05e02f
+- path: results/12-loaders.json
+  sha256: 8510e9d8ed3fc3a95806b03b18b50d596c326407627de3e0c94905d1274c80a6
+repetitions: retained as recorded; byte-identical repetitions were not collapsed by
+  this migration
+result: preserved
+limitations:
+- This migration does not upgrade the evidentiary status of legacy results.

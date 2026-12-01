@@ -1,0 +1,16 @@
+id: observability
+purpose: Preserved reproducible evidence for observability.
+capabilities: []
+evidence_type: static-or-controlled-experiment
+inputs: []
+environment: See retained environment/result records; original binaries are not required
+  by the corpus audit.
+runner: repeat.sh when present; otherwise inspect retained machine-readable results
+outputs:
+- path: data-views.json
+  sha256: 96f9b634d32c29b3498342f6ca850320acbde2a639c7cc88eca2b2a264d15d51
+repetitions: retained as recorded; byte-identical repetitions were not collapsed by
+  this migration
+result: preserved
+limitations:
+- This migration does not upgrade the evidentiary status of legacy results.

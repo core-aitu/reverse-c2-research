@@ -1,0 +1,168 @@
+schema_version: 1
+capabilities:
+  - id: CAP-AUTH-RBAC
+    title: Authentication and role-based authorization
+    product_decision: now
+    compatibility: behavioral
+    evidence: [FND-036, FND-038]
+    current_state: partial
+    target: Short-lived access tokens, rotating refresh tokens, revocation, and explicit operator roles.
+    acceptance: [Unauthenticated protected requests return 401, insufficient roles return 403, revoked refresh tokens cannot be reused.]
+    known_deviations: [Legacy anonymous surfaces are intentionally not reproduced.]
+    security_corrections: [Password hashing, token rotation and revocation, deny-by-default authorization.]
+    implementation_refs: [reimplementation/internal/auth, reimplementation/internal/httpapi]
+  - id: CAP-LISTENERS
+    title: Listener lifecycle
+    product_decision: now
+    compatibility: behavioral
+    evidence: [FND-012]
+    current_state: partial
+    target: Create, start, stop, inspect, and remove owned listeners.
+    acceptance: [Listener state transitions are persisted and invalid transitions fail deterministically.]
+    known_deviations: [No exact legacy listener wire compatibility is claimed.]
+    security_corrections: [Bounded configuration inputs and explicit ownership checks.]
+    implementation_refs: [reimplementation/internal/listener]
+  - id: CAP-CERTIFICATES
+    title: Certificate lifecycle
+    product_decision: now
+    compatibility: behavioral
+    evidence: [FND-004]
+    current_state: partial
+    target: Import, validate, select, rotate, and remove listener certificates.
+    acceptance: [Invalid or expired material is rejected and private keys are never returned by read APIs.]
+    known_deviations: [ACME automation is deferred.]
+    security_corrections: [Secret redaction, key access controls, bounded uploads.]
+    implementation_refs: [reimplementation/internal/listener, reimplementation/internal/httpapi]
+  - id: CAP-BEACON-SESSION
+    title: Beacon enrollment and check-in
+    product_decision: now
+    compatibility: contract
+    evidence: [FND-015, FND-030]
+    current_state: partial
+    target: Enroll owned agents and process authenticated, replay-resistant check-ins.
+    acceptance: [Unknown, expired, replayed, and oversized check-ins are rejected.]
+    known_deviations: [The product uses its own protocol until legacy wire evidence exists.]
+    security_corrections: [Per-agent credentials, replay protection, input bounds.]
+    implementation_refs: [reimplementation/internal/gateway, reimplementation/internal/beacon]
+  - id: CAP-GATEWAY-TASKS
+    title: Gateway and task lifecycle
+    product_decision: now
+    compatibility: contract
+    evidence: [FND-031, FND-032]
+    current_state: partial
+    target: Queue, lease, acknowledge, expire, and complete tasks through an owned gateway contract.
+    acceptance: [Leases are exclusive, expirations are recoverable, and terminal transitions are idempotent.]
+    known_deviations: [Exact legacy framing is evidence-blocked.]
+    security_corrections: [Authenticated envelopes, size limits, monotonic task transitions.]
+    implementation_refs: [reimplementation/internal/gateway, reimplementation/internal/agentworker]
+  - id: CAP-COMMANDS
+    title: Command execution, cancellation, and results
+    product_decision: now
+    compatibility: behavioral
+    evidence: [FND-015, FND-032]
+    current_state: partial
+    target: Submit commands, request cancellation, and retain bounded structured results.
+    acceptance: [Cancellation is observable, duplicate completion is idempotent, output limits are enforced.]
+    known_deviations: [Unsupported legacy command kinds fail explicitly.]
+    security_corrections: [RBAC, audit events, execution and output bounds.]
+    implementation_refs: [reimplementation/internal/httpapi, reimplementation/internal/agentworker]
+  - id: CAP-ARTIFACTS
+    title: Artifact and file transfer
+    product_decision: now
+    compatibility: behavioral
+    evidence: [FND-039]
+    current_state: partial
+    target: Upload, download, list, and delete scoped artifacts.
+    acceptance: [Traversal and symlink escapes fail and transfers enforce configured size limits.]
+    known_deviations: [Unsafe legacy path semantics are intentionally corrected.]
+    security_corrections: [Canonical path containment, opaque IDs, content-length bounds.]
+    implementation_refs: [reimplementation/internal/agentfile, reimplementation/internal/objectstore]
+  - id: CAP-EVENTS
+    title: Operator events
+    product_decision: now
+    compatibility: behavioral
+    evidence: [FND-013, FND-033, FND-058]
+    current_state: verified
+    target: Persist and stream authorized operational events.
+    acceptance: [A correlated event is visible through storage, API, stream, and UI with tenant filtering.]
+    known_deviations: [No anonymous event hub.]
+    security_corrections: [Authenticated subscriptions and per-tenant filtering.]
+    implementation_refs: [reimplementation/internal/events, reimplementation/web/src]
+  - id: CAP-PAYLOADS
+    title: Payload personalization and build
+    product_decision: now
+    compatibility: behavioral
+    evidence: [FND-044]
+    current_state: partial
+    target: Build owned payload formats with explicit transforms and reproducible manifests.
+    acceptance: [Builds are isolated, paths remain under the build root, and outputs carry hashes.]
+    known_deviations: [Exact legacy transforms and unknown loaders are not claimed.]
+    security_corrections: [Workspace containment, resource limits, no implicit execution of outputs.]
+    implementation_refs: [reimplementation/internal/pipeline, reimplementation/cmd/worker]
+  - id: CAP-OPERATOR-UI
+    title: Minimal operator UI
+    product_decision: now
+    compatibility: none
+    evidence: [FND-033, FND-056]
+    current_state: partial
+    target: Auth, listeners, sessions, tasks, artifacts, events, and payload builds in one minimal UI.
+    acceptance: [Each NOW lifecycle has a usable happy path and explicit loading, empty, and error states.]
+    known_deviations: [No pixel or navigation clone of the legacy desktop UI.]
+    security_corrections: [No token in URLs, safe rendering, destructive-action confirmation.]
+    implementation_refs: [reimplementation/web/src]
+  - id: CAP-AUTOMATION
+    title: Scripts, modules, workflows, and live output
+    product_decision: next
+    compatibility: behavioral
+    evidence: [FND-020, FND-021]
+    current_state: fixture
+    target: Composable operator automation after C2 core stabilization.
+    acceptance: []
+    known_deviations: []
+    security_corrections: [Signed module provenance and bounded streaming.]
+    implementation_refs: []
+  - id: CAP-RECOVERY
+    title: Network intelligence, worker recovery, and beacon updates
+    product_decision: next
+    compatibility: behavioral
+    evidence: [FND-031]
+    current_state: fixture
+    target: Recovery and intelligence features after core lifecycle verification.
+    acceptance: []
+    known_deviations: []
+    security_corrections: [Idempotent recovery and signed update metadata.]
+    implementation_refs: []
+  - id: CAP-REMOTE-EXTRAS
+    title: SSH, WinRM, tunnels, notebooks, AI/MCP, Tor, SMTP, ACME, WebDAV, updates
+    product_decision: later
+    compatibility: behavioral
+    evidence: [FND-049, FND-050, FND-051, FND-052, FND-053]
+    current_state: fixture
+    target: Reassess only after the first C2 release.
+    acceptance: []
+    known_deviations: [Excluded from the first release.]
+    security_corrections: [Separate threat models and explicit operator approval.]
+    implementation_refs: []
+  - id: CAP-LEGACY-PRODUCT-META
+    title: License, research journal, scenarios, plugins, replay, generic CRUD
+    product_decision: wont
+    compatibility: none
+    evidence: [FND-001]
+    current_state: none
+    target: Deliberately excluded from the product.
+    acceptance: []
+    known_deviations: [No license management or compatibility-only CRUD.]
+    security_corrections: [Known legacy vulnerabilities are not reproduced.]
+    implementation_refs: []
+  - id: CAP-EXACT-LEGACY
+    title: Exact legacy wire, loaders, native semantics, and build transforms
+    product_decision: evidence-blocked
+    compatibility: exact-blocked
+    evidence: [FND-029, FND-042, FND-043, FND-045, FND-046, FND-047, FND-048]
+    current_state: none
+    target: No exact-compatibility claim until pinned evidence closes each gap.
+    acceptance: []
+    known_deviations: [Functional owned implementations may ship without a legacy-compatibility claim.]
+    security_corrections: [Unsafe observed behavior is corrected rather than cloned.]
+    implementation_refs: []
+

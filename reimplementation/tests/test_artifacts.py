@@ -23,7 +23,7 @@ class GeneratedArtifactTests(unittest.TestCase):
 
     def test_baseline_matches_observed_catalog(self) -> None:
         catalog = json.loads(
-            (RESEARCH / "validation/stage5/evidence/postgres-catalog.json").read_text()
+            (RESEARCH / "experiments/stage5/evidence/postgres-catalog.json").read_text()
         )["catalog"]
         migration = (ROOT / "migrations/001_legacy_baseline.sql").read_text()
         self.assertEqual(len(catalog["tables"]), len(re.findall(r"^CREATE TABLE ", migration, re.M)))

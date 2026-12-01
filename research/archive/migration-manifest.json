@@ -1,0 +1,2512 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-11-30T14:03:53.497684+00:00",
+  "source_revision": "bb368b9239c4b9ee2e7e99fcc300a2adbe1b7722",
+  "entries": [
+    {
+      "old_path": "research/README.md",
+      "sha256": "5e09fccdfc907c5531aa0ffaf2a7057cdba91b3fae16e39fb0c526d5443e2e39",
+      "size": 5692,
+      "decision": "move",
+      "new_path": "research/README.md"
+    },
+    {
+      "old_path": "research/analysis/assemblies.jsonl",
+      "sha256": "4559dad81e7d51f5912accad24831648027d5e3a036b3b0a91fb91618920e573",
+      "size": 1197678,
+      "decision": "move",
+      "new_path": "research/generated/managed/assemblies.jsonl"
+    },
+    {
+      "old_path": "research/analysis/beacon-variants.md",
+      "sha256": "db6bcd935e0e2409d6e732596e86049d65cf6832be052de7dfd783bb2906d26f",
+      "size": 4151,
+      "decision": "move",
+      "new_path": "research/specs/management/beacon-variants.md"
+    },
+    {
+      "old_path": "research/analysis/client-ui.md",
+      "sha256": "38b14b3d451fc58a5d1bd9d18cd70e75bbb3feaf091947827a00b8f6f0e7edd1",
+      "size": 45955,
+      "decision": "move",
+      "new_path": "research/specs/management/client-ui.md"
+    },
+    {
+      "old_path": "research/analysis/il-structure.jsonl",
+      "sha256": "183dc70bafec532be9ef6b2bf1604c5fb8df200276bbd53ebe566c7653987b49",
+      "size": 503705,
+      "decision": "move",
+      "new_path": "research/generated/managed/il-structure.jsonl"
+    },
+    {
+      "old_path": "research/analysis/managed-components-static-spec.md",
+      "sha256": "a1f7b5d3b5c38ceb4562f06cfa3f08196596fc43fa0ba52f7adfe4e924bbdd25",
+      "size": 1450,
+      "decision": "move",
+      "new_path": "research/specs/management/managed-components-static-spec.md"
+    },
+    {
+      "old_path": "research/analysis/managed-metadata.json",
+      "sha256": "1ba66862841cbb233c674c197ebf952b70764a8230c79a959e7bb09b79dcb2d1",
+      "size": 4956345,
+      "decision": "move",
+      "new_path": "research/generated/managed/managed-metadata.json"
+    },
+    {
+      "old_path": "research/analysis/managed-semantics.json",
+      "sha256": "4417f8484a92116df8626c06475b6b145f08bf4d1d2b8569aeffb527c16c835a",
+      "size": 818256,
+      "decision": "move",
+      "new_path": "research/generated/managed/managed-semantics.json"
+    },
+    {
+      "old_path": "research/analysis/method-evidence.json",
+      "sha256": "c2efee4b4205691904b1f165dbb7df2a11129760ee74144e25147c228ce7ebf5",
+      "size": 160498,
+      "decision": "move",
+      "new_path": "research/generated/managed/method-evidence.json"
+    },
+    {
+      "old_path": "research/analysis/modules.md",
+      "sha256": "830b84f7c17c8c5d1f9d2254f25fb05bdb0f03f3e0b8dbf8f83186d071b5e777",
+      "size": 41564,
+      "decision": "move",
+      "new_path": "research/specs/management/modules.md"
+    },
+    {
+      "old_path": "research/analysis/named-signatures.jsonl",
+      "sha256": "ee6f276888c8a090a533cdd61264fb8a240f7d1f504a18fd91a79e3c1f8bc5d6",
+      "size": 39661,
+      "decision": "move",
+      "new_path": "research/generated/managed/named-signatures.jsonl"
+    },
+    {
+      "old_path": "research/analysis/obfuscation.md",
+      "sha256": "5cc8269ef03897278d95a12e66ce9f66c10cb9e55d581190fb5348782fc1bcdb",
+      "size": 45925,
+      "decision": "move",
+      "new_path": "research/specs/management/obfuscation.md"
+    },
+    {
+      "old_path": "research/analysis/payload-builder.md",
+      "sha256": "e82d70d67c7b1410e770b8421758c621405ca6bb6bd971c4f84f981f641046aa",
+      "size": 17942,
+      "decision": "move",
+      "new_path": "research/specs/payloads/payload-builder.md"
+    },
+    {
+      "old_path": "research/analysis/pipeline-runtime.md",
+      "sha256": "3e39262f6ac3e8f3bdc94e379a52bab4dba5b9f54d099e31f7e147b3814ed08d",
+      "size": 14047,
+      "decision": "move",
+      "new_path": "research/specs/payloads/pipeline-runtime.md"
+    },
+    {
+      "old_path": "research/analysis/semantic-cards/documentation-ui.json",
+      "sha256": "9fd34f2ee0d723811c4cd1bc9bade5fb9723f96491f7323a9defb3d39f9370ce",
+      "size": 37599,
+      "decision": "move",
+      "new_path": "research/generated/managed/semantic-cards/documentation-ui.json"
+    },
+    {
+      "old_path": "research/analysis/server-metadata.json",
+      "sha256": "6d8c1cab731d2cfc5835f2b23a2f868b302c7b612115494aa582bcaa3602597c",
+      "size": 2530,
+      "decision": "move",
+      "new_path": "research/generated/managed/server-metadata.json"
+    },
+    {
+      "old_path": "research/analysis/service-runtime.md",
+      "sha256": "012e9ad37625d5e822b3986a4b41ac46636e99b7ea56ee3f8f0282915e7817c5",
+      "size": 12285,
+      "decision": "move",
+      "new_path": "research/specs/management/service-runtime.md"
+    },
+    {
+      "old_path": "research/analysis/storage.md",
+      "sha256": "b1af33752e1b76e4b4c7a6ae4609a738d30018f390a0015ba0f930ea86ceea28",
+      "size": 3508,
+      "decision": "move",
+      "new_path": "research/specs/storage/storage.md"
+    },
+    {
+      "old_path": "research/analysis/type-method-index.jsonl.gz",
+      "sha256": "46fe174f1147237195a42be74fc865751914dde748106d85740ae48feda29bfa",
+      "size": 134464,
+      "decision": "move",
+      "new_path": "research/generated/managed/type-method-index.jsonl.gz"
+    },
+    {
+      "old_path": "research/architecture/admin-storage.md",
+      "sha256": "11eaea65f79846fd7cb40425f9706d06c992da9aa520d7e872e65f8e67267351",
+      "size": 6589,
+      "decision": "move",
+      "new_path": "research/specs/services/admin-storage.md"
+    },
+    {
+      "old_path": "research/architecture/beacon-provenance.md",
+      "sha256": "bd6776c1aab136eaeed6160b46777bb90ffd06f84281a518c14b04fa008ea3ff",
+      "size": 6600,
+      "decision": "move",
+      "new_path": "research/specs/services/beacon-provenance.md"
+    },
+    {
+      "old_path": "research/architecture/distribution-integrity.json",
+      "sha256": "8251ad4ae8e11f63446a531b60aa5b6bae1f34c766095b619ca1daf999e2ad81",
+      "size": 9099,
+      "decision": "move",
+      "new_path": "research/generated/indexes/distribution-integrity.json"
+    },
+    {
+      "old_path": "research/architecture/observability.md",
+      "sha256": "a948dbce57e76247abc7e183da8a6ca897af2f7b79faf39bc9928b43076045f2",
+      "size": 5688,
+      "decision": "move",
+      "new_path": "research/specs/services/observability.md"
+    },
+    {
+      "old_path": "research/architecture/package-graphs.json",
+      "sha256": "4085d8421fa6363f64d59585809fcd34b8d4f89729be6a45d480905648bfbc7c",
+      "size": 174437,
+      "decision": "move",
+      "new_path": "research/generated/indexes/package-graphs.json"
+    },
+    {
+      "old_path": "research/architecture/views.md",
+      "sha256": "38926cdb0267405d9b4359a7a2d8132180586382ba067ecb66e830afe9852cdc",
+      "size": 4741,
+      "decision": "move",
+      "new_path": "research/specs/services/views.md"
+    },
+    {
+      "old_path": "research/components/auxiliary/reference.md",
+      "sha256": "bb0dc294e4cb1cac7f68c0c29ef1a62246a7382e7518f4d3ac001927cd74b932",
+      "size": 4104,
+      "decision": "move",
+      "new_path": "research/specs/components/auxiliary/reference.md"
+    },
+    {
+      "old_path": "research/components/client/reference.md",
+      "sha256": "b0a1b543d3469c5f2095170a54d8d3abfc53e63e13e04224385eb7737ed59fee",
+      "size": 4370,
+      "decision": "move",
+      "new_path": "research/specs/components/client/reference.md"
+    },
+    {
+      "old_path": "research/components/server/reference.md",
+      "sha256": "926d86d119dc7404aa5e2dab9b34ab066354172e7e0e36ec3ee586b5054e4f50",
+      "size": 4337,
+      "decision": "move",
+      "new_path": "research/specs/components/server/reference.md"
+    },
+    {
+      "old_path": "research/components/specter/reference.md",
+      "sha256": "f8e61bb2a976d2419a5976101e029ab185e832e0b76242a18b183041788038a2",
+      "size": 2941,
+      "decision": "move",
+      "new_path": "research/specs/components/specter/reference.md"
+    },
+    {
+      "old_path": "research/evidence/archive-members.json",
+      "sha256": "b037885168be74b5b8e219fef50671be1fd5c5447c8232494b15d013bbd4a57e",
+      "size": 15435,
+      "decision": "move",
+      "new_path": "research/evidence/archive-members.json"
+    },
+    {
+      "old_path": "research/evidence/debug-bindings.json",
+      "sha256": "ea3330ddb975b666172cbb56eac6f9da75bc7641fc61e009342b446d3653eac7",
+      "size": 15624,
+      "decision": "move",
+      "new_path": "research/evidence/debug-bindings.json"
+    },
+    {
+      "old_path": "research/evidence/duplicate-content.jsonl.gz",
+      "sha256": "a409807184b8751bf65dcf8288776bb750129e59b2daa39e335bf1d81908072e",
+      "size": 138649,
+      "decision": "move",
+      "new_path": "research/evidence/duplicate-content.jsonl.gz"
+    },
+    {
+      "old_path": "research/evidence/manifest.jsonl.gz",
+      "sha256": "cbb9f081aec9e614a6fc0eade0ff34b210ada8d5c3709faa0fb2e3d2a57beafa",
+      "size": 13456245,
+      "decision": "move",
+      "new_path": "research/evidence/manifest.jsonl.gz"
+    },
+    {
+      "old_path": "research/evidence/observations.jsonl",
+      "sha256": "1b34941340d86c5837ee8bd348f240700a735399466bb912c5652ed12417a0d2",
+      "size": 32371,
+      "decision": "move",
+      "new_path": "research/registry/observations.jsonl"
+    },
+    {
+      "old_path": "research/evidence/pe-versions.json",
+      "sha256": "68cf4febbbc37614a8ff69df654c5d3b359a10d5257c6b7c45284ae7555f5145",
+      "size": 7738,
+      "decision": "move",
+      "new_path": "research/evidence/pe-versions.json"
+    },
+    {
+      "old_path": "research/evidence/snapshot.json",
+      "sha256": "ae47745d693f325cb8acf25e7c07e2d2f3029bf216c1721d0686390080d82558",
+      "size": 2314,
+      "decision": "move",
+      "new_path": "research/evidence/snapshot.json"
+    },
+    {
+      "old_path": "research/evidence/variant-comparison.json",
+      "sha256": "23d493613777874a49e9197eb47667bc41e786193cde55da0d6a5bb37b1387ae",
+      "size": 7257,
+      "decision": "move",
+      "new_path": "research/evidence/variant-comparison.json"
+    },
+    {
+      "old_path": "research/examination/admin-backlog/read_admin_il.py",
+      "sha256": "7f8bb1685abe8e0526482c0e791fd118c779abc568ce2fbbc9b14568f58e97a3",
+      "size": 6467,
+      "decision": "move",
+      "new_path": "research/experiments/admin-backlog/read_admin_il.py"
+    },
+    {
+      "old_path": "research/examination/audit-backlog/Observe.cs",
+      "sha256": "b40edd87deb06d6c75fbcbcd7b4525b030e60e70021dcce51f581ddcf4464b2e",
+      "size": 2799,
+      "decision": "move",
+      "new_path": "research/experiments/audit-backlog/Observe.cs"
+    },
+    {
+      "old_path": "research/examination/audit-backlog/evidence.json",
+      "sha256": "744cc14b1a0a56b2366663d8b3b79d46c77055ba7daa8f47a36edcc29a885822",
+      "size": 20151,
+      "decision": "move",
+      "new_path": "research/experiments/audit-backlog/evidence.json"
+    },
+    {
+      "old_path": "research/examination/audit-backlog/read_evidence.py",
+      "sha256": "e26d1e0ce6dec722bd3e9a3a6301a1a4732765c255583d04f0313187729784d4",
+      "size": 4932,
+      "decision": "move",
+      "new_path": "research/experiments/audit-backlog/read_evidence.py"
+    },
+    {
+      "old_path": "research/examination/audit-backlog/repeat.sh",
+      "sha256": "9e0562dd607b9ff520472b2310b0d350c3d2a5e296b2bcc1ba816e3447ccf0aa",
+      "size": 1643,
+      "decision": "move",
+      "new_path": "research/experiments/audit-backlog/repeat.sh"
+    },
+    {
+      "old_path": "research/examination/audit-backlog/run-1.jsonl",
+      "sha256": "2fba9e3038bf5757a7eafd115f3a29838666a62946b9cde5e2b582ff67b44779",
+      "size": 1362,
+      "decision": "move",
+      "new_path": "research/experiments/audit-backlog/run-1.jsonl"
+    },
+    {
+      "old_path": "research/examination/audit-backlog/run-2.jsonl",
+      "sha256": "2fba9e3038bf5757a7eafd115f3a29838666a62946b9cde5e2b582ff67b44779",
+      "size": 1362,
+      "decision": "move",
+      "new_path": "research/experiments/audit-backlog/run-2.jsonl"
+    },
+    {
+      "old_path": "research/examination/beacon-provenance/Program.cs",
+      "sha256": "40adf06422e8bb7f267aea12afe29c45a367546fdc2f23341706d060e90ef1db",
+      "size": 7544,
+      "decision": "move",
+      "new_path": "research/experiments/beacon-provenance/Program.cs"
+    },
+    {
+      "old_path": "research/examination/beacon-provenance/Provenance.csproj",
+      "sha256": "126764def53bea92180c04c4cdb51866e62dc3dc2ded2550a34011d7fc83597f",
+      "size": 238,
+      "decision": "move",
+      "new_path": "research/experiments/beacon-provenance/Provenance.csproj"
+    },
+    {
+      "old_path": "research/examination/beacon-provenance/image-kinds.json",
+      "sha256": "fb66c1f44030d7f168db439eb014e4a2234bc5144c56bebbd43fdd3068139614",
+      "size": 1739,
+      "decision": "move",
+      "new_path": "research/experiments/beacon-provenance/image-kinds.json"
+    },
+    {
+      "old_path": "research/examination/beacon-provenance/result.json",
+      "sha256": "d33df0bbc058198bccb69da8d3868038bf5cd200b61305ab3a2ad194caffa1c9",
+      "size": 12228,
+      "decision": "move",
+      "new_path": "research/experiments/beacon-provenance/result.json"
+    },
+    {
+      "old_path": "research/examination/catalog.py",
+      "sha256": "218920580a06d7ccdc45c3120b58540631246080c65acdf5da2cc05058edf612",
+      "size": 5399,
+      "decision": "move",
+      "new_path": "research/generated/indexes/catalog.py"
+    },
+    {
+      "old_path": "research/examination/csv-backlog/Program.cs",
+      "sha256": "c85a374501a40fe151891d0cdfe57baa61981df350b865609580a272b069e241",
+      "size": 1685,
+      "decision": "move",
+      "new_path": "research/experiments/csv-backlog/Program.cs"
+    },
+    {
+      "old_path": "research/examination/csv-backlog/ReadVendors.csproj",
+      "sha256": "03e2b0b0e5c203bde92f6e67afaa2dfc860bffd18567bf2aa82b88982607d417",
+      "size": 288,
+      "decision": "move",
+      "new_path": "research/experiments/csv-backlog/ReadVendors.csproj"
+    },
+    {
+      "old_path": "research/examination/csv-backlog/audit.json",
+      "sha256": "bb6961fb97b25de25fe9508ad9303341ff8a975aa7c061cf2bc6593cf43e2888",
+      "size": 1284,
+      "decision": "move",
+      "new_path": "research/experiments/csv-backlog/audit.json"
+    },
+    {
+      "old_path": "research/examination/csv-backlog/finding.md",
+      "sha256": "2280b76838d65827297e8cd69d627de816f680cfcff5e46de009b750588e8536",
+      "size": 7802,
+      "decision": "move",
+      "new_path": "research/experiments/csv-backlog/finding.md"
+    },
+    {
+      "old_path": "research/examination/csv-backlog/repeat.sh",
+      "sha256": "b2b93a0fa792e4f47f347dc6be9101450ff5928aad2bcb5052c23750e7039f7d",
+      "size": 887,
+      "decision": "move",
+      "new_path": "research/experiments/csv-backlog/repeat.sh"
+    },
+    {
+      "old_path": "research/examination/csv-backlog/runtime-1.json",
+      "sha256": "0ad4bdaecc0e909400a58973904331f583e749f5b8da3576fc3824c90f0c1ef0",
+      "size": 195,
+      "decision": "move",
+      "new_path": "research/experiments/csv-backlog/runtime-1.json"
+    },
+    {
+      "old_path": "research/examination/csv-backlog/runtime-2.json",
+      "sha256": "0ad4bdaecc0e909400a58973904331f583e749f5b8da3576fc3824c90f0c1ef0",
+      "size": 195,
+      "decision": "move",
+      "new_path": "research/experiments/csv-backlog/runtime-2.json"
+    },
+    {
+      "old_path": "research/examination/csv-backlog/server-il.json",
+      "sha256": "4d1b50a9824026d765628c1258bb199e1ab99ee609729b4d193ab72adf37b7f5",
+      "size": 64460,
+      "decision": "move",
+      "new_path": "research/experiments/csv-backlog/server-il.json"
+    },
+    {
+      "old_path": "research/examination/csv-backlog/verify.py",
+      "sha256": "a732f8cca34d3f54f1ad782ccd223d27e7c4be24fe7fe2c2b4924c1a5c2b7961",
+      "size": 3783,
+      "decision": "move",
+      "new_path": "research/experiments/csv-backlog/verify.py"
+    },
+    {
+      "old_path": "research/examination/distribution.json",
+      "sha256": "5f60e1f7012a9fcc5ca4bde96e8dc5539fd51f772e957671d0b8d424682a80e6",
+      "size": 8249,
+      "decision": "move",
+      "new_path": "research/generated/indexes/distribution.json"
+    },
+    {
+      "old_path": "research/examination/documentation-ui/BodyCheck.csproj",
+      "sha256": "76475d84167cb0df7201466b760de6b1e82a70af7b07d5a259e8be3a9b48a7f6",
+      "size": 206,
+      "decision": "move",
+      "new_path": "research/experiments/documentation-ui/BodyCheck.csproj"
+    },
+    {
+      "old_path": "research/examination/documentation-ui/Program.cs",
+      "sha256": "03e13004b68cd9bbb55c5b3ff5fa7fab4f0594cb5a568d81b645685c51b151d7",
+      "size": 2089,
+      "decision": "move",
+      "new_path": "research/experiments/documentation-ui/Program.cs"
+    },
+    {
+      "old_path": "research/examination/documentation-ui/callback-body-check.json",
+      "sha256": "c38513f02d428afea79e22ce7734318b7fd619877eb875befe7407a466271788",
+      "size": 1114,
+      "decision": "move",
+      "new_path": "research/experiments/documentation-ui/callback-body-check.json"
+    },
+    {
+      "old_path": "research/examination/documentation-ui/callback-edges.json",
+      "sha256": "048c6b013c47366cd691b9d53b1bd1edce02da751c4c78934d8969b003ef7d9e",
+      "size": 1301,
+      "decision": "move",
+      "new_path": "research/experiments/documentation-ui/callback-edges.json"
+    },
+    {
+      "old_path": "research/examination/documentation-ui/parameter-type.json",
+      "sha256": "26324783e5000df32e49164588af389ca2b4f265c2415c24b7d03fc913f8fad6",
+      "size": 496,
+      "decision": "move",
+      "new_path": "research/experiments/documentation-ui/parameter-type.json"
+    },
+    {
+      "old_path": "research/examination/documentation-ui/rea-async-calls.json",
+      "sha256": "f320c64170151e1852d62c394218c1cbf18c16971b13df3730f52ca00b6cb99b",
+      "size": 12832,
+      "decision": "move",
+      "new_path": "research/experiments/documentation-ui/rea-async-calls.json"
+    },
+    {
+      "old_path": "research/examination/documentation-ui/rea-async-fields.json",
+      "sha256": "5a32d452afb52a0c0fb37a3da4135e1b69fc11ef5902b3f9974574b3f31fe086",
+      "size": 9766,
+      "decision": "move",
+      "new_path": "research/experiments/documentation-ui/rea-async-fields.json"
+    },
+    {
+      "old_path": "research/examination/documentation-ui/rea-async-methods.json",
+      "sha256": "511e2878811b455fdea3d0cea919243c9ad3e9f0266a16f807ba8bee3e7233ee",
+      "size": 28470,
+      "decision": "move",
+      "new_path": "research/experiments/documentation-ui/rea-async-methods.json"
+    },
+    {
+      "old_path": "research/examination/documentation-ui/rea-async-summary.json",
+      "sha256": "1b3d4faf35f1bc5cff8f5dedab26e44dce7c66c6bf86235903f1d1155fadceaa",
+      "size": 8775,
+      "decision": "move",
+      "new_path": "research/experiments/documentation-ui/rea-async-summary.json"
+    },
+    {
+      "old_path": "research/examination/documentation-ui/rea-callback-method.json",
+      "sha256": "4b7865c52a751528fbcd35c85312001c91f34f7ddd77a52f1b921b249f1d3cdb",
+      "size": 8381,
+      "decision": "move",
+      "new_path": "research/experiments/documentation-ui/rea-callback-method.json"
+    },
+    {
+      "old_path": "research/examination/documentation-ui/rea-top-calls.json",
+      "sha256": "8c42ecddfd42c3bcbf132a4cc2cdab4dc67a35b5baebb3c1286649483cd97914",
+      "size": 45486,
+      "decision": "move",
+      "new_path": "research/experiments/documentation-ui/rea-top-calls.json"
+    },
+    {
+      "old_path": "research/examination/documentation-ui/rea-top-methods.json",
+      "sha256": "9bf0c5cc001adf2ab239b7be0d0e5c726a1af5c371d3e9aff2192002e05508f3",
+      "size": 81297,
+      "decision": "move",
+      "new_path": "research/experiments/documentation-ui/rea-top-methods.json"
+    },
+    {
+      "old_path": "research/examination/documentation-ui/rea-top-summary.json",
+      "sha256": "1e0a8197791d5828f98a375bc79d01321132163397223b072113304deaa85778",
+      "size": 9226,
+      "decision": "move",
+      "new_path": "research/experiments/documentation-ui/rea-top-summary.json"
+    },
+    {
+      "old_path": "research/examination/geoip-metadata.txt",
+      "sha256": "31841166d9130a2c933d9d96c12b1b8b345275832889ecfcbcfd4553a0927c1e",
+      "size": 401,
+      "decision": "move",
+      "new_path": "research/generated/indexes/geoip-metadata.txt"
+    },
+    {
+      "old_path": "research/examination/independent_il.py",
+      "sha256": "d58bf3b9f1c17df64769030bcdee61fed6fce3957b480aa78a50ceca9e4e3fff",
+      "size": 2359,
+      "decision": "move",
+      "new_path": "research/generated/indexes/independent_il.py"
+    },
+    {
+      "old_path": "research/examination/inventory.py",
+      "sha256": "4d963b8d4314f28ebc53742ce189ff1dec8b855dd20bd071a70e4312c96c16bc",
+      "size": 5691,
+      "decision": "move",
+      "new_path": "research/generated/indexes/inventory.py"
+    },
+    {
+      "old_path": "research/examination/managed-components/ManagedComponents.csproj",
+      "sha256": "cdd6f0b4e4b9c72196431282fc7f42508e52e0f6a10b88a948a157bbdabd220b",
+      "size": 238,
+      "decision": "move",
+      "new_path": "research/experiments/managed-components/ManagedComponents.csproj"
+    },
+    {
+      "old_path": "research/examination/managed-components/Program.cs",
+      "sha256": "949d571b07b19ba4712784930b0b013fd3e961efd36d5b4c85815f101f2aab94",
+      "size": 19111,
+      "decision": "move",
+      "new_path": "research/experiments/managed-components/Program.cs"
+    },
+    {
+      "old_path": "research/examination/managed-components/analyze_sources.py",
+      "sha256": "5818de4cd9a418274e666055ed1245a1b8190ba219596dc42bb29969f34d03a5",
+      "size": 20569,
+      "decision": "move",
+      "new_path": "research/experiments/managed-components/analyze_sources.py"
+    },
+    {
+      "old_path": "research/examination/managed-components/render_reports.py",
+      "sha256": "52f12f97d763b347a2ae728cc62000c6959abaf6111d60712aca56feedf275a9",
+      "size": 21785,
+      "decision": "move",
+      "new_path": "research/experiments/managed-components/render_reports.py"
+    },
+    {
+      "old_path": "research/examination/metadata/Metadata.csproj",
+      "sha256": "c7da74be1eb8035cdcb2ab8ba1c81731b01d50787f5abfaf9240a5d45dc12ae1",
+      "size": 228,
+      "decision": "move",
+      "new_path": "research/experiments/metadata/Metadata.csproj"
+    },
+    {
+      "old_path": "research/examination/metadata/Program.cs",
+      "sha256": "528abd0a731acbcfdcbbccab5629677b80e274b67ff9319c0072c565616aedd7",
+      "size": 4929,
+      "decision": "move",
+      "new_path": "research/experiments/metadata/Program.cs"
+    },
+    {
+      "old_path": "research/examination/metadata/SignatureNames.cs",
+      "sha256": "fa757505c913d49354f4f6e89d1fd750312962dc322c1976c38daf1f1e2c1136",
+      "size": 1877,
+      "decision": "move",
+      "new_path": "research/experiments/metadata/SignatureNames.cs"
+    },
+    {
+      "old_path": "research/examination/module-inventory/README.md",
+      "sha256": "b89453ebd9f2e89b6090fd621660d190a52573ef793f2f136ba5bbb05a2964b2",
+      "size": 1988,
+      "decision": "move",
+      "new_path": "research/experiments/module-inventory/README.md"
+    },
+    {
+      "old_path": "research/examination/module-inventory/read_modules.py",
+      "sha256": "b0440f8a493990c07d037efb2637542a33a09e10b6e223aa675417c85fa60e88",
+      "size": 1768,
+      "decision": "move",
+      "new_path": "research/experiments/module-inventory/read_modules.py"
+    },
+    {
+      "old_path": "research/examination/module-inventory/result.json",
+      "sha256": "939262c2eb69dff5d003b8fab43358a64f0585150bdabbcf7465811cd66b54dd",
+      "size": 8472,
+      "decision": "move",
+      "new_path": "research/experiments/module-inventory/result.json"
+    },
+    {
+      "old_path": "research/examination/mvc-census/count.py",
+      "sha256": "136bafe4d1d1255a14a6cfd7e774ca1d115777a9365a496acd3ab948edf9caad",
+      "size": 2972,
+      "decision": "move",
+      "new_path": "research/experiments/mvc-census/count.py"
+    },
+    {
+      "old_path": "research/examination/mvc-census/result.json",
+      "sha256": "0558777113f48a867ae212762faf5ef2fefc17a4780b5eefe67bc684d4496074",
+      "size": 648,
+      "decision": "move",
+      "new_path": "research/experiments/mvc-census/result.json"
+    },
+    {
+      "old_path": "research/examination/observability/data-views.json",
+      "sha256": "96f9b634d32c29b3498342f6ca850320acbde2a639c7cc88eca2b2a264d15d51",
+      "size": 17239,
+      "decision": "move",
+      "new_path": "research/experiments/observability/data-views.json"
+    },
+    {
+      "old_path": "research/examination/observability/read_views.py",
+      "sha256": "f280d272540af4994a5bb970d9dee200648c41f942257f0b30c8514b91bc4dff",
+      "size": 4139,
+      "decision": "move",
+      "new_path": "research/experiments/observability/read_views.py"
+    },
+    {
+      "old_path": "research/examination/observations.py",
+      "sha256": "b001f3a9f6a543889b95ada40e2b7654cf79a29238bc598dbe64a9a86700bbff",
+      "size": 8125,
+      "decision": "move",
+      "new_path": "research/generated/indexes/observations.py"
+    },
+    {
+      "old_path": "research/examination/package_integrity.py",
+      "sha256": "28693e949eeb06a2396478faa6fe9bf1d3e8417f0ad4e68c32fdbc73582bebb1",
+      "size": 4473,
+      "decision": "move",
+      "new_path": "research/generated/indexes/package_integrity.py"
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/PipelineRuntime.csproj",
+      "sha256": "d78a6d0a0f8281dec3baf77a2884cbe2db02b3881060e74ce35d60e634fb2bc6",
+      "size": 1976,
+      "decision": "move",
+      "new_path": "research/experiments/pipeline-runtime/src/PipelineRuntime.csproj"
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/Program.cs",
+      "sha256": "aa27faa08cd192cc0c8bdb2b553be8a34596ba308e11e3e0a73706ec764840b2",
+      "size": 24688,
+      "decision": "move",
+      "new_path": "research/experiments/pipeline-runtime/src/Program.cs"
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/cache-e2e/CacheE2E.csproj",
+      "sha256": "8a0fff2e337d85295d5d38c5e0904de2bcd39ac158f39f213fc2ad252208bf7d",
+      "size": 2458,
+      "decision": "move",
+      "new_path": "research/experiments/pipeline-runtime/src/cache-e2e/CacheE2E.csproj"
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/cache-e2e/Program.cs",
+      "sha256": "ceb123758eb34060d36e153af20cb25a52d4ba536e04d4b6baa8ed9b6dee8d43",
+      "size": 8449,
+      "decision": "move",
+      "new_path": "research/experiments/pipeline-runtime/src/cache-e2e/Program.cs"
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/cache-e2e/obj/CacheE2E.csproj.nuget.dgspec.json",
+      "sha256": "195757b32f772e5de1375fab940e2bb7c1613df36b7729e3b470e47042616aa4",
+      "size": 31168,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/cache-e2e/obj/CacheE2E.csproj.nuget.g.props",
+      "sha256": "1f43c5184915da21cffa34aef9ca157b4b18e36c20a867e87851e4e83c6c8f93",
+      "size": 1121,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/cache-e2e/obj/CacheE2E.csproj.nuget.g.targets",
+      "sha256": "b14461e0cb1be3f77fcf9fe2fdd62889325ca92523d0f606980ed59eb5c4aa1c",
+      "size": 149,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/cache-e2e/obj/Release/net10.0/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs",
+      "sha256": "f79c1ad9a9fc76110b3655f5bfb5ff4e3168e9addceff05b937c0796f0ec34eb",
+      "size": 196,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/cache-e2e/obj/Release/net10.0/CacheE2E.AssemblyInfo.cs",
+      "sha256": "dc5767cb0298418dce49d510b491a15041bc81b04ff3a6a1b47fc672dfeeb947",
+      "size": 978,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/cache-e2e/obj/Release/net10.0/CacheE2E.AssemblyInfoInputs.cache",
+      "sha256": "1e11dcb624f604589d6c2d9a128cdc33eaf669d669e7240e29baf28c23daaed4",
+      "size": 65,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/cache-e2e/obj/Release/net10.0/CacheE2E.GeneratedMSBuildEditorConfig.editorconfig",
+      "sha256": "40ada88e17a8373171898f8f0398ec178dd86f61c1ab077e401ae57419d92952",
+      "size": 818,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/cache-e2e/obj/Release/net10.0/CacheE2E.GlobalUsings.g.cs",
+      "sha256": "8f86a2cbf00ff3eee0bda2bc0eb5e1fc19c8544d5dc650c53d0132325956b592",
+      "size": 231,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/cache-e2e/obj/Release/net10.0/CacheE2E.assets.cache",
+      "sha256": "62ff54f95eedf0e63475360219f2aba813d04a622e815b22defda66e5ee7d8aa",
+      "size": 152,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/cache-e2e/obj/Release/net10.0/CacheE2E.csproj.AssemblyReference.cache",
+      "sha256": "8c0f0df0f94389c60bd375c4d79ecaa093d50704ed49e7e6a6e45af55543aff2",
+      "size": 126035,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/cache-e2e/obj/Release/net10.0/CacheE2E.csproj.CoreCompileInputs.cache",
+      "sha256": "45c5247f9a50613b180bffd36b49c0d60be9445cdf43be648269b37c1d326819",
+      "size": 65,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/cache-e2e/obj/Release/net10.0/CacheE2E.csproj.FileListAbsolute.txt",
+      "sha256": "6bfc0726b930b1bacd66f85058e66bcec8247f35433d2af1117a9907aa349491",
+      "size": 10967,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/cache-e2e/obj/Release/net10.0/CacheE2E.csproj.Up2Date",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/cache-e2e/obj/Release/net10.0/CacheE2E.dll",
+      "sha256": "5318cdf811c0cf962e28de0ac1db18b4f63ed68de503f0457415fe465ed2d614",
+      "size": 23552,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/cache-e2e/obj/Release/net10.0/CacheE2E.genruntimeconfig.cache",
+      "sha256": "0f2875801bc4894789734e7b5fa19ec491cf960f738e8aa8592cfa2591742de6",
+      "size": 65,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/cache-e2e/obj/Release/net10.0/CacheE2E.pdb",
+      "sha256": "98643e6ceff7c5e27abcb62c96c5120b3ecd6b34f6dad9422f2e8875dfa57861",
+      "size": 24164,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/cache-e2e/obj/Release/net10.0/apphost",
+      "sha256": "47d3f09ad2285c0ab4d7ce1a23780c275538fc7bb96fd14262bf726719fd2e86",
+      "size": 78832,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/cache-e2e/obj/Release/net10.0/ref/CacheE2E.dll",
+      "sha256": "3280073ceb6a0bfc305399f48409ac89dc47f79c7901c519d8ff22c635443834",
+      "size": 7680,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/cache-e2e/obj/Release/net10.0/refint/CacheE2E.dll",
+      "sha256": "3280073ceb6a0bfc305399f48409ac89dc47f79c7901c519d8ff22c635443834",
+      "size": 7680,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/cache-e2e/obj/project.assets.json",
+      "sha256": "1e746c9d3a80f687e586d6280f8ad6321a50722db7ed1094c5f245e912df44a5",
+      "size": 30143,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/cache-e2e/obj/project.nuget.cache",
+      "sha256": "d60abb504088957ae6466c62380df1308185ae5faef1467e1a1cace65bac773b",
+      "size": 244,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/fixtures/bflat-fixture.cs",
+      "sha256": "c709e8a184340d690cfc03a54373eef907dc52147092c27d1252c085a9fe0e55",
+      "size": 106,
+      "decision": "move",
+      "new_path": "research/experiments/pipeline-runtime/src/fixtures/bflat-fixture.cs"
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/fixtures/zig-fixture.zig",
+      "sha256": "56eb4ccc4adaee1049784c8ff7d06930c5a5ac8014ed8b836424c36ea346c04b",
+      "size": 22,
+      "decision": "move",
+      "new_path": "research/experiments/pipeline-runtime/src/fixtures/zig-fixture.zig"
+    },
+    {
+      "old_path": "research/examination/pipeline-runtime/run-safe-tests.sh",
+      "sha256": "5b7e15bc4777b4b0c7102b9fcd960b61780fed03c3ff5704465567a7f84f0bfd",
+      "size": 1542,
+      "decision": "move",
+      "new_path": "research/experiments/pipeline-runtime/src/run-safe-tests.sh"
+    },
+    {
+      "old_path": "research/examination/rea-host-summary.json",
+      "sha256": "a6748ffed84c6cfc4b7f315c9d8a03bb85d3815ee7f78c58dd22dce16a4037ae",
+      "size": 6589,
+      "decision": "move",
+      "new_path": "research/generated/indexes/rea-host-summary.json"
+    },
+    {
+      "old_path": "research/examination/server_metadata.py",
+      "sha256": "9a6b682ab9e839f75b71addf7672d14244869c5281ce45fc1bfa8d525e5cceaf",
+      "size": 2666,
+      "decision": "move",
+      "new_path": "research/generated/indexes/server_metadata.py"
+    },
+    {
+      "old_path": "research/examination/service-runtime/Program.cs",
+      "sha256": "51be9ebb2d2ba5df0a6238a9022be2720b1644cb2e7b1faf8cc7905cd24d40f8",
+      "size": 38897,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/src/Program.cs"
+    },
+    {
+      "old_path": "research/examination/service-runtime/RecordingHub.cs",
+      "sha256": "25440a2c13afe69c844750314d90dec67307f70b5e0f8585999ea81291e812d9",
+      "size": 2048,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/src/RecordingHub.cs"
+    },
+    {
+      "old_path": "research/examination/service-runtime/ServiceRuntime.csproj",
+      "sha256": "d2ba4cd5a47ae51349c05358bf210a21c05464a3b4080bfc997fb109b9c60426",
+      "size": 2659,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/src/ServiceRuntime.csproj"
+    },
+    {
+      "old_path": "research/examination/service-runtime/StubTorService.cs",
+      "sha256": "8f6dd1852e1cdd40fd584f213f7b1fa2eb89cacef55b2f9737387a67481074f9",
+      "size": 1840,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/src/StubTorService.cs"
+    },
+    {
+      "old_path": "research/examination/service-runtime/ai_model_server.py",
+      "sha256": "f739b9167c840d38d68cde3e2d17ef60485d12070de8aed8f3a91f672f2ff71f",
+      "size": 1425,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/src/ai_model_server.py"
+    },
+    {
+      "old_path": "research/examination/service-runtime/http_capture_proxy.py",
+      "sha256": "966c75d2b94dfa41497705011fb2bcaf5a19a746e51450401ba2e3a44b021532",
+      "size": 4670,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/src/http_capture_proxy.py"
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Debug/net10.0/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs",
+      "sha256": "f79c1ad9a9fc76110b3655f5bfb5ff4e3168e9addceff05b937c0796f0ec34eb",
+      "size": 196,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Debug/net10.0/ServiceRuntime.AssemblyInfo.cs",
+      "sha256": "f2543636a547e55732ba7c02879b9d29474644b1dc6aa0264e537feb041da271",
+      "size": 994,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Debug/net10.0/ServiceRuntime.AssemblyInfoInputs.cache",
+      "sha256": "4ba211579a6624a587a8c90f789d39c18c996fbe673b6430b7f6625099bc2e1e",
+      "size": 65,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Debug/net10.0/ServiceRuntime.GeneratedMSBuildEditorConfig.editorconfig",
+      "sha256": "c06babfb91892f10fc86213bd5c321132cb554e015b9d1ed491bf424a82dcaca",
+      "size": 813,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Debug/net10.0/ServiceRuntime.GlobalUsings.g.cs",
+      "sha256": "8f86a2cbf00ff3eee0bda2bc0eb5e1fc19c8544d5dc650c53d0132325956b592",
+      "size": 231,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Debug/net10.0/ServiceRuntime.assets.cache",
+      "sha256": "002440fb24d0e2bb6416aef287298dabd54299384e963f3245c5d6adaf32b4b8",
+      "size": 152,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Debug/net10.0/ServiceRuntime.csproj.AssemblyReference.cache",
+      "sha256": "8c0f0df0f94389c60bd375c4d79ecaa093d50704ed49e7e6a6e45af55543aff2",
+      "size": 126035,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Debug/net10.0/ServiceRuntime.csproj.CoreCompileInputs.cache",
+      "sha256": "897f42b1759015d9b0a76c8a44a14bf84385098272dbec61bc6b9b55f2ba4d6c",
+      "size": 65,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Debug/net10.0/ServiceRuntime.csproj.FileListAbsolute.txt",
+      "sha256": "f8eb439e3dc24ec42f30841db266da4a42a78937a1cf6768444fd337b6b493f1",
+      "size": 11216,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Debug/net10.0/ServiceRuntime.dll",
+      "sha256": "59a617bf963b0dc3559711f3d7f85367a9932e5a95f601600adda37cffaae8e3",
+      "size": 155136,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Debug/net10.0/ServiceRuntime.genruntimeconfig.cache",
+      "sha256": "b7d955eb5cb1a3fb0ee957122e5b69c7303ced3322635f06ff74adcea6d015b5",
+      "size": 65,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Debug/net10.0/ServiceRuntime.pdb",
+      "sha256": "d903acd8b15ef38695a5b7663daaeafd2348e45297d0666cdb641c90141fced1",
+      "size": 39844,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Debug/net10.0/apphost",
+      "sha256": "21c67ceefd3d08a19bc2528945a0e52426c53d91fa2c59865c6be22cfdd2319e",
+      "size": 78832,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Debug/net10.0/ref/ServiceRuntime.dll",
+      "sha256": "c65459604372b6746978e32996a1a71a42093c1d0aa9c4d13adc2151edd02142",
+      "size": 13824,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Debug/net10.0/refint/ServiceRuntime.dll",
+      "sha256": "c65459604372b6746978e32996a1a71a42093c1d0aa9c4d13adc2151edd02142",
+      "size": 13824,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Release/net10.0/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs",
+      "sha256": "f79c1ad9a9fc76110b3655f5bfb5ff4e3168e9addceff05b937c0796f0ec34eb",
+      "size": 196,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Release/net10.0/ServiceR.234CA418.Up2Date",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Release/net10.0/ServiceRuntime.AssemblyInfo.cs",
+      "sha256": "7e8ef5a19d1878295d4f87f38eae3bbc0795d883df7b7893236ffbca71e4c314",
+      "size": 996,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Release/net10.0/ServiceRuntime.AssemblyInfoInputs.cache",
+      "sha256": "cd068b50c6aec741aea46867442ce59c93d3f2f7fc4a6d1fc20d56faf8a67000",
+      "size": 65,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Release/net10.0/ServiceRuntime.GeneratedMSBuildEditorConfig.editorconfig",
+      "sha256": "c06babfb91892f10fc86213bd5c321132cb554e015b9d1ed491bf424a82dcaca",
+      "size": 813,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Release/net10.0/ServiceRuntime.GlobalUsings.g.cs",
+      "sha256": "8f86a2cbf00ff3eee0bda2bc0eb5e1fc19c8544d5dc650c53d0132325956b592",
+      "size": 231,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Release/net10.0/ServiceRuntime.assets.cache",
+      "sha256": "ce966396ea12c3c38496e764efa1879df0582ce9a82f01986f38ade07f8d1a60",
+      "size": 152,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Release/net10.0/ServiceRuntime.csproj.AssemblyReference.cache",
+      "sha256": "8c0f0df0f94389c60bd375c4d79ecaa093d50704ed49e7e6a6e45af55543aff2",
+      "size": 126035,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Release/net10.0/ServiceRuntime.csproj.CoreCompileInputs.cache",
+      "sha256": "80241a9f2fb1da1103da22848a304704960799e957ee637d4f7bfeedf72f0f22",
+      "size": 65,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Release/net10.0/ServiceRuntime.csproj.FileListAbsolute.txt",
+      "sha256": "1cc49b62a842fb200645d12881fd95e55588f59d0ee7d09251e76a7ff4c2fa6a",
+      "size": 11238,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Release/net10.0/ServiceRuntime.dll",
+      "sha256": "73f74f0aee35631bcebd3c4c637e4e66d87977d0c979a01c9ebe960b05b11064",
+      "size": 45568,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Release/net10.0/ServiceRuntime.genruntimeconfig.cache",
+      "sha256": "45d933b536377ff7add86429daf8eae83e119f202d8b966a3f69d33ad374befe",
+      "size": 65,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Release/net10.0/ServiceRuntime.pdb",
+      "sha256": "2bd6a49244efee0d2343d01f43c6c97c2aa6bf07ef293967fdfd80e96cc722ab",
+      "size": 25320,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Release/net10.0/apphost",
+      "sha256": "21c67ceefd3d08a19bc2528945a0e52426c53d91fa2c59865c6be22cfdd2319e",
+      "size": 78832,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Release/net10.0/ref/ServiceRuntime.dll",
+      "sha256": "7ecf2449fc7d6801ec7a87598cd75204f32f68aec5ef7567a34c1df175161382",
+      "size": 11264,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/Release/net10.0/refint/ServiceRuntime.dll",
+      "sha256": "7ecf2449fc7d6801ec7a87598cd75204f32f68aec5ef7567a34c1df175161382",
+      "size": 11264,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/ServiceRuntime.csproj.nuget.dgspec.json",
+      "sha256": "d25c6c18175aac28e88f3f6c39073cc37c2fc61b9d32aa72a0574b4ffc4b7167",
+      "size": 31143,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/ServiceRuntime.csproj.nuget.g.props",
+      "sha256": "1f43c5184915da21cffa34aef9ca157b4b18e36c20a867e87851e4e83c6c8f93",
+      "size": 1121,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/ServiceRuntime.csproj.nuget.g.targets",
+      "sha256": "b14461e0cb1be3f77fcf9fe2fdd62889325ca92523d0f606980ed59eb5c4aa1c",
+      "size": 149,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/project.assets.json",
+      "sha256": "134ac5f8b42c03b5af1a4aacda7124a70f7303693a18d9de2a67805e64137da4",
+      "size": 30128,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/obj/project.nuget.cache",
+      "sha256": "08b708a72a2b051adaa30755cf925b8658bfbeee1608b38ccbd9c1c798f89c2f",
+      "size": 239,
+      "decision": "delete",
+      "new_path": null
+    },
+    {
+      "old_path": "research/examination/service-runtime/smtp_capture_server.py",
+      "sha256": "e93181b1b363968401a278a733ab503412a24c4351451b3f80359d65e7553ef5",
+      "size": 2823,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/src/smtp_capture_server.py"
+    },
+    {
+      "old_path": "research/examination/service-runtime/winrm_mock_server.py",
+      "sha256": "729a5e55750f26a280dd73e3b58e92a8c0541f4c1f7a6a8547d3bcbb4d19dde6",
+      "size": 1503,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/src/winrm_mock_server.py"
+    },
+    {
+      "old_path": "research/examination/stage8-archives/.gitignore",
+      "sha256": "fa9db4d928da2ade54d2eb68051801154a24a46ef7301bb24f3f9f371d6ea958",
+      "size": 32,
+      "decision": "move",
+      "new_path": "research/experiments/stage8-archives/.gitignore"
+    },
+    {
+      "old_path": "research/examination/stage8-archives/analyze_office.py",
+      "sha256": "3ab8c744b73540c6a0752c5293caceecde68fc08ba55e4571a05a94fe24bca09",
+      "size": 11435,
+      "decision": "move",
+      "new_path": "research/experiments/stage8-archives/analyze_office.py"
+    },
+    {
+      "old_path": "research/examination/stage8-archives/archive-analysis.json",
+      "sha256": "94344f208fdd73e2823e24ba41e024cf476e6cdf15fc8d5a0571346b217f26dd",
+      "size": 3185,
+      "decision": "move",
+      "new_path": "research/experiments/stage8-archives/archive-analysis.json"
+    },
+    {
+      "old_path": "research/examination/stage8-archives/chain-analysis.json",
+      "sha256": "1264dce9347fb1144e14fa353e01809581903480e7a99c4df4cb1d7e89509298",
+      "size": 4111,
+      "decision": "move",
+      "new_path": "research/experiments/stage8-archives/chain-analysis.json"
+    },
+    {
+      "old_path": "research/examination/stage8-archives/office-analysis.json",
+      "sha256": "c24c59e6fb90fecd619bdbd98b11c9af932321182ddd7a3995f98883843caf97",
+      "size": 19340,
+      "decision": "move",
+      "new_path": "research/experiments/stage8-archives/office-analysis.json"
+    },
+    {
+      "old_path": "research/examination/structure/Program.cs",
+      "sha256": "44737ea7e706a6c6a81e92291f3473f309fa699132937b60cb42e019ba4c3288",
+      "size": 11819,
+      "decision": "move",
+      "new_path": "research/experiments/structure/Program.cs"
+    },
+    {
+      "old_path": "research/examination/structure/Structure.csproj",
+      "sha256": "c7da74be1eb8035cdcb2ab8ba1c81731b01d50787f5abfaf9240a5d45dc12ae1",
+      "size": 228,
+      "decision": "move",
+      "new_path": "research/experiments/structure/Structure.csproj"
+    },
+    {
+      "old_path": "research/examination/variant_comparison.py",
+      "sha256": "5abc94043ef57bcbe3bd99ec785ffbe691fcee7d7f2c6ae851f1fb0ba7c354d9",
+      "size": 3236,
+      "decision": "move",
+      "new_path": "research/generated/indexes/variant_comparison.py"
+    },
+    {
+      "old_path": "research/interactions/audit-event.md",
+      "sha256": "b9eb36e44d330ab24c46584f91cfe7ea4b77d31f61eaffef947bf2b07cb53210",
+      "size": 2452,
+      "decision": "move",
+      "new_path": "research/specs/services/audit-event.md"
+    },
+    {
+      "old_path": "research/interactions/documentation.md",
+      "sha256": "e8a4b2d036fdc80bce2b5d87f812c5735736d62cd4a141c0443ab3de2fd77db8",
+      "size": 2355,
+      "decision": "move",
+      "new_path": "research/specs/ui/documentation.md"
+    },
+    {
+      "old_path": "research/protocols/management.md",
+      "sha256": "66e46c42c2cb91ead6dde3b3eef9f35e19ddc0fc7746fbb88f9640071ffb823e",
+      "size": 2853,
+      "decision": "move",
+      "new_path": "research/specs/management/protocol.md"
+    },
+    {
+      "old_path": "research/protocols/specter-observations.md",
+      "sha256": "d55e30147e032a0a265c2d755491c9fd262772f7bb1493d9593a09077fef2dc4",
+      "size": 1836,
+      "decision": "move",
+      "new_path": "research/specs/gateway/protocol-observations.md"
+    },
+    {
+      "old_path": "research/reports/documentation-ui-semantics.md",
+      "sha256": "a37f270f3dcb279c9e1faf0cef090072312cd8f6e3bfda7c590f68bcc3de93c3",
+      "size": 11766,
+      "decision": "move",
+      "new_path": "research/reports/topics/documentation-ui-semantics.md"
+    },
+    {
+      "old_path": "research/reports/encrypted-archives.md",
+      "sha256": "43415b3bbfac3c555831659ff5bbe10ad32c80d209041e1a414bc89174944bd0",
+      "size": 16109,
+      "decision": "move",
+      "new_path": "research/reports/topics/encrypted-archives.md"
+    },
+    {
+      "old_path": "research/reports/evidence-audit.md",
+      "sha256": "d05155f4f4e1885951299b69ec6f09296ca0ec83b78fcf27c18adec96142d74e",
+      "size": 8253,
+      "decision": "move",
+      "new_path": "research/reports/topics/evidence-audit.md"
+    },
+    {
+      "old_path": "research/reports/extended-findings.md",
+      "sha256": "16aa2a07eb81691f68104074e37318fbb71cebda9a73262966a53bc456bbcf62",
+      "size": 15067,
+      "decision": "move",
+      "new_path": "research/reports/topics/extended-findings.md"
+    },
+    {
+      "old_path": "research/reports/final.md",
+      "sha256": "f299d728a29dc800ed35f5c138bdfb03c3c2c947c9c62f79170d7e9fa92263db",
+      "size": 22419,
+      "decision": "archive",
+      "new_path": "research/archive/superseded-reports/final-legacy.md"
+    },
+    {
+      "old_path": "research/reports/reproducibility.md",
+      "sha256": "915057e774acb67919c162eee53b9db653bf05df159f337787470e3d5e595493",
+      "size": 10067,
+      "decision": "move",
+      "new_path": "research/reports/reproducibility.md"
+    },
+    {
+      "old_path": "research/reverse-plan.md",
+      "sha256": "2f1cb9406c4f20e7661ea3f5a9e0267001aede91883056e56260cb34594f38d0",
+      "size": 6124,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/reverse-plan.md"
+    },
+    {
+      "old_path": "research/templates/records.md",
+      "sha256": "a9aa10069aae1e228a459fde06cc278ba3d25ce2dcc7554c00f936e74fe9166a",
+      "size": 1746,
+      "decision": "move",
+      "new_path": "research/registry/schemas/records.md"
+    },
+    {
+      "old_path": "research/validation/admin-storage/repeat.sh",
+      "sha256": "cf7c3a95250f011a0fd8f8121cff7ba2ad39ffd0f8d2cb4c1c3643f05c9e6f64",
+      "size": 1722,
+      "decision": "move",
+      "new_path": "research/experiments/admin-storage/repeat.sh"
+    },
+    {
+      "old_path": "research/validation/admin-storage/run-1.json",
+      "sha256": "7b5a190bfe4286c65bf1e270703c6ca826b7b3e95d2725fba73b1ce5c8f47ca5",
+      "size": 4982,
+      "decision": "move",
+      "new_path": "research/experiments/admin-storage/run-1.json"
+    },
+    {
+      "old_path": "research/validation/admin-storage/run-2.json",
+      "sha256": "7b5a190bfe4286c65bf1e270703c6ca826b7b3e95d2725fba73b1ce5c8f47ca5",
+      "size": 4982,
+      "decision": "move",
+      "new_path": "research/experiments/admin-storage/run-2.json"
+    },
+    {
+      "old_path": "research/validation/admin-storage/runs.json",
+      "sha256": "7f2e663a75250d13cdcfad911e2f72489edbbd50e51e9fbec9a2cbf0da2f918d",
+      "size": 1558,
+      "decision": "move",
+      "new_path": "research/experiments/admin-storage/runs.json"
+    },
+    {
+      "old_path": "research/validation/admin-storage/schema.sql",
+      "sha256": "151e27d94c6ad899454665e1ff55ec46220e2afe27b008675134891596e9a179",
+      "size": 3152,
+      "decision": "move",
+      "new_path": "research/experiments/admin-storage/schema.sql"
+    },
+    {
+      "old_path": "research/validation/continuation/administrative-call-sites.json",
+      "sha256": "7ca644e8f0aaa47a458bbe67719dd3f1db10bf48c5305f70dcc6cea43729f242",
+      "size": 176283,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/administrative-call-sites.json"
+    },
+    {
+      "old_path": "research/validation/continuation/audit_evidence.py",
+      "sha256": "0ef3eebb3167dca94e66e48b013fd8d62bc8b822b58ae140b5955b003f1c398a",
+      "size": 5974,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/audit_evidence.py"
+    },
+    {
+      "old_path": "research/validation/continuation/backlog.md",
+      "sha256": "848186acccb3d73d83b26fed25187bd284d5eac111f6484cf96ca87b8c14376c",
+      "size": 6633,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/backlog.md"
+    },
+    {
+      "old_path": "research/validation/continuation/desktop/DocumentationOrder.cs",
+      "sha256": "112672a714321a7f74bc3ea865fa863f29c0f7558744b93964b427ea7f931330",
+      "size": 5380,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/desktop/DocumentationOrder.cs"
+    },
+    {
+      "old_path": "research/validation/continuation/desktop/Program.cs",
+      "sha256": "5bab6c5c8bfa41d4cf5b88a56b64c91a849dd031affac9f253f4c3303ad4292e",
+      "size": 10289,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/desktop/Program.cs"
+    },
+    {
+      "old_path": "research/validation/continuation/desktop/Screen.csproj",
+      "sha256": "a4e07198e5ec41d2d637d056dcb834fe150b4c7d664be0214337b7dcc6bf3c6f",
+      "size": 1192,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/desktop/Screen.csproj"
+    },
+    {
+      "old_path": "research/validation/continuation/desktop/cancel-1.jsonl",
+      "sha256": "70719520cb9cf3881f52a27401b4a047a0cc41885c2feefa2336f4690b19a370",
+      "size": 430,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/desktop/cancel-1.jsonl"
+    },
+    {
+      "old_path": "research/validation/continuation/desktop/cancel-2.jsonl",
+      "sha256": "70719520cb9cf3881f52a27401b4a047a0cc41885c2feefa2336f4690b19a370",
+      "size": 430,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/desktop/cancel-2.jsonl"
+    },
+    {
+      "old_path": "research/validation/continuation/desktop/desktop-1.jsonl",
+      "sha256": "de15488c0c571e0bd3ba01414685de495781a9bae972c1a8be6f7e1bb9363214",
+      "size": 1070,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/desktop/desktop-1.jsonl"
+    },
+    {
+      "old_path": "research/validation/continuation/desktop/desktop-2.jsonl",
+      "sha256": "de15488c0c571e0bd3ba01414685de495781a9bae972c1a8be6f7e1bb9363214",
+      "size": 1070,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/desktop/desktop-2.jsonl"
+    },
+    {
+      "old_path": "research/validation/continuation/desktop/order-1.jsonl",
+      "sha256": "1d3208a5e1d88fad31aefa960c8dd3d8d6966d34351c87208a82904d6c9e1ec2",
+      "size": 306,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/desktop/order-1.jsonl"
+    },
+    {
+      "old_path": "research/validation/continuation/desktop/order-2.jsonl",
+      "sha256": "1d3208a5e1d88fad31aefa960c8dd3d8d6966d34351c87208a82904d6c9e1ec2",
+      "size": 306,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/desktop/order-2.jsonl"
+    },
+    {
+      "old_path": "research/validation/continuation/desktop/repeat.sh",
+      "sha256": "13509eb9bc7bf2ee8e29f8226f02774539b127e81c7ff5bc7735541e95b95b56",
+      "size": 2192,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/desktop/repeat.sh"
+    },
+    {
+      "old_path": "research/validation/continuation/diagnostic-variants.json",
+      "sha256": "d84f5ab707110ceafb7bedc8d0b474d554e9d82b53261234d8cebee6b53c3029",
+      "size": 81074,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/diagnostic-variants.json"
+    },
+    {
+      "old_path": "research/validation/continuation/diagnostics/Probe.csproj",
+      "sha256": "f7ef46556c9c9fcd726727632cf0299056ff86c6d2ad6ee5880d4787773177ba",
+      "size": 310,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/diagnostics/Probe.csproj"
+    },
+    {
+      "old_path": "research/validation/continuation/diagnostics/Program.cs",
+      "sha256": "2844296c19c9167da8747434e2bba7be3068259210ec110eced3b55b2f3f5b3d",
+      "size": 3745,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/diagnostics/Program.cs"
+    },
+    {
+      "old_path": "research/validation/continuation/diagnostics/logentry-1.jsonl",
+      "sha256": "ba111ede05a3a2a9ed93a8ab604527e1783a59c8a47d4eff70658269badee3b5",
+      "size": 5569,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/diagnostics/logentry-1.jsonl"
+    },
+    {
+      "old_path": "research/validation/continuation/diagnostics/logentry-2.jsonl",
+      "sha256": "ba111ede05a3a2a9ed93a8ab604527e1783a59c8a47d4eff70658269badee3b5",
+      "size": 5569,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/diagnostics/logentry-2.jsonl"
+    },
+    {
+      "old_path": "research/validation/continuation/diagnostics/repeat.sh",
+      "sha256": "e341899bc1a75fd1d78732d47c242381f2c19d6b62368c998f7c989ea4427b87",
+      "size": 1158,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/diagnostics/repeat.sh"
+    },
+    {
+      "old_path": "research/validation/continuation/documentation-ui-audit.json",
+      "sha256": "cab004158c7f5e08cd4a40bd9d54bc336fee277a45fe037e417d58982dd47940",
+      "size": 3127,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/documentation-ui-audit.json"
+    },
+    {
+      "old_path": "research/validation/continuation/evidence-audit.json",
+      "sha256": "12881086b2166e6f2389d901bf29cb7dd05c1e7f6df261a971c98c00ba071d0d",
+      "size": 2771,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/evidence-audit.json"
+    },
+    {
+      "old_path": "research/validation/continuation/loopback/Loop.csproj",
+      "sha256": "61db3d6371dd7951ab7257642427d5047df72511c1b36367c12c0101382b5ab0",
+      "size": 923,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/loopback/Loop.csproj"
+    },
+    {
+      "old_path": "research/validation/continuation/loopback/Program.cs",
+      "sha256": "8c59cf0131fc230647eba99e3c7a81118a8940c87f95bb906aeae88135b0ca2e",
+      "size": 15354,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/loopback/Program.cs"
+    },
+    {
+      "old_path": "research/validation/continuation/loopback/loop-1.jsonl",
+      "sha256": "55934383ab774e0cba186fa32e19a6f314d15796cfb70d2b78539012fe149777",
+      "size": 1341,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/loopback/loop-1.jsonl"
+    },
+    {
+      "old_path": "research/validation/continuation/loopback/loop-2.jsonl",
+      "sha256": "55934383ab774e0cba186fa32e19a6f314d15796cfb70d2b78539012fe149777",
+      "size": 1341,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/loopback/loop-2.jsonl"
+    },
+    {
+      "old_path": "research/validation/continuation/loopback/repeat.sh",
+      "sha256": "334d84d426025e30d5ef484ecb3bfd926db5ea783951f8a8912ae9e752eb49be",
+      "size": 2718,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/loopback/repeat.sh"
+    },
+    {
+      "old_path": "research/validation/continuation/matrix.json",
+      "sha256": "0c6b02cc17ca8c1ed3e6a35f467ed4a94af51b3c199687485030ff0223508760",
+      "size": 19172,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/matrix.json"
+    },
+    {
+      "old_path": "research/validation/continuation/repeat.md",
+      "sha256": "7402b79cfe4e3c984d6e8199ca781e652d8ab7a41a10fa7c1820d017ccd31be9",
+      "size": 4069,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/repeat.md"
+    },
+    {
+      "old_path": "research/validation/continuation/results.md",
+      "sha256": "469b26fc5898fc0a27eac554c701ac0b0c50d54e8ce936d4136c39cd41dd1bc6",
+      "size": 13770,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/results.md"
+    },
+    {
+      "old_path": "research/validation/continuation/semantic_cards.py",
+      "sha256": "33f6ae45086e9d47c3c022e02c85b0cfe9c566ba0355d17e60f1bec73c469a38",
+      "size": 5300,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/semantic_cards.py"
+    },
+    {
+      "old_path": "research/validation/continuation/static.py",
+      "sha256": "f351db6e138b2ba1ab82064da2bc53a2965128ac3e5bb8cf5227af321808ef39",
+      "size": 7936,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/static.py"
+    },
+    {
+      "old_path": "research/validation/continuation/test_retained_evidence.py",
+      "sha256": "a422dad974748640c89de52e5165f8e88e805d423b9287c302bea0943d72611d",
+      "size": 4691,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/test_retained_evidence.py"
+    },
+    {
+      "old_path": "research/validation/continuation/variants-and-modules.json",
+      "sha256": "cfc5bb567822f986b0b18a4786e971fdf39a325edda4d9d32f5147edc610129a",
+      "size": 14075,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/variants-and-modules.json"
+    },
+    {
+      "old_path": "research/validation/continuation/verify.py",
+      "sha256": "b65538f5c447363a0eff2d5183548119bfe98c9c52158584249a9ffc6eaa96e5",
+      "size": 9001,
+      "decision": "archive",
+      "new_path": "research/archive/legacy-plans/continuation/verify.py"
+    },
+    {
+      "old_path": "research/validation/coverage.json",
+      "sha256": "6dbf8837b56e7190411ed09c09fc9ca86694e3dc5649594be24d458e2f084db3",
+      "size": 18029,
+      "decision": "move",
+      "new_path": "research/generated/indexes/coverage.json"
+    },
+    {
+      "old_path": "research/validation/documentation/Probe.csproj",
+      "sha256": "f7ef46556c9c9fcd726727632cf0299056ff86c6d2ad6ee5880d4787773177ba",
+      "size": 310,
+      "decision": "move",
+      "new_path": "research/experiments/documentation/Probe.csproj"
+    },
+    {
+      "old_path": "research/validation/documentation/Program.cs",
+      "sha256": "d431c35b2bfba81ca2989a1a1905030ada5dc9757da6af89ab3cbea20dbbc6e4",
+      "size": 6045,
+      "decision": "move",
+      "new_path": "research/experiments/documentation/Program.cs"
+    },
+    {
+      "old_path": "research/validation/documentation/repeat.sh",
+      "sha256": "b7a6b9bb0a179d33c51e8c63ab1f684898f64ad9be6da0c480863cb44e2293a1",
+      "size": 1370,
+      "decision": "move",
+      "new_path": "research/experiments/documentation/repeat.sh"
+    },
+    {
+      "old_path": "research/validation/documentation/run-1.jsonl",
+      "sha256": "da33359e281d1d871ee4a49c5c5b208de7853f8697dae2eb60d16460acba15fa",
+      "size": 1123,
+      "decision": "move",
+      "new_path": "research/experiments/documentation/run-1.jsonl"
+    },
+    {
+      "old_path": "research/validation/documentation/run-2.jsonl",
+      "sha256": "da33359e281d1d871ee4a49c5c5b208de7853f8697dae2eb60d16460acba15fa",
+      "size": 1123,
+      "decision": "move",
+      "new_path": "research/experiments/documentation/run-2.jsonl"
+    },
+    {
+      "old_path": "research/validation/documentation/run-control.jsonl",
+      "sha256": "da33359e281d1d871ee4a49c5c5b208de7853f8697dae2eb60d16460acba15fa",
+      "size": 1123,
+      "decision": "move",
+      "new_path": "research/experiments/documentation/run-control.jsonl"
+    },
+    {
+      "old_path": "research/validation/environment.json",
+      "sha256": "93c8154dfa2a25e268e7f934685fc4f15f66fe77f96936bad23b00d136918ff6",
+      "size": 2172,
+      "decision": "move",
+      "new_path": "research/generated/indexes/environment.json"
+    },
+    {
+      "old_path": "research/validation/findings.jsonl",
+      "sha256": "b382db344c78b0e889e482b7cd01c4ecacec695751a6617415820e0b21dea889",
+      "size": 15656,
+      "decision": "move",
+      "new_path": "research/registry/findings.jsonl"
+    },
+    {
+      "old_path": "research/validation/gaps.md",
+      "sha256": "f551ead515aef0c7bd17d0876bd4df442ecb359f3e543193e59a04c02e1f8af3",
+      "size": 12500,
+      "decision": "archive",
+      "new_path": "research/archive/superseded-reports/gaps-legacy.md"
+    },
+    {
+      "old_path": "research/validation/gateway-protocol/README.md",
+      "sha256": "5a765e2b909e84102808f578fc79001d9b91eea5179fe29b0029c99cf69a7816",
+      "size": 3248,
+      "decision": "move",
+      "new_path": "research/experiments/gateway-protocol/README.md"
+    },
+    {
+      "old_path": "research/validation/gateway-protocol/golden-vectors.json",
+      "sha256": "074cc5e4dc5d45ffd3f5a5c63d55266a954259f97cf2f86a4aa01c14c05950a9",
+      "size": 769,
+      "decision": "move",
+      "new_path": "research/experiments/gateway-protocol/golden-vectors.json"
+    },
+    {
+      "old_path": "research/validation/gateway-protocol/legacy-replay-summary.json",
+      "sha256": "05ae44c104e6cbb39660d70411b39ff381b9deb37890b76016bd348dc9602b97",
+      "size": 986,
+      "decision": "move",
+      "new_path": "research/experiments/gateway-protocol/legacy-replay-summary.json"
+    },
+    {
+      "old_path": "research/validation/gateway-protocol/malformed-vectors.json",
+      "sha256": "cf303cddb9118451ce496c428fe5b0834381329adff3329defe3f17685b7cb68",
+      "size": 1586,
+      "decision": "move",
+      "new_path": "research/experiments/gateway-protocol/malformed-vectors.json"
+    },
+    {
+      "old_path": "research/validation/gateway-protocol/p1-runtime-summary.json",
+      "sha256": "5cb3c98eaf1588058133e211ab980d361870455842dc7d6a7989678a2ee9895f",
+      "size": 1222,
+      "decision": "move",
+      "new_path": "research/experiments/gateway-protocol/p1-runtime-summary.json"
+    },
+    {
+      "old_path": "research/validation/gateway-protocol/p1-validation.md",
+      "sha256": "01aabade5bb858f02efc0ad72f6b3b79544f4dc1d71c19287d929cc267ccb6e4",
+      "size": 3401,
+      "decision": "move",
+      "new_path": "research/experiments/gateway-protocol/p1-validation.md"
+    },
+    {
+      "old_path": "research/validation/gateway-protocol/p2-validation.md",
+      "sha256": "45e9e7f49965a4e5d30178ada7f6fdd59ea084b689ccc6d347b3a2ac8be6c376",
+      "size": 3608,
+      "decision": "move",
+      "new_path": "research/experiments/gateway-protocol/p2-validation.md"
+    },
+    {
+      "old_path": "research/validation/gateway-protocol/runtime-summary.json",
+      "sha256": "ebbc54b1d949c0d5ee0569698c99a56c0d388cd7c6f3cd5a77475b691992b9ad",
+      "size": 642,
+      "decision": "move",
+      "new_path": "research/experiments/gateway-protocol/runtime-summary.json"
+    },
+    {
+      "old_path": "research/validation/independent-il.json",
+      "sha256": "b029424d7dfdc3d8c741883d80d204c980a5917785ea2a64783da3469dbc96a4",
+      "size": 9617,
+      "decision": "move",
+      "new_path": "research/generated/indexes/independent-il.json"
+    },
+    {
+      "old_path": "research/validation/local-search/Model.csproj",
+      "sha256": "f83e94d5a5996a08e423e4167fcab09152bf85c656818fcffe9f1016a46f69ce",
+      "size": 821,
+      "decision": "move",
+      "new_path": "research/experiments/local-search/Model.csproj"
+    },
+    {
+      "old_path": "research/validation/local-search/Program.cs",
+      "sha256": "f19ece805a493222bdc2be9000b164794eb4eb6dbd8ca52b010dee65f3ad8b13",
+      "size": 1955,
+      "decision": "move",
+      "new_path": "research/experiments/local-search/Program.cs"
+    },
+    {
+      "old_path": "research/validation/local-search/repeat.sh",
+      "sha256": "ae0f8bc11490e65a1add948f65da6984a2f0e7de28602f06c1215c7bf75bb092",
+      "size": 1103,
+      "decision": "move",
+      "new_path": "research/experiments/local-search/repeat.sh"
+    },
+    {
+      "old_path": "research/validation/local-search/run-1.jsonl",
+      "sha256": "fbdaf8ce17cadfb6af6091af7c085873087a9490fc91e235d8fe09433214f540",
+      "size": 623,
+      "decision": "move",
+      "new_path": "research/experiments/local-search/run-1.jsonl"
+    },
+    {
+      "old_path": "research/validation/local-search/run-2.jsonl",
+      "sha256": "fbdaf8ce17cadfb6af6091af7c085873087a9490fc91e235d8fe09433214f540",
+      "size": 623,
+      "decision": "move",
+      "new_path": "research/experiments/local-search/run-2.jsonl"
+    },
+    {
+      "old_path": "research/validation/local-search/run-control.jsonl",
+      "sha256": "fbdaf8ce17cadfb6af6091af7c085873087a9490fc91e235d8fe09433214f540",
+      "size": 623,
+      "decision": "move",
+      "new_path": "research/experiments/local-search/run-control.jsonl"
+    },
+    {
+      "old_path": "research/validation/managed-il-samples.md",
+      "sha256": "077f23efda04971d52c85a7f2055fdda779ee9113995906b78369e568c1cb476",
+      "size": 1877,
+      "decision": "move",
+      "new_path": "research/generated/indexes/managed-il-samples.md"
+    },
+    {
+      "old_path": "research/validation/managed-il/0x060009d9.il",
+      "sha256": "ff4441523fbe139a707cde2d688a8fc4370946920f018e94ffa35a3fe12e4ed4",
+      "size": 2912,
+      "decision": "move",
+      "new_path": "research/experiments/managed-il/0x060009d9.il"
+    },
+    {
+      "old_path": "research/validation/managed-il/0x06000ab2.il",
+      "sha256": "1250e09cc5803e97917fb8dbe82fbec36905cb4a7f1df816b32daedd9567bb0e",
+      "size": 5531,
+      "decision": "move",
+      "new_path": "research/experiments/managed-il/0x06000ab2.il"
+    },
+    {
+      "old_path": "research/validation/managed-il/0x06000ad3.il",
+      "sha256": "0657e8fcfc426b3656a03da5d70aaf3164a7479711d0b8c172add63f73cf53ba",
+      "size": 12264,
+      "decision": "move",
+      "new_path": "research/experiments/managed-il/0x06000ad3.il"
+    },
+    {
+      "old_path": "research/validation/managed-il/0x06000aee.il",
+      "sha256": "bf761ca3779d37c221b42a27ed7a2015a15aac8ef8b9384ec555fa059f3fc1c5",
+      "size": 10084,
+      "decision": "move",
+      "new_path": "research/experiments/managed-il/0x06000aee.il"
+    },
+    {
+      "old_path": "research/validation/managed-il/0x06000c73.il",
+      "sha256": "069df9fd214cb78c9abdcf5245f55250d0ed78c484b4648487f1dd872c01f0a4",
+      "size": 8616,
+      "decision": "move",
+      "new_path": "research/experiments/managed-il/0x06000c73.il"
+    },
+    {
+      "old_path": "research/validation/pipeline-runtime/artifact-hashes.txt",
+      "sha256": "fb97eacb0e746a8ffd9467282d9b2cc18d4ac1e6aaa0959877b3eeac15456263",
+      "size": 2807,
+      "decision": "move",
+      "new_path": "research/experiments/pipeline-runtime/results/artifact-hashes.txt"
+    },
+    {
+      "old_path": "research/validation/pipeline-runtime/bflat-dependencies.txt",
+      "sha256": "7071aa3f9415d2bc3655248011eeb84f9cb9d18ae41b78a73f22fb42b7655db0",
+      "size": 619,
+      "decision": "move",
+      "new_path": "research/experiments/pipeline-runtime/results/bflat-dependencies.txt"
+    },
+    {
+      "old_path": "research/validation/pipeline-runtime/bflat-direct.log",
+      "sha256": "b6cb8ad2c431d318ed28a842c845138e405086950df9e7e0d15ca31966a18c8b",
+      "size": 3803,
+      "decision": "move",
+      "new_path": "research/experiments/pipeline-runtime/results/bflat-direct.log"
+    },
+    {
+      "old_path": "research/validation/pipeline-runtime/cache-e2e-report.json",
+      "sha256": "1bc79c8fd0de7e6addcce2146f28f83ed6219473966caf8c2450ce7df3594546",
+      "size": 1044,
+      "decision": "move",
+      "new_path": "research/experiments/pipeline-runtime/results/cache-e2e-report.json"
+    },
+    {
+      "old_path": "research/validation/pipeline-runtime/environment.txt",
+      "sha256": "7d0b6e425c614d6cf9892c53cff38fda33c28f1975d9b83e1e75031ba4a8f085",
+      "size": 1159,
+      "decision": "move",
+      "new_path": "research/experiments/pipeline-runtime/results/environment.txt"
+    },
+    {
+      "old_path": "research/validation/pipeline-runtime/file-types.txt",
+      "sha256": "2e3e77e3898c83cd69a8e4c05991b4894d388d22930ebe2b5b0bd411ad6565e2",
+      "size": 3703,
+      "decision": "move",
+      "new_path": "research/experiments/pipeline-runtime/results/file-types.txt"
+    },
+    {
+      "old_path": "research/validation/pipeline-runtime/ps-sct-reference.txt",
+      "sha256": "721b706bf96b26d068e3ef23f47640eb7023bf2659fcf0e32d46b1ddf5883295",
+      "size": 743,
+      "decision": "move",
+      "new_path": "research/experiments/pipeline-runtime/results/ps-sct-reference.txt"
+    },
+    {
+      "old_path": "research/validation/pipeline-runtime/runtime-report.json",
+      "sha256": "129b103f58a5d754229434a149d2dc327b665f21702c2335b1ca3297f7f8f81d",
+      "size": 14759,
+      "decision": "move",
+      "new_path": "research/experiments/pipeline-runtime/results/runtime-report.json"
+    },
+    {
+      "old_path": "research/validation/pipeline-runtime/tool-hashes.txt",
+      "sha256": "924f401be73abe91b2bab76b11f0e25190fbb0b4538258876986f22a503cbc16",
+      "size": 250,
+      "decision": "move",
+      "new_path": "research/experiments/pipeline-runtime/results/tool-hashes.txt"
+    },
+    {
+      "old_path": "research/validation/postgres/Program.cs",
+      "sha256": "965f8ac1ba931440c689aa4f86d75513868fe9560ed1b2d710885003e46f074d",
+      "size": 6577,
+      "decision": "move",
+      "new_path": "research/experiments/postgres/Program.cs"
+    },
+    {
+      "old_path": "research/validation/postgres/Store.csproj",
+      "sha256": "29d77490ca1dc52a30ab14d4c025dfa81c7a28c3e45e92fd7dff62432016765b",
+      "size": 409,
+      "decision": "move",
+      "new_path": "research/experiments/postgres/Store.csproj"
+    },
+    {
+      "old_path": "research/validation/postgres/repeat.sh",
+      "sha256": "fc105f12538d00b4fb1a88bc2c40b143d03a8bd84a9b3509f14b119941238cbb",
+      "size": 1491,
+      "decision": "move",
+      "new_path": "research/experiments/postgres/repeat.sh"
+    },
+    {
+      "old_path": "research/validation/postgres/run-1.jsonl",
+      "sha256": "3a028bcc817e83bd91d2d9dd906df70c81c723b0f98bfc5bf0fa7f8b76bd7917",
+      "size": 1623,
+      "decision": "move",
+      "new_path": "research/experiments/postgres/run-1.jsonl"
+    },
+    {
+      "old_path": "research/validation/postgres/run-2.jsonl",
+      "sha256": "3a028bcc817e83bd91d2d9dd906df70c81c723b0f98bfc5bf0fa7f8b76bd7917",
+      "size": 1623,
+      "decision": "move",
+      "new_path": "research/experiments/postgres/run-2.jsonl"
+    },
+    {
+      "old_path": "research/validation/postgres/run-control.jsonl",
+      "sha256": "3a028bcc817e83bd91d2d9dd906df70c81c723b0f98bfc5bf0fa7f8b76bd7917",
+      "size": 1623,
+      "decision": "move",
+      "new_path": "research/experiments/postgres/run-control.jsonl"
+    },
+    {
+      "old_path": "research/validation/presentation-and-data/Probe.csproj",
+      "sha256": "f7ef46556c9c9fcd726727632cf0299056ff86c6d2ad6ee5880d4787773177ba",
+      "size": 310,
+      "decision": "move",
+      "new_path": "research/experiments/presentation-and-data/Probe.csproj"
+    },
+    {
+      "old_path": "research/validation/presentation-and-data/Program.cs",
+      "sha256": "8794b8b2c77d13be7815125172781948774286e61051622468044e79689980fe",
+      "size": 8761,
+      "decision": "move",
+      "new_path": "research/experiments/presentation-and-data/Program.cs"
+    },
+    {
+      "old_path": "research/validation/presentation-and-data/repeat.sh",
+      "sha256": "a61370b16f710061503ad7b27b5163c4c5788ce9f2bd58a24e93699fed10f4f5",
+      "size": 1251,
+      "decision": "move",
+      "new_path": "research/experiments/presentation-and-data/repeat.sh"
+    },
+    {
+      "old_path": "research/validation/presentation-and-data/run-1.jsonl",
+      "sha256": "f3410a33b6191188d96f69f4f27fc32e5a0bdb2433b476f0fad555046958668f",
+      "size": 3848,
+      "decision": "move",
+      "new_path": "research/experiments/presentation-and-data/run-1.jsonl"
+    },
+    {
+      "old_path": "research/validation/presentation-and-data/run-2.jsonl",
+      "sha256": "f3410a33b6191188d96f69f4f27fc32e5a0bdb2433b476f0fad555046958668f",
+      "size": 3848,
+      "decision": "move",
+      "new_path": "research/experiments/presentation-and-data/run-2.jsonl"
+    },
+    {
+      "old_path": "research/validation/presentation-and-data/run-control.jsonl",
+      "sha256": "f3410a33b6191188d96f69f4f27fc32e5a0bdb2433b476f0fad555046958668f",
+      "size": 3848,
+      "decision": "move",
+      "new_path": "research/experiments/presentation-and-data/run-control.jsonl"
+    },
+    {
+      "old_path": "research/validation/service-runtime/01-postgres-queues.json",
+      "sha256": "173ec5fca6e8e4d07e3cde2c6a4ff47a66ffc7ef988095f28d8586c63237761f",
+      "size": 1524,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/results/01-postgres-queues.json"
+    },
+    {
+      "old_path": "research/validation/service-runtime/02-elasticsearch-kibana/http.jsonl",
+      "sha256": "a67e15aa9aaee22ed75f60b3d9dc47c61bf9010e076b053fc8d950f65e2b664f",
+      "size": 1959,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/results/02-elasticsearch-kibana/http.jsonl"
+    },
+    {
+      "old_path": "research/validation/service-runtime/02-elasticsearch-kibana/kibana-status.json",
+      "sha256": "4429cb6a4dd56cd0343d167ac01f86ec07707dbe186ebf9a9859d0d83921af0a",
+      "size": 19665,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/results/02-elasticsearch-kibana/kibana-status.json"
+    },
+    {
+      "old_path": "research/validation/service-runtime/02-elasticsearch-kibana/summary.json",
+      "sha256": "1475c252910976b8269ec7d3ee1aba342e01cd2bda5592df2dcc159a3285a7c5",
+      "size": 1592,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/results/02-elasticsearch-kibana/summary.json"
+    },
+    {
+      "old_path": "research/validation/service-runtime/03-acme/http-proxy.jsonl",
+      "sha256": "eb84a96de589f1414b393e41ddda1b29f8d90c1fa881dfa2b5c05ff636c8cdde",
+      "size": 297,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/results/03-acme/http-proxy.jsonl"
+    },
+    {
+      "old_path": "research/validation/service-runtime/03-acme/summary.json",
+      "sha256": "18446007d488dee52bfb4abf8072db960229aececd38b27a566e704dc7bbad2e",
+      "size": 1256,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/results/03-acme/summary.json"
+    },
+    {
+      "old_path": "research/validation/service-runtime/04-webdav.json",
+      "sha256": "f970b6ad875a278717d928a682e20a11c9fcebaeab9979a9e26d6a85f6cbed0b",
+      "size": 990,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/results/04-webdav.json"
+    },
+    {
+      "old_path": "research/validation/service-runtime/05-smtp-imap-phishing/message.eml",
+      "sha256": "7e32bb4f594269ed16bd09ddde0bf1377b9eea7f8c1460e4815ce39e294eb837",
+      "size": 658,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/results/05-smtp-imap-phishing/message.eml"
+    },
+    {
+      "old_path": "research/validation/service-runtime/05-smtp-imap-phishing/summary.json",
+      "sha256": "2af6a7882840c92404102eda4185068f3a2ae14ffa3e990b1be5663e89f60ff6",
+      "size": 1389,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/results/05-smtp-imap-phishing/summary.json"
+    },
+    {
+      "old_path": "research/validation/service-runtime/05-smtp-imap-phishing/transcript.jsonl",
+      "sha256": "e75cf2034aeae44706c21a02c3f9c1201cc4dbd90d0a8153af09710953773a2a",
+      "size": 1792,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/results/05-smtp-imap-phishing/transcript.jsonl"
+    },
+    {
+      "old_path": "research/validation/service-runtime/06-ai-mcp/ollama.jsonl",
+      "sha256": "61ee70b3476a2393c57e7e33dca0fc1e72393f49b41285e705bb54b43d3af157",
+      "size": 404,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/results/06-ai-mcp/ollama.jsonl"
+    },
+    {
+      "old_path": "research/validation/service-runtime/06-ai-mcp/proxy.jsonl",
+      "sha256": "f693712fa2a80c88eada60614c10c13954a7a4976d8b2253bae17c29def93f08",
+      "size": 1082,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/results/06-ai-mcp/proxy.jsonl"
+    },
+    {
+      "old_path": "research/validation/service-runtime/06-ai-mcp/summary.json",
+      "sha256": "fb804cbeebfd1f041c37fde22a2fdc7775ee9517a0f2691b0f83af1580d6ce3d",
+      "size": 1780,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/results/06-ai-mcp/summary.json"
+    },
+    {
+      "old_path": "research/validation/service-runtime/07-tor/network.jsonl",
+      "sha256": "9e9ee7a67e52fd4f7ab2e1afcaea531cc41a5958c61f4ae034465939f2eb4535",
+      "size": 4568,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/results/07-tor/network.jsonl"
+    },
+    {
+      "old_path": "research/validation/service-runtime/07-tor/summary.json",
+      "sha256": "072a018879b6c4708abc64bfb8892a16d0fb7717e00eea657dedc3a0e1533f2f",
+      "size": 1314,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/results/07-tor/summary.json"
+    },
+    {
+      "old_path": "research/validation/service-runtime/08-ssh/sshd.log",
+      "sha256": "5829c5cfb4878dd92fbaf6dd2f4aa8862fbcdb51a2161adf3f59b57f5cbabd3e",
+      "size": 1153,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/results/08-ssh/sshd.log"
+    },
+    {
+      "old_path": "research/validation/service-runtime/08-ssh/summary.json",
+      "sha256": "8b0d773cc33ef9f26125b629b0148da8c576f9d8d18b3f5604e59ebb41be2117",
+      "size": 1376,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/results/08-ssh/summary.json"
+    },
+    {
+      "old_path": "research/validation/service-runtime/09-winrm/network.jsonl",
+      "sha256": "4a15ce460c88ed3570e2e134490ff84dfbd96642f01773140350049fe52f09bf",
+      "size": 574,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/results/09-winrm/network.jsonl"
+    },
+    {
+      "old_path": "research/validation/service-runtime/09-winrm/summary.json",
+      "sha256": "d5d1a7d3d7653e5bf65f6ff9e93fb02866fc63b30cc2f001bfc0f2ded34afd31",
+      "size": 1285,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/results/09-winrm/summary.json"
+    },
+    {
+      "old_path": "research/validation/service-runtime/10-tunnels.json",
+      "sha256": "7e81898cce827b7bcce23dc91b53650da7f3471919d7bdc15ab744e9fd8c58a5",
+      "size": 1572,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/results/10-tunnels.json"
+    },
+    {
+      "old_path": "research/validation/service-runtime/11-updates/network.jsonl",
+      "sha256": "e0c56571f9cbd1b189081ade35fc2cec6f029597d5b93fb639c64d608a268e35",
+      "size": 280,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/results/11-updates/network.jsonl"
+    },
+    {
+      "old_path": "research/validation/service-runtime/11-updates/summary.json",
+      "sha256": "c6efeb0aa169fcc26f1957e77e6227b0f23c4acb1cbc82482ec609fa8f05e02f",
+      "size": 1293,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/results/11-updates/summary.json"
+    },
+    {
+      "old_path": "research/validation/service-runtime/12-loaders.json",
+      "sha256": "8510e9d8ed3fc3a95806b03b18b50d596c326407627de3e0c94905d1274c80a6",
+      "size": 1631,
+      "decision": "move",
+      "new_path": "research/experiments/service-runtime/results/12-loaders.json"
+    },
+    {
+      "old_path": "research/validation/stage5/Catalog.csproj",
+      "sha256": "6862f7806db65e01cfdf58a9395395ee03cb16e38d6ce5d39123bc8e425f9544",
+      "size": 522,
+      "decision": "move",
+      "new_path": "research/experiments/stage5/Catalog.csproj"
+    },
+    {
+      "old_path": "research/validation/stage5/FixtureServer.cs",
+      "sha256": "5fbeb7b0d2e92844d45e443a2d329604ca5a5db84bfae92f5adcffc0abf5875f",
+      "size": 2153,
+      "decision": "move",
+      "new_path": "research/experiments/stage5/FixtureServer.cs"
+    },
+    {
+      "old_path": "research/validation/stage5/FixtureServer.csproj",
+      "sha256": "0a6c6f05cf4d1c9df6875b93573151d89fd7945fd6c9a76ede86aae1c7b4f08f",
+      "size": 371,
+      "decision": "move",
+      "new_path": "research/experiments/stage5/FixtureServer.csproj"
+    },
+    {
+      "old_path": "research/validation/stage5/Program.cs",
+      "sha256": "2e3311d7689afeddb1915bd16ca25ec20687fc30ed2c3721c301d3c6ca5efe09",
+      "size": 9812,
+      "decision": "move",
+      "new_path": "research/experiments/stage5/Program.cs"
+    },
+    {
+      "old_path": "research/validation/stage5/README.md",
+      "sha256": "f55c0b96cf97ea5a873dd772fcb2fa96445067a20c76d9c4653817afe3e9a32e",
+      "size": 6209,
+      "decision": "move",
+      "new_path": "research/experiments/stage5/README.md"
+    },
+    {
+      "old_path": "research/validation/stage5/WorkflowSmoke.cs",
+      "sha256": "41603582d715e1fddfa20d6986335373585e8362c6b3421c6402989f03658678",
+      "size": 7150,
+      "decision": "move",
+      "new_path": "research/experiments/stage5/WorkflowSmoke.cs"
+    },
+    {
+      "old_path": "research/validation/stage5/WorkflowSmoke.csproj",
+      "sha256": "73be7e7ae6aed37f7131b41a547e6ec524e4522b9d462888de2653c9460135a6",
+      "size": 1481,
+      "decision": "move",
+      "new_path": "research/experiments/stage5/WorkflowSmoke.csproj"
+    },
+    {
+      "old_path": "research/validation/stage5/evidence/01-eula.png",
+      "sha256": "6129a47bfc31fb654e2ca02dece21581fc830e4c756a6f6d28161d34fe810f15",
+      "size": 109052,
+      "decision": "move",
+      "new_path": "research/experiments/stage5/evidence/01-eula.png"
+    },
+    {
+      "old_path": "research/validation/stage5/evidence/02-login-http-error.png",
+      "sha256": "7505f4c9f8f317c6d649c103a072537230051113c3148d339482ffd8b55cf694",
+      "size": 29168,
+      "decision": "move",
+      "new_path": "research/experiments/stage5/evidence/02-login-http-error.png"
+    },
+    {
+      "old_path": "research/validation/stage5/evidence/03-navigation.png",
+      "sha256": "3201022ea56a9735c42f16dfd02ede854d0eb620338011d5d7c47afa4b71e004",
+      "size": 51172,
+      "decision": "move",
+      "new_path": "research/experiments/stage5/evidence/03-navigation.png"
+    },
+    {
+      "old_path": "research/validation/stage5/evidence/04-disconnected.png",
+      "sha256": "7de35f2f85e6a89ff38d3801f933b12db5e7b9fadb843e0cbf06798b9f435dd7",
+      "size": 17922,
+      "decision": "move",
+      "new_path": "research/experiments/stage5/evidence/04-disconnected.png"
+    },
+    {
+      "old_path": "research/validation/stage5/evidence/05-reconnect-failed.png",
+      "sha256": "7de35f2f85e6a89ff38d3801f933b12db5e7b9fadb843e0cbf06798b9f435dd7",
+      "size": 17922,
+      "decision": "move",
+      "new_path": "research/experiments/stage5/evidence/05-reconnect-failed.png"
+    },
+    {
+      "old_path": "research/validation/stage5/evidence/06-logout.png",
+      "sha256": "92137ee1511abbd6ad7b07fa022c187dec83130fcff9acd457d35dbba2ce3cbc",
+      "size": 33740,
+      "decision": "move",
+      "new_path": "research/experiments/stage5/evidence/06-logout.png"
+    },
+    {
+      "old_path": "research/validation/stage5/evidence/correlated-chain.jsonl",
+      "sha256": "55934383ab774e0cba186fa32e19a6f314d15796cfb70d2b78539012fe149777",
+      "size": 1341,
+      "decision": "move",
+      "new_path": "research/experiments/stage5/evidence/correlated-chain.jsonl"
+    },
+    {
+      "old_path": "research/validation/stage5/evidence/postgres-catalog.json",
+      "sha256": "ab423304fca6500456b7bad8517a3105338112cca8b51478265bdc84720c48c4",
+      "size": 139138,
+      "decision": "move",
+      "new_path": "research/experiments/stage5/evidence/postgres-catalog.json"
+    },
+    {
+      "old_path": "research/validation/stage5/evidence/settings-summary.json",
+      "sha256": "af3766d90c92fd3762e18c28333d701f7d5da97d4259d6ce615f64f23e99e28c",
+      "size": 917,
+      "decision": "move",
+      "new_path": "research/experiments/stage5/evidence/settings-summary.json"
+    },
+    {
+      "old_path": "research/validation/stage5/evidence/ui-server-network.jsonl",
+      "sha256": "a9bac5583331cc47b507afc87059c6b76553ef6b9a3125592b3c7cce002a32fb",
+      "size": 3163,
+      "decision": "move",
+      "new_path": "research/experiments/stage5/evidence/ui-server-network.jsonl"
+    },
+    {
+      "old_path": "research/validation/stage5/evidence/workflow-smoke.json",
+      "sha256": "005d327b1f30a6b7111aeb0762d17934a106055684951ff9ab7daeab029bf7e1",
+      "size": 10132,
+      "decision": "move",
+      "new_path": "research/experiments/stage5/evidence/workflow-smoke.json"
+    },
+    {
+      "old_path": "research/validation/stage5/repeat.sh",
+      "sha256": "ef87ad4d1b2bf9f291a4396c6524956e811f3dc9b5f61c7679e56f5734c561dc",
+      "size": 3970,
+      "decision": "move",
+      "new_path": "research/experiments/stage5/repeat.sh"
+    },
+    {
+      "old_path": "research/validation/stage5/result-summary.json",
+      "sha256": "e531e40ae4cc3ec55dee399eaf5249537e4fba66babd5f372325f604a9a8052d",
+      "size": 1354,
+      "decision": "move",
+      "new_path": "research/experiments/stage5/result-summary.json"
+    },
+    {
+      "old_path": "research/examination/stage8-archives/input/Court_Summons_Notice_UA_2026.zip",
+      "sha256": "e28f1a5e449b69f6e0e9b0fa9cbef6372bc829fe2ce19134a84a76f42fa0143b",
+      "size": 6618,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/input/Court_Summons_Notice_UA_2026.zip",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/input/Joint_NATO_Training_Program_2026_Invitation.zip",
+      "sha256": "da47ad640d548054176fe97f59f2985218b483dc65705313aa517efe810042db",
+      "size": 19235,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/input/Joint_NATO_Training_Program_2026_Invitation.zip",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/input/National_Security_Commission_Meeting_Agenda_2025.zip",
+      "sha256": "c2d5083e0a9b73dd682ccaa4fb8b141ea4593dc3eb636893f15dbe67738eae79",
+      "size": 7369,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/input/National_Security_Commission_Meeting_Agenda_2025.zip",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/input/application/client/SpecterInsight.UI.dll",
+      "sha256": "b26312d15a0a8d2743ef50069874567ef768d64e1eed0a9e82a410976fbe10d6",
+      "size": 2276864,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/input/application/client/SpecterInsight.UI.dll",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/input/application/server/SpecterInsight.Server.dll",
+      "sha256": "a6c454cdfc80e5d9bd3906747d30edbe4fcf69ab2e3c2b52b301b6f4b60e46a5",
+      "size": 4624384,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/input/application/server/SpecterInsight.Server.dll",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/input/extracted/Joint_NATO_Training_Program_2026_Invitation.ps1",
+      "sha256": "8d06036a789c80df60e47a75dcb970b583d451453f69b5c284b5698638e7d13a",
+      "size": 37405,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/input/extracted/Joint_NATO_Training_Program_2026_Invitation.ps1",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/input/payload_update.ps1",
+      "sha256": "a12b7649d9f3994265db79694de40bd63be33a0bc659e88e04f2c5cb9f04426e",
+      "size": 9380,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/input/payload_update.ps1",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/input/wordlists/100k-most-used-passwords-NCSC.txt",
+      "sha256": "c2e5696882c603b76bb67a47ee970897e5a76fc4c3f5547abe3d0ca340c576e0",
+      "size": 835538,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/input/wordlists/100k-most-used-passwords-NCSC.txt",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/input/wordlists/10k-most-common.txt",
+      "sha256": "4adb3f0afb4a10cf19ebe48d8c69a46f934bbc8d77c694c210564f9583e7f4ba",
+      "size": 73017,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/input/wordlists/10k-most-common.txt",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/input/wordlists/darkweb2017-top10000.txt",
+      "sha256": "479f095b0dfbae07546245441f64a45b7137352617b4caf25b81ea551e67c9af",
+      "size": 82603,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/input/wordlists/darkweb2017-top10000.txt",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/input/wordlists/top-passwords-shortlist.txt",
+      "sha256": "963fba2556fcec7ec1d8234c65dda3b7943c6b38d28146121ffa3562a5837966",
+      "size": 194,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/input/wordlists/top-passwords-shortlist.txt",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/extracted/Court_Summons_Notice_UA_2026/Court_Summons_Notice_UA_2026.xlsm",
+      "sha256": "e9f4de063cfab93117a88989b28012bf025d788a22263d9a7d0b9302f1f97379",
+      "size": 6795,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/extracted/Court_Summons_Notice_UA_2026/Court_Summons_Notice_UA_2026.xlsm",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/extracted/Joint_NATO_Training_Program_2026_Invitation/Joint_NATO_Training_Program_2026_Invitation.docm",
+      "sha256": "66b8169ccf8db86524813f22ff1ba3eb88af8d658098009c727ec6cdc40b523f",
+      "size": 21893,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/extracted/Joint_NATO_Training_Program_2026_Invitation/Joint_NATO_Training_Program_2026_Invitation.docm",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/office-parts/Court_Summons_Notice_UA_2026/[Content_Types].xml",
+      "sha256": "80d09d141523ff94ed7331268a37b1a71d3a13314df4619e1780c5a7e5697656",
+      "size": 769,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/office-parts/Court_Summons_Notice_UA_2026/[Content_Types].xml",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/office-parts/Court_Summons_Notice_UA_2026/_rels/.rels",
+      "sha256": "0f1a595970d369fa6b683d76ca7fb977bd6cb64e7d8fd890722532683b765125",
+      "size": 300,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/office-parts/Court_Summons_Notice_UA_2026/_rels/.rels",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/office-parts/Court_Summons_Notice_UA_2026/xl/_rels/workbook.xml.rels",
+      "sha256": "635db5ce19fe86b425948e5e83a0288584c6b759d1eb0f025fbd1b29645359d0",
+      "size": 426,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/office-parts/Court_Summons_Notice_UA_2026/xl/_rels/workbook.xml.rels",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/office-parts/Court_Summons_Notice_UA_2026/xl/styles.xml",
+      "sha256": "2438da7019d6e739775025b9b4a0a673dd5e4b1219bd18eed0362acd6490dc6d",
+      "size": 639,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/office-parts/Court_Summons_Notice_UA_2026/xl/styles.xml",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/office-parts/Court_Summons_Notice_UA_2026/xl/vbaProject.bin",
+      "sha256": "c1076828a7fc8c7ff84b044367a7b005d2032ea2488568bdd6a2d0cf4f636f69",
+      "size": 14336,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/office-parts/Court_Summons_Notice_UA_2026/xl/vbaProject.bin",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/office-parts/Court_Summons_Notice_UA_2026/xl/workbook.xml",
+      "sha256": "c6472c990285056ac0381b349cfd59875a1b48255f2c5d7731cd3647cc3854f3",
+      "size": 346,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/office-parts/Court_Summons_Notice_UA_2026/xl/workbook.xml",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/office-parts/Court_Summons_Notice_UA_2026/xl/worksheets/sheet1.xml",
+      "sha256": "9b548fedd1e92dace9caad3962e76b25ca3c54c8649fb4a46af1f845c8b68b61",
+      "size": 161,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/office-parts/Court_Summons_Notice_UA_2026/xl/worksheets/sheet1.xml",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/office-parts/Joint_NATO_Training_Program_2026_Invitation/[Content_Types].xml",
+      "sha256": "ff5a5ba3730a8d2ec0cbad39e5edf4ad502107bd0ef8a5347f29262b3dfe8a43",
+      "size": 1453,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/office-parts/Joint_NATO_Training_Program_2026_Invitation/[Content_Types].xml",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/office-parts/Joint_NATO_Training_Program_2026_Invitation/_rels/.rels",
+      "sha256": "e19238d7a71fa7a2490776252686f70e2de6238c87cd509b5e3a3cc07c2ea4df",
+      "size": 590,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/office-parts/Joint_NATO_Training_Program_2026_Invitation/_rels/.rels",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/office-parts/Joint_NATO_Training_Program_2026_Invitation/docProps/app.xml",
+      "sha256": "3189776231de3ed47a23e59ec8b1acc4e04dab7b6774576fa626fdeb6f13cc39",
+      "size": 709,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/office-parts/Joint_NATO_Training_Program_2026_Invitation/docProps/app.xml",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/office-parts/Joint_NATO_Training_Program_2026_Invitation/docProps/core.xml",
+      "sha256": "c625d6a209aa37cafd4d49cbc8e2815c56ff93bb7a9ef5ce4b2abf14e8a50e91",
+      "size": 755,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/office-parts/Joint_NATO_Training_Program_2026_Invitation/docProps/core.xml",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/office-parts/Joint_NATO_Training_Program_2026_Invitation/word/_rels/document.xml.rels",
+      "sha256": "49d2bc305daf1fcca84d6a282e52d1dfd2d79e9ca9f96a3a435d058ae2d8f755",
+      "size": 939,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/office-parts/Joint_NATO_Training_Program_2026_Invitation/word/_rels/document.xml.rels",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/office-parts/Joint_NATO_Training_Program_2026_Invitation/word/_rels/vbaProject.bin.rels",
+      "sha256": "c97833e6456aa2bfe9be614f9c3ae41a8ef764b1cc3af92c6a6f273c62309122",
+      "size": 277,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/office-parts/Joint_NATO_Training_Program_2026_Invitation/word/_rels/vbaProject.bin.rels",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/office-parts/Joint_NATO_Training_Program_2026_Invitation/word/document.xml",
+      "sha256": "597c904c92ec0ecc6006d0f9639352efd768e92807aa83c4e5d5c503862a7cce",
+      "size": 3056,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/office-parts/Joint_NATO_Training_Program_2026_Invitation/word/document.xml",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/office-parts/Joint_NATO_Training_Program_2026_Invitation/word/fontTable.xml",
+      "sha256": "9e857292db1612f2c79861038bcfded30d3bf0fe73684393785dbfaa273561e7",
+      "size": 1749,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/office-parts/Joint_NATO_Training_Program_2026_Invitation/word/fontTable.xml",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/office-parts/Joint_NATO_Training_Program_2026_Invitation/word/settings.xml",
+      "sha256": "446a18de2627c76d747087ad572c009917e563f23f988b3e758a83597e8d198b",
+      "size": 3200,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/office-parts/Joint_NATO_Training_Program_2026_Invitation/word/settings.xml",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/office-parts/Joint_NATO_Training_Program_2026_Invitation/word/styles.xml",
+      "sha256": "36b720ae719c912e2e7dcfd63b665766e0423dc648ba1d14d03f00572c9b0541",
+      "size": 42760,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/office-parts/Joint_NATO_Training_Program_2026_Invitation/word/styles.xml",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/office-parts/Joint_NATO_Training_Program_2026_Invitation/word/theme/theme1.xml",
+      "sha256": "e7948e69d1ab51203d82e7e57d491987a16229547a1b6bfd124133a3a895c0ac",
+      "size": 8717,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/office-parts/Joint_NATO_Training_Program_2026_Invitation/word/theme/theme1.xml",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/office-parts/Joint_NATO_Training_Program_2026_Invitation/word/vbaData.xml",
+      "sha256": "5d38693ab4fbd9aa5284919394f6f89ad07f48ee62a7cb8722b088856144829b",
+      "size": 2856,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/office-parts/Joint_NATO_Training_Program_2026_Invitation/word/vbaData.xml",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/office-parts/Joint_NATO_Training_Program_2026_Invitation/word/vbaProject.bin",
+      "sha256": "c87ceaf027ec6ccffa5b67f8091057d480e137f61a5d3093aaa5fa9fee56398b",
+      "size": 16896,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/office-parts/Joint_NATO_Training_Program_2026_Invitation/word/vbaProject.bin",
+      "tracked": false
+    },
+    {
+      "old_path": "research/examination/stage8-archives/office-parts/Joint_NATO_Training_Program_2026_Invitation/word/webSettings.xml",
+      "sha256": "f2f6fe7679634963bf49bae65f941f41934de42ceeb3a806afac4bab92274853",
+      "size": 1069,
+      "decision": "archive",
+      "new_path": "local-archive/research-work/stage8/office-parts/Joint_NATO_Training_Program_2026_Invitation/word/webSettings.xml",
+      "tracked": false
+    }
+  ]
+}

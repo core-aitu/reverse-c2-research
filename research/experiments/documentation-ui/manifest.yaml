@@ -1,0 +1,36 @@
+id: documentation-ui
+purpose: Preserved reproducible evidence for documentation-ui.
+capabilities: []
+evidence_type: static-or-controlled-experiment
+inputs: []
+environment: See retained environment/result records; original binaries are not required
+  by the corpus audit.
+runner: repeat.sh when present; otherwise inspect retained machine-readable results
+outputs:
+- path: callback-body-check.json
+  sha256: c38513f02d428afea79e22ce7734318b7fd619877eb875befe7407a466271788
+- path: callback-edges.json
+  sha256: 048c6b013c47366cd691b9d53b1bd1edce02da751c4c78934d8969b003ef7d9e
+- path: parameter-type.json
+  sha256: 26324783e5000df32e49164588af389ca2b4f265c2415c24b7d03fc913f8fad6
+- path: rea-async-calls.json
+  sha256: f320c64170151e1852d62c394218c1cbf18c16971b13df3730f52ca00b6cb99b
+- path: rea-async-fields.json
+  sha256: 5a32d452afb52a0c0fb37a3da4135e1b69fc11ef5902b3f9974574b3f31fe086
+- path: rea-async-methods.json
+  sha256: 511e2878811b455fdea3d0cea919243c9ad3e9f0266a16f807ba8bee3e7233ee
+- path: rea-async-summary.json
+  sha256: 1b3d4faf35f1bc5cff8f5dedab26e44dce7c66c6bf86235903f1d1155fadceaa
+- path: rea-callback-method.json
+  sha256: 4b7865c52a751528fbcd35c85312001c91f34f7ddd77a52f1b921b249f1d3cdb
+- path: rea-top-calls.json
+  sha256: 8c42ecddfd42c3bcbf132a4cc2cdab4dc67a35b5baebb3c1286649483cd97914
+- path: rea-top-methods.json
+  sha256: 9bf0c5cc001adf2ab239b7be0d0e5c726a1af5c371d3e9aff2192002e05508f3
+- path: rea-top-summary.json
+  sha256: 1e0a8197791d5828f98a375bc79d01321132163397223b072113304deaa85778
+repetitions: retained as recorded; byte-identical repetitions were not collapsed by
+  this migration
+result: preserved
+limitations:
+- This migration does not upgrade the evidentiary status of legacy results.

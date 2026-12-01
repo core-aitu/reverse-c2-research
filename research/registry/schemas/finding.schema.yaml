@@ -1,0 +1,3 @@
+required: [id, status, claim, observations, scope, limitations, required_evidence]
+statuses: [verified, partially-verified, inferred, unverified, contradicted, evidence-gap]
+

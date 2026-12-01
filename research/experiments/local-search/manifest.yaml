@@ -1,0 +1,20 @@
+id: local-search
+purpose: Preserved reproducible evidence for local-search.
+capabilities: []
+evidence_type: static-or-controlled-experiment
+inputs: []
+environment: See retained environment/result records; original binaries are not required
+  by the corpus audit.
+runner: repeat.sh when present; otherwise inspect retained machine-readable results
+outputs:
+- path: run-1.jsonl
+  sha256: fbdaf8ce17cadfb6af6091af7c085873087a9490fc91e235d8fe09433214f540
+- path: run-2.jsonl
+  sha256: fbdaf8ce17cadfb6af6091af7c085873087a9490fc91e235d8fe09433214f540
+- path: run-control.jsonl
+  sha256: fbdaf8ce17cadfb6af6091af7c085873087a9490fc91e235d8fe09433214f540
+repetitions: retained as recorded; byte-identical repetitions were not collapsed by
+  this migration
+result: preserved
+limitations:
+- This migration does not upgrade the evidentiary status of legacy results.

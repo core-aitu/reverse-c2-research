@@ -28,9 +28,9 @@ on:
         required: false
         type: string
   push:
-    paths: ["reimplementation/**", "research/reports/**", ".github/workflows/reimplementation.yml"]
+    paths: ["reimplementation/**", "research/**", ".github/workflows/reimplementation.yml"]
   pull_request:
-    paths: ["reimplementation/**", "research/reports/**", ".github/workflows/reimplementation.yml"]
+    paths: ["reimplementation/**", "research/**", ".github/workflows/reimplementation.yml"]
 
 jobs:
   contracts:
@@ -39,6 +39,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
+      - run: python3 -m pip install -r research/tools/requirements.txt
+      - run: python3 research/tools/audit.py
+      - run: python3 -m unittest discover -s research/tools -v
       - run: python3 -m unittest discover -s reimplementation/tests -v
 
   backend:

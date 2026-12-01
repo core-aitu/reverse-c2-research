@@ -1,0 +1,24 @@
+id: managed-il
+purpose: Preserved reproducible evidence for managed-il.
+capabilities: []
+evidence_type: static-or-controlled-experiment
+inputs: []
+environment: See retained environment/result records; original binaries are not required
+  by the corpus audit.
+runner: repeat.sh when present; otherwise inspect retained machine-readable results
+outputs:
+- path: 0x060009d9.il
+  sha256: ff4441523fbe139a707cde2d688a8fc4370946920f018e94ffa35a3fe12e4ed4
+- path: 0x06000ab2.il
+  sha256: 1250e09cc5803e97917fb8dbe82fbec36905cb4a7f1df816b32daedd9567bb0e
+- path: 0x06000ad3.il
+  sha256: 0657e8fcfc426b3656a03da5d70aaf3164a7479711d0b8c172add63f73cf53ba
+- path: 0x06000aee.il
+  sha256: bf761ca3779d37c221b42a27ed7a2015a15aac8ef8b9384ec555fa059f3fc1c5
+- path: 0x06000c73.il
+  sha256: 069df9fd214cb78c9abdcf5245f55250d0ed78c484b4648487f1dd872c01f0a4
+repetitions: retained as recorded; byte-identical repetitions were not collapsed by
+  this migration
+result: preserved
+limitations:
+- This migration does not upgrade the evidentiary status of legacy results.

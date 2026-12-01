@@ -21,7 +21,7 @@ def main() -> None:
 
     root = json.loads(args.catalog.read_text(encoding="utf-8"))["catalog"]
     lines = [
-        "-- Generated from research/validation/stage5/evidence/postgres-catalog.json.",
+        "-- Generated from research/experiments/stage5/evidence/postgres-catalog.json.",
         "-- This is a clean-room catalog transcription, not decompiled implementation code.",
         'CREATE EXTENSION IF NOT EXISTS "citext";',
         'CREATE EXTENSION IF NOT EXISTS "pg_trgm";',
