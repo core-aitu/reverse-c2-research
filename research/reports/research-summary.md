@@ -4,9 +4,11 @@
 
 ## Первый релиз
 
-`NOW` охватывает auth/RBAC, listeners, certificates, beacon enrollment/check-in, gateway/task lifecycle, команды и результаты, artifact transfer, events, payload build и минимальный operator UI. Acceptance criteria и intentional security corrections хранятся рядом с каждой capability.
+В базовом UI есть ровно три Operations-модуля: **Listeners**, **Implants** и **Sessions**. Auth/RBAC, listener TLS material и audit events остаются платформенными зависимостями, но не создают отдельные Operations-разделы.
 
-`NEXT` содержит automation/live output и recovery/network intelligence. Remote-management и интеграционные extras отложены в `LATER`. License/research-journal/plugin/replay и generic compatibility CRUD находятся в `WONT`.
+Implants ограничены персонализацией одного закреплённого Windows EXE. Generic payload pipeline, произвольные transforms, DLL, shellcode и loaders исключены из базового продукта. Tasks/commands, file transfer, automation и remote extras могут вернуться только как отдельные versioned extensions.
+
+Machine-readable scope находится в [`operations.yaml`](../registry/operations.yaml). Extension contract запрещает feature-ID switches, generic compatibility CRUD и скрытую auto-registration; backend/UI подключают модули через проверяемые descriptors.
 
 ## Граница совместимости
 

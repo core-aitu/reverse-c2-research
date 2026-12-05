@@ -162,6 +162,58 @@ def audit_capabilities(audit: Audit, findings: dict[str, dict]) -> set[str]:
     return ids
 
 
+def audit_operations(audit: Audit, capability_ids: set[str]) -> None:
+    path = RESEARCH / "registry/operations.yaml"
+    payload = yaml.safe_load(path.read_text())
+    if payload.get("schema_version") != 1:
+        audit.error("operations registry: unsupported schema_version")
+    operations = payload.get("operations", [])
+    expected = {"listeners", "implants", "sessions"}
+    ids = {row.get("id") for row in operations}
+    if len(operations) != 3 or ids != expected:
+        audit.error(f"operations registry: base scope must be exactly {sorted(expected)}")
+    extension_keys: set[str] = set()
+    for row in operations:
+        operation_id = row.get("id")
+        operation_required = {
+            "id", "title", "capability", "extension_key", "base", "permissions",
+            "api_routes", "ui_routes", "owns",
+        }
+        missing = operation_required - row.keys()
+        if missing:
+            audit.error(f"operation {operation_id}: missing fields {sorted(missing)}")
+        if row.get("base") is not True:
+            audit.error(f"operation {operation_id}: base operation must set base=true")
+        if row.get("capability") not in capability_ids:
+            audit.error(f"operation {operation_id}: missing capability {row.get('capability')}")
+        key = row.get("extension_key")
+        if not isinstance(key, str) or not re.fullmatch(r"operations\.[a-z][a-z0-9-]*", key):
+            audit.error(f"operation {operation_id}: invalid extension_key {key!r}")
+        elif key in extension_keys:
+            audit.error(f"operation {operation_id}: duplicate extension_key {key}")
+        extension_keys.add(key)
+        if not row.get("owns"):
+            audit.error(f"operation {operation_id}: owns must be non-empty")
+        for field in ("permissions", "api_routes", "ui_routes"):
+            if not row.get(field) or len(row[field]) != len(set(row[field])):
+                audit.error(f"operation {operation_id}: {field} must be non-empty and unique")
+    contract = payload.get("extension_contract", {})
+    required_contract = {
+        "version", "rule", "required_metadata", "backend_hooks", "frontend_hooks", "constraints"
+    }
+    missing_contract = required_contract - contract.keys()
+    if missing_contract:
+        audit.error(f"operations registry: incomplete extension contract {sorted(missing_contract)}")
+    for field in ("required_metadata", "backend_hooks", "frontend_hooks", "constraints"):
+        if not contract.get(field):
+            audit.error(f"operations registry: extension contract requires non-empty {field}")
+    required_metadata = set(contract.get("required_metadata", []))
+    for row in operations:
+        missing_metadata = required_metadata - row.keys()
+        if missing_metadata:
+            audit.error(f"operation {row.get('id')}: descriptor misses {sorted(missing_metadata)}")
+
+
 def audit_experiments(audit: Audit, artifacts: dict[str, dict], capability_ids: set[str]) -> None:
     for directory in sorted((RESEARCH / "experiments").iterdir()):
         if not directory.is_dir():
@@ -285,6 +337,7 @@ def run() -> Audit:
         artifacts = load_artifacts(audit)
         _, findings = audit_registries(audit, artifacts)
         capabilities = audit_capabilities(audit, findings)
+        audit_operations(audit, capabilities)
         audit_experiments(audit, artifacts, capabilities)
         audit_route_auth_result(audit)
         audit_markdown(audit)
