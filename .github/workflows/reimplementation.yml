@@ -32,6 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
       - run: python3 -m pip install -r research/tools/requirements.txt
@@ -98,6 +99,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v6
         with: { node-version: "26.13.0" }
+      - uses: actions/setup-go@v6
+        with: { go-version: "1.27.4" }
       - uses: pnpm/action-setup@v4
         with: { version: "11.25.0" }
       - name: Install browser test dependencies
@@ -114,6 +117,11 @@ jobs:
       - name: Start Compose stack
         working-directory: reimplementation
         run: docker compose --profile e2e up --build --wait
+      - name: Publish Windows x64 implant template
+        working-directory: reimplementation
+        run: |
+          make beacon-template sbom checksums VERSION=7.0.0-lab
+          python3 tools/publish_beacon_release.py --endpoint http://localhost:3000 --password "$SPECTER_ADMIN_PASSWORD" --allow-unsigned
       - name: Run Compose smoke test
         working-directory: reimplementation
         run: node tests/smoke.mjs

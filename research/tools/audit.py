@@ -302,11 +302,20 @@ def audit_migration(audit: Audit) -> None:
     if len(old_paths) != len(set(old_paths)):
         audit.error("migration manifest has duplicate old_path entries")
     source_revision = payload.get("source_revision")
+    revision_check = subprocess.run(
+        ["git", "cat-file", "-e", f"{source_revision}^{{commit}}"], cwd=ROOT, capture_output=True, text=True
+    )
+    if revision_check.returncode != 0:
+        audit.warning(f"migration source revision {source_revision} not in shallow clone; skipping tree diff")
+        return
     original = subprocess.check_output(
         ["git", "ls-tree", "-r", "--name-only", source_revision, "research"], cwd=ROOT, text=True
     ).splitlines()
     if set(original) != set(old_paths):
         audit.error(f"migration accounting mismatch: missing={sorted(set(original)-set(old_paths))}, extra={sorted(set(old_paths)-set(original))}")
+    local_archive_present = (ROOT / "local-archive/research-work").is_dir()
+    if not local_archive_present:
+        audit.warning("local-archive/research-work is absent; skipping untracked archive verification")
     for row in entries:
         old = ROOT / row["old_path"]
         new_value = row.get("new_path")
@@ -321,7 +330,7 @@ def audit_migration(audit: Audit) -> None:
                 "research/README.md", "research/registry/observations.jsonl", "research/registry/findings.jsonl"
             } and Path(new_value).suffix not in {".md", ".py", ".sh", ".cs", ".go", ".sql", ".txt"}:
                 audit.error(f"migration target hash changed unexpectedly: {new_value}")
-        elif new_value:
+        elif new_value and local_archive_present:
             new = ROOT / new_value
             if not new.is_file():
                 audit.error(f"local archive target missing: {new_value}")

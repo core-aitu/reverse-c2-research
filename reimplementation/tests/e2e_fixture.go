@@ -29,6 +29,7 @@ func main() {
 	}
 	waitReady(ctx)
 	token := authenticate(ctx, password)
+	ensureServerListener(ctx, token)
 	enrollmentToken := createEnrollment(ctx, token)
 	directory, err := os.MkdirTemp("", "specter-e2e-beacon-*")
 	if err != nil {
@@ -54,6 +55,52 @@ func main() {
 	if err = command.Wait(); err != nil && !errors.Is(ctx.Err(), context.Canceled) {
 		panic(err)
 	}
+}
+
+func ensureServerListener(ctx context.Context, token string) {
+	const prefix = "https://server:8443/"
+	body, _ := json.Marshal(map[string]string{"prefix": prefix, "certificateName": "runtime-default"})
+	request, _ := http.NewRequestWithContext(ctx, http.MethodPost, managementURL+"/api/Listeners", bytes.NewReader(body))
+	request.Header.Set("Authorization", "Bearer "+token)
+	request.Header.Set("Content-Type", "application/json")
+	response, err := http.DefaultClient.Do(request)
+	if err != nil {
+		panic(err)
+	}
+	content, _ := io.ReadAll(response.Body)
+	response.Body.Close()
+	if response.StatusCode != http.StatusCreated && response.StatusCode != http.StatusOK && response.StatusCode != http.StatusConflict {
+		panic(fmt.Sprintf("listener setup failed: %d %s", response.StatusCode, content))
+	}
+	deadline := time.Now().Add(15 * time.Second)
+	for time.Now().Before(deadline) {
+		listReq, _ := http.NewRequestWithContext(ctx, http.MethodGet, managementURL+"/api/Listeners", nil)
+		listReq.Header.Set("Authorization", "Bearer "+token)
+		listResp, listErr := http.DefaultClient.Do(listReq)
+		if listErr == nil {
+			var listeners []struct {
+				Prefix  string `json:"prefix"`
+				Enabled bool   `json:"enabled"`
+				Runtime bool   `json:"runtime"`
+				Status  string `json:"status"`
+			}
+			decodeErr := json.NewDecoder(listResp.Body).Decode(&listeners)
+			listResp.Body.Close()
+			if decodeErr == nil {
+				for _, listener := range listeners {
+					if listener.Prefix == prefix && listener.Enabled && listener.Runtime && listener.Status == "online" {
+						return
+					}
+				}
+			}
+		}
+		select {
+		case <-ctx.Done():
+			panic(ctx.Err())
+		case <-time.After(250 * time.Millisecond):
+		}
+	}
+	panic("server listener did not come online")
 }
 
 func createEnrollment(ctx context.Context, token string) string {
