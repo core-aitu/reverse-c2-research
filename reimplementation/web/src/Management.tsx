@@ -1,6 +1,6 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { useAuth } from "./auth";
-import type { Adapter, Job, PipelineDefinition, Resource } from "./types";
+import type { Adapter, Job, Resource } from "./types";
 
 export function ResourceScreen({ kind, title }: { kind: string; title: string }) {
   const { request, identity } = useAuth();
@@ -79,27 +79,6 @@ export function AdaptersScreen() {
       {value.lastError && <small>{value.lastError}</small>}
       <button className="secondary" disabled={busy === value.name} onClick={() => probe(value.name)}>{busy === value.name ? "Probing…" : "Probe"}</button>
     </article>)}</div>
-  </section>;
-}
-
-export function PipelinesScreen() {
-  const { request, identity } = useAuth();
-  const [pipelines, setPipelines] = useState<PipelineDefinition[]>([]);
-  const [error, setError] = useState("");
-  const canWrite = identity?.roles.includes("admin") ?? false;
-  const load = useCallback(() => request<PipelineDefinition[]>("/api/pipelines").then(setPipelines), [request]);
-  useEffect(() => { void load().catch((cause) => setError(message(cause))); }, [load]);
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); const data = new FormData(event.currentTarget); const padding = Number(data.get("padding")) || 0;
-    const definition = { version: 2, steps: padding ? [{ type: "append-random", bytes: padding }] : [] };
-    try { await request("/api/pipelines", { method: "PUT", body: JSON.stringify({ id: String(data.get("id")), name: String(data.get("name")), description: String(data.get("description")), definition, enabled: true }) }); event.currentTarget.reset(); await load(); }
-    catch (cause) { setError(message(cause)); }
-  }
-  async function remove(id: string) { try { await request(`/api/pipelines/${encodeURIComponent(id)}`, { method: "DELETE" }); await load(); } catch (cause) { setError(message(cause)); } }
-  return <section className="panel"><div className="panel-title"><div><h2>Payload pipelines</h2><p>The selected pipeline is applied to the PE template before personalized configuration is embedded.</p></div><span className="badge success">build integration active</span></div>
-    {canWrite && <form className="inline-form" onSubmit={save}><label>ID<input name="id" required pattern="[A-Za-z0-9._-]+" /></label><label>Name<input name="name" required /></label><label>Description<input name="description" /></label><label>Random PE padding (bytes)<input name="padding" type="number" min={0} max={1048576} defaultValue={0} /></label><button className="primary">Save pipeline</button></form>}
-    {error && <State kind="error" text={error} />}
-    <div className="resource-grid">{pipelines.filter(value => value.definition.version === 2).map((value) => <article className="resource-card" key={value.id}><div><span className="badge success">{value.enabled ? "enabled" : "disabled"}</span><small>{value.id}</small></div><h3>{value.name}</h3><p>{value.description}</p><code>{value.definition.steps?.length ? value.definition.steps.map(step => step.type + (step.bytes ? `(${step.bytes})` : "")).join(" → ") : "direct PE"}</code><footer><span>Used from Implants</span>{value.id !== "windows-direct" && canWrite && <button className="danger-link" onClick={() => remove(value.id)}>Delete</button>}</footer></article>)}</div>
   </section>;
 }
 
