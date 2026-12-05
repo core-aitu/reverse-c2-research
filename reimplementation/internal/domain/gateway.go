@@ -6,17 +6,28 @@ import (
 )
 
 type AgentIdentity struct {
-	ID           string          `json:"id"`
-	Name         string          `json:"name"`
-	Generation   int             `json:"generation"`
-	Enabled      bool            `json:"enabled"`
-	RevokedAt    *time.Time      `json:"revokedAt,omitempty"`
-	Metadata     json.RawMessage `json:"metadata"`
-	LastSequence uint64          `json:"lastSequence"`
-	LastCursor   uint64          `json:"lastCursor"`
-	FirstSeen    time.Time       `json:"firstSeen"`
-	LastCheckin  time.Time       `json:"lastCheckin"`
+	ID           string
+	Name         string
+	SessionState string
+	Nickname     string
+	Notes        string
+	Generation   int
+	Enabled      bool
+	RevokedAt    *time.Time
+	TerminatedAt *time.Time
+	TerminatedBy string
+	Metadata     json.RawMessage
+	LastSequence uint64
+	LastCursor   uint64
+	FirstSeen    time.Time
+	LastCheckin  *time.Time
 }
+
+const (
+	SessionPending    = "pending"
+	SessionActive     = "active"
+	SessionTerminated = "terminated"
+)
 
 type GatewayTask struct {
 	ID                string          `json:"id"`
@@ -41,9 +52,12 @@ type GatewayTask struct {
 	CompletedAt       *time.Time      `json:"completedAt,omitempty"`
 }
 
-type AgentOperationalView struct {
+type SessionView struct {
 	ID                  string     `json:"id"`
 	Name                string     `json:"name"`
+	Nickname            string     `json:"nickname"`
+	Notes               string     `json:"notes"`
+	State               string     `json:"state"`
 	Source              string     `json:"source"`
 	ProtocolVersion     int        `json:"protocolVersion"`
 	BuildVersion        string     `json:"buildVersion"`
@@ -52,10 +66,11 @@ type AgentOperationalView struct {
 	OS                  string     `json:"os"`
 	Generation          int        `json:"generation"`
 	Enabled             bool       `json:"enabled"`
-	RevokedAt           *time.Time `json:"revokedAt,omitempty"`
+	TerminatedAt        *time.Time `json:"terminatedAt,omitempty"`
+	TerminatedBy        string     `json:"terminatedBy,omitempty"`
 	FirstSeen           time.Time  `json:"firstSeen"`
-	LastCheckin         time.Time  `json:"lastCheckin"`
-	NextExpectedCheckin time.Time  `json:"nextExpectedCheckin"`
+	LastCheckin         *time.Time `json:"lastCheckin"`
+	NextExpectedCheckin *time.Time `json:"nextExpectedCheckin"`
 	Health              string     `json:"health"`
 	IntervalMS          int64      `json:"intervalMs"`
 	LastSequence        uint64     `json:"lastSequence"`

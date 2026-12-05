@@ -37,7 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const applyAuth = useCallback((auth: AuthResponse) => {
     setToken(auth.jwtToken);
-    setIdentity({ username: auth.username, roles: auth.roles });
+    setIdentity({ username: auth.username, roles: auth.roles, permissions: auth.permissions });
   }, []);
 
   const refresh = useCallback(async () => {
@@ -153,9 +153,7 @@ export function Login() {
     <main className="login-shell">
       <section className="login-card">
         <div className="brand-mark">SI</div>
-        <p className="eyebrow">Clean-room research environment</p>
-        <h1>Specter Research Console</h1>
-        <p className="muted">Authenticate to inspect the reconstructed management plane.</p>
+        <h1>Specter</h1>
         <form onSubmit={submit}>
           <label>Username<input name="username" autoComplete="username" required /></label>
           <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>

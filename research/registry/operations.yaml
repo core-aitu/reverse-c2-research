@@ -1,0 +1,42 @@
+schema_version: 1
+operations:
+  - id: listeners
+    title: Listeners
+    capability: CAP-LISTENERS
+    extension_key: operations.listeners
+    base: true
+    permissions: [listeners.read, listeners.manage]
+    api_routes: [/api/Listeners]
+    ui_routes: [/operations/listeners]
+    owns: [listener lifecycle, listener TLS selection]
+  - id: implants
+    title: Implants
+    capability: CAP-PAYLOADS
+    extension_key: operations.implants
+    base: true
+    permissions: [implants.read, implants.generate]
+    api_routes: [/api/beacon-releases, /api/beacon-builds]
+    ui_routes: [/operations/implants]
+    owns: [Windows EXE template selection, listener personalization, build manifest, EXE download]
+  - id: sessions
+    title: Sessions
+    capability: CAP-BEACON-SESSION
+    extension_key: operations.sessions
+    base: true
+    permissions: [sessions.read, sessions.manage]
+    api_routes: [/api/gateway/sessions]
+    ui_routes: [/operations/sessions]
+    owns: [enrollment, check-in status, operator metadata, termination]
+extension_contract:
+  version: 1
+  rule: New functionality is added as an operation module, not by editing feature-ID switch statements.
+  required_metadata: [id, title, extension_key, permissions, api_routes, ui_routes]
+  backend_hooks: [register_routes, register_storage, start, stop, health]
+  frontend_hooks: [navigation, routes, screens]
+  constraints:
+    - Module IDs and extension keys are stable and unique.
+    - The composition root validates duplicate routes and dependencies before startup.
+    - Modules depend on platform interfaces, never on another module's concrete package.
+    - Disabled modules register neither API routes nor UI navigation.
+    - Database changes are versioned per module and cannot mutate another module's tables.
+

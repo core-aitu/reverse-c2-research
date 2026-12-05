@@ -3,6 +3,8 @@ package httpapi
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"io"
 	"log/slog"
 	"net"
 	"net/http"
@@ -30,7 +32,6 @@ type Server struct {
 	mux           *http.ServeMux
 	agentMu       sync.Mutex
 	agentActive   map[string]bool
-	agentLast     map[string]time.Time
 	transfers     *transfer.Manager
 	outputMu      sync.RWMutex
 	outputSubs    map[string]map[chan domain.TaskOutputChunk]struct{}
@@ -44,7 +45,7 @@ func New(cfg config.Config, store *store.Store, authService *auth.Service, hub *
 	if err != nil {
 		logger.Error("artifact transfer storage unavailable", "error", err)
 	}
-	server := &Server{cfg: cfg, store: store, auth: authService, hub: hub, log: logger, mux: http.NewServeMux(), agentActive: map[string]bool{}, agentLast: map[string]time.Time{}, transfers: transferManager, outputSubs: map[string]map[chan domain.TaskOutputChunk]struct{}{}, outputTickets: map[string]taskOutputTicket{}}
+	server := &Server{cfg: cfg, store: store, auth: authService, hub: hub, log: logger, mux: http.NewServeMux(), agentActive: map[string]bool{}, transfers: transferManager, outputSubs: map[string]map[chan domain.TaskOutputChunk]struct{}{}, outputTickets: map[string]taskOutputTicket{}}
 	server.routes()
 	return server.securityHeaders(server.logging(server.requireAgentTLS(server.mux)))
 }
@@ -67,6 +68,9 @@ func (s *Server) requireAgentTLS(next http.Handler) http.Handler {
 			}
 			if len(listeners) > 0 {
 				if _, err = s.store.EnabledListenerForHost(r.Context(), r.Host); err != nil {
+					if s.log != nil {
+						s.log.Warn("agent gateway rejected listener host", "host", r.Host, "path", r.URL.Path)
+					}
 					writeError(w, http.StatusServiceUnavailable, "callback listener is disabled or unknown")
 					return
 				}
@@ -101,6 +105,7 @@ func (s *Server) routes() {
 	s.mux.Handle("GET /api/capabilities", s.protected(http.HandlerFunc(s.capabilities)))
 	s.agentGatewayRoutes()
 	s.beaconBuildRoutes()
+	s.implantRoutes()
 	s.artifactTransferRoutes()
 	s.managementRoutes()
 	s.researchScenarioRoutes()
@@ -121,11 +126,13 @@ func (s *Server) ready(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusServiceUnavailable, "database unavailable")
 		return
 	}
-	if s.store.HasObjectStore() {
-		if err := s.store.ObjectStoreReady(ctx); err != nil {
-			writeError(w, http.StatusServiceUnavailable, "object storage unavailable")
-			return
-		}
+	if !s.store.HasObjectStore() {
+		writeError(w, http.StatusServiceUnavailable, "object storage is not configured")
+		return
+	}
+	if err := s.store.ObjectStoreReady(ctx); err != nil {
+		writeError(w, http.StatusServiceUnavailable, "object storage unavailable")
+		return
 	}
 	writeJSON(w, http.StatusOK, map[string]string{"status": "ready"})
 }
@@ -472,6 +479,16 @@ func (s *Server) requireRole(role string, next http.Handler) http.Handler {
 	}))
 }
 
+func (s *Server) requirePermission(permission auth.Permission, next http.Handler) http.Handler {
+	return s.protected(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if auth.HasPermission(principal(r).Permissions, permission) {
+			next.ServeHTTP(w, r)
+			return
+		}
+		writeError(w, http.StatusForbidden, "insufficient permission")
+	}))
+}
+
 func principal(r *http.Request) auth.Claims {
 	claims, _ := r.Context().Value(principalKey{}).(auth.Claims)
 	return claims
@@ -499,11 +516,39 @@ func (s *Server) internalError(w http.ResponseWriter, err error) {
 	writeError(w, http.StatusInternalServerError, "internal error")
 }
 
+type statusRecorder struct {
+	http.ResponseWriter
+	status int
+}
+
+func (r *statusRecorder) WriteHeader(status int) {
+	r.status = status
+	r.ResponseWriter.WriteHeader(status)
+}
+
+func (r *statusRecorder) Write(p []byte) (int, error) {
+	if r.status == 0 {
+		r.status = http.StatusOK
+	}
+	return r.ResponseWriter.Write(p)
+}
+
+func (r *statusRecorder) Unwrap() http.ResponseWriter {
+	return r.ResponseWriter
+}
+
 func (s *Server) logging(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		started := time.Now()
-		next.ServeHTTP(w, r)
-		s.log.Info("request", "method", r.Method, "path", r.URL.Path, "duration", time.Since(started))
+		recorder := &statusRecorder{ResponseWriter: w}
+		next.ServeHTTP(recorder, r)
+		status := recorder.status
+		if status == 0 {
+			status = http.StatusOK
+		}
+		if s.log != nil {
+			s.log.Info("request", "method", r.Method, "path", r.URL.Path, "status", status, "duration", time.Since(started))
+		}
 	})
 }
 
@@ -522,6 +567,10 @@ func decodeJSON(w http.ResponseWriter, r *http.Request, destination any) bool {
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(destination); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid JSON body")
+		return false
+	}
+	if err := decoder.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
+		writeError(w, http.StatusBadRequest, "JSON body must contain one value")
 		return false
 	}
 	return true

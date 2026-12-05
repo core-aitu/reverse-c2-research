@@ -1,42 +1,25 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react";
-import { AiFunctionsScreen, AiProfilesScreen, AiSessionsScreen } from "./AI";
-import { ArtifactsScreen, UpdatesScreen } from "./AdminCatalog";
 import { AgentsScreen } from "./Agents";
 import { BuildsScreen } from "./Builds";
-import { NetworkScreen } from "./Network";
 import { Documentation } from "./Documentation";
 import { Login, useAuth } from "./auth";
-import { CertificatesScreen, ListenersScreen, ModulesScreen, NotebooksScreen, ScriptsScreen, WordlistsScreen } from "./Catalog";
-import { PipelinesScreen, ResourceScreen } from "./Management";
+import { CertificatesScreen, ListenersScreen } from "./Catalog";
 import { useEvents } from "./useEvents";
 import type { Account, AuditEvent, Setting } from "./types";
 
-type NavItem = { category: string; label: string; id: string; live?: boolean };
+type NavItem = { category: string; label: string; id: string };
 
 const navigation: NavItem[] = [
-  { category: "Operations", label: "Listeners", id: "listeners", live: true },
-  { category: "Operations", label: "Certificates", id: "certificates", live: true },
-  { category: "Operations", label: "Implants", id: "implants", live: true },
-  { category: "Operations", label: "Payload Pipelines", id: "pipelines", live: true },
-  { category: "Operations", label: "Sessions", id: "sessions", live: true },
-  { category: "Operations", label: "Scripts", id: "scripts", live: true },
-  { category: "Operations", label: "Wordlists", id: "wordlists", live: true },
-  { category: "Operations", label: "Modules", id: "modules", live: true },
-  { category: "Operations", label: "Workflows", id: "notebooks", live: true },
-  { category: "Operations", label: "Events", id: "events", live: true },
-  { category: "Operations", label: "WinRM Sessions", id: "winrm", live: true },
-  { category: "Infrastructure", label: "Tunnels", id: "tunnels", live: true },
-  { category: "AI", label: "Profiles", id: "ai-profiles", live: true },
-  { category: "AI", label: "Functions", id: "ai-functions", live: true },
-  { category: "AI", label: "Sessions", id: "ai-sessions", live: true },
-  { category: "Documentation", label: "Home", id: "docs-home", live: true },
-  { category: "Documentation", label: "Docs", id: "docs", live: true },
-  { category: "Documentation", label: "Index", id: "docs-index", live: true },
-  { category: "Intel", label: "Network Map", id: "network-map", live: true },
-  { category: "Intel", label: "Files", id: "files", live: true },
-  { category: "Administration", label: "Users", id: "users", live: true },
-  { category: "Administration", label: "Updates", id: "updates", live: true },
-  { category: "Administration", label: "Settings", id: "settings", live: true },
+  { category: "Operations", label: "Listeners", id: "listeners" },
+  { category: "Operations", label: "Certificates", id: "certificates" },
+  { category: "Operations", label: "Implants", id: "implants" },
+  { category: "Operations", label: "Sessions", id: "sessions" },
+  { category: "Operations", label: "Events", id: "events" },
+  { category: "Documentation", label: "Home", id: "docs-home" },
+  { category: "Documentation", label: "Docs", id: "docs" },
+  { category: "Documentation", label: "Index", id: "docs-index" },
+  { category: "Administration", label: "Users", id: "users" },
+  { category: "Administration", label: "Settings", id: "settings" },
 ];
 
 export default function App() {
@@ -50,14 +33,14 @@ export default function App() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <div className="brand"><div className="brand-mark small">SI</div><div><strong>Specter</strong><span>operator console</span></div></div>
+        <div className="brand"><div className="brand-mark small">SI</div><strong>Specter</strong></div>
         <nav aria-label="Primary navigation">
           {categories.map((category) => (
             <section key={category}>
               <h2>{category}</h2>
               {navigation.filter((item) => item.category === category).map((item) => (
                 <button key={item.id} className={screen === item.id ? "active" : ""} onClick={() => setScreen(item.id)}>
-                  <span>{item.label}</span>{item.live && <i title="Implemented" />}
+                  <span>{item.label}</span>
                 </button>
               ))}
             </section>
@@ -66,35 +49,24 @@ export default function App() {
         <div className="profile"><span>{identity.username}</span><small>{identity.roles.join(", ")}</small><button onClick={logout}>Sign out</button></div>
       </aside>
       <main className="workspace">
-        <header><div><p className="eyebrow">{selected.category}</p><h1>{selected.label}</h1></div><span className="environment">isolated / linux</span></header>
-        <Screen id={screen} item={selected} />
+        <header><h1>{selected.label}</h1></header>
+        <Screen id={screen} />
       </main>
     </div>
   );
 }
 
-function Screen({ id, item }: { id: string; item: NavItem }) {
+function Screen({ id }: { id: string }) {
   if (id === "events") return <Events />;
   if (id === "docs" || id === "docs-home") return <Documentation />;
   if (id === "docs-index") return <DocumentationIndex />;
   if (id === "settings") return <Settings />;
   if (id === "users") return <Users />;
-  if (id === "pipelines") return <PipelinesScreen />;
   if (id === "sessions") return <AgentsScreen />;
   if (id === "implants") return <BuildsScreen />;
-  if (id === "scripts") return <ScriptsScreen />;
-  if (id === "wordlists") return <WordlistsScreen />;
   if (id === "listeners") return <ListenersScreen />;
   if (id === "certificates") return <CertificatesScreen />;
-  if (id === "modules") return <ModulesScreen />;
-  if (id === "notebooks") return <NotebooksScreen />;
-  if (id === "ai-functions") return <AiFunctionsScreen />;
-  if (id === "ai-profiles") return <AiProfilesScreen />;
-  if (id === "ai-sessions") return <AiSessionsScreen />;
-  if (id === "files") return <ArtifactsScreen />;
-  if (id === "updates") return <UpdatesScreen />;
-  if (id === "network-map") return <NetworkScreen />;
-  return <ResourceScreen kind={id} title={item.label} />;
+  return null;
 }
 
 function Events() {

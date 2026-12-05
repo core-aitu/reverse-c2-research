@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish a signed beacon matrix and its metadata to the gateway release API."""
+"""Publish the single Windows x64 implant template and its metadata."""
 import argparse
 import hashlib
 import json
@@ -10,12 +10,8 @@ from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 
-TARGETS = (
-    ("linux", "amd64", "specter-beacon-linux-amd64"),
-    ("linux", "arm64", "specter-beacon-linux-arm64"),
-    ("windows", "amd64", "specter-beacon-windows-amd64.exe"),
-    ("darwin", "arm64", "specter-beacon-darwin-arm64"),
-)
+VERSION = "7.0.0-lab"
+TARGET = ("windows", "amd64", "specter-beacon-windows-amd64.exe")
 
 
 def upload(url, token, path, content_type, extra_headers=None):
@@ -34,37 +30,58 @@ def upload(url, token, path, content_type, extra_headers=None):
         raise SystemExit(f"publish failed: {error.code} {error.read().decode(errors='replace')}") from error
 
 
+def authenticate(endpoint, username, password):
+    body = json.dumps({"username": username, "password": password}).encode()
+    request = Request(
+        f"{endpoint}/api/Accounts/authenticate",
+        data=body,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=30) as response:
+            return json.load(response)["jwtToken"]
+    except HTTPError as error:
+        raise SystemExit(f"authentication failed: {error.code} {error.read().decode(errors='replace')}") from error
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--endpoint", required=True)
-    parser.add_argument("--token", required=True)
-    parser.add_argument("--version", required=True)
+    parser.add_argument("--token")
+    parser.add_argument("--username", default="admin")
+    parser.add_argument("--password")
+    parser.add_argument("--allow-unsigned", action="store_true")
     parser.add_argument("--dist", default="dist")
     args = parser.parse_args()
     root = Path(args.dist)
-    assets = (
+    assets = [
         ("sbom", root / "specter-beacon.spdx.json", "application/spdx+json"),
         ("checksums", root / "SHA256SUMS", "text/plain"),
-        ("signature", root / "SHA256SUMS.sig", "application/octet-stream"),
-    )
-    for _, _, name in TARGETS:
-        if not (root / name).is_file():
-            raise SystemExit(f"missing release binary: {root / name}")
+    ]
+    if not args.allow_unsigned or (root / "SHA256SUMS.sig").is_file():
+        assets.append(("signature", root / "SHA256SUMS.sig", "application/octet-stream"))
+    _, _, name = TARGET
+    if not (root / name).is_file():
+        raise SystemExit(f"missing release binary: {root / name}")
     for _, path, _ in assets:
         if not path.is_file():
             raise SystemExit(f"missing release asset: {path}")
     base = args.endpoint.rstrip("/")
-    for operating_system, architecture, name in TARGETS:
-        release = upload(
-            f"{base}/api/beacon-releases/{quote(args.version)}/{operating_system}/{architecture}",
-            args.token,
-            root / name,
-            mimetypes.guess_type(name)[0] or "application/octet-stream",
-        )
-        release_id = quote(release["id"])
-        for asset, path, media_type in assets:
-            release = upload(f"{base}/api/beacon-releases/{release_id}/assets/{asset}", args.token, path, media_type)
-        print(json.dumps({"id": release["id"], "target": f"{operating_system}/{architecture}", "signed": release["signed"]}))
+    token = args.token
+    if not token:
+        if not args.password:
+            raise SystemExit("either --token or --password is required")
+        token = authenticate(base, args.username, args.password)
+    operating_system, architecture, name = TARGET
+    release = upload(
+        f"{base}/api/beacon-releases/{VERSION}/{operating_system}/{architecture}",
+        token, root / name, mimetypes.guess_type(name)[0] or "application/octet-stream",
+    )
+    release_id = quote(release["id"])
+    for asset, path, media_type in assets:
+        release = upload(f"{base}/api/beacon-releases/{release_id}/assets/{asset}", token, path, media_type)
+    print(json.dumps({"id": release["id"], "version": VERSION, "target": "windows/amd64", "signed": release["signed"]}))
 
 
 if __name__ == "__main__":

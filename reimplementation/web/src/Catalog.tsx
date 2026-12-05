@@ -1,12 +1,12 @@
 import { type FormEvent, type ReactNode, useCallback, useEffect, useState } from "react";
 import { useAuth } from "./auth";
-import type { CertificateInfo, GatewayTaskView, Listener, PowerShellNotebook, RealAgent, SpecterModule, SpecterScript, Wordlist } from "./types";
+import type { CertificateInfo, GatewayTaskView, Listener, PowerShellNotebook, SessionView, SpecterModule, SpecterScript, Wordlist } from "./types";
 
 function useTargets() {
   const { request } = useAuth();
-  const [agents, setAgents] = useState<RealAgent[]>([]);
+  const [agents, setAgents] = useState<SessionView[]>([]);
   const [wordlists, setWordlists] = useState<Wordlist[]>([]);
-  useEffect(() => { void Promise.all([request<RealAgent[]>("/api/gateway/agents"), request<Wordlist[]>("/api/Wordlists")]).then(([a, w]) => { setAgents(a.filter(value => value.enabled)); setWordlists(w); }); }, [request]);
+  useEffect(() => { void Promise.all([request<SessionView[]>("/api/gateway/sessions"), request<Wordlist[]>("/api/Wordlists")]).then(([a, w]) => { setAgents(a.filter(value => value.state === "active")); setWordlists(w); }); }, [request]);
   return { agents, wordlists };
 }
 
@@ -69,7 +69,7 @@ export function NotebooksScreen() {
   return <Layout title="Workflows" subtitle="Each PowerShell code cell becomes an ordered beacon task. Separate cells with a line containing ---." error={error} notice={notice} form={<><form className="inline-form catalog-form" onSubmit={save}><label>Name<input name="name" required /></label><label>Description<input name="description" /></label><label className="wide">PowerShell cells<textarea name="contents" required rows={8} /></label><button className="primary">Create workflow</button></form><div className="inline-form"><AgentSelect agents={agents} value={agentId} onChange={setAgentId} /></div></>}>{values.map(value => <Card key={value.notebookId} title={value.name} badge={`${value.cells.filter(cell => cell.type === "code").length} tasks`} detail={value.notebookId} description={value.description}><button className="primary" disabled={!agentId} onClick={() => run(value)}>Run workflow</button><button className="danger-link" onClick={() => remove(value.notebookId)}>Delete</button></Card>)}</Layout>;
 }
 
-function AgentSelect({ agents, value, onChange }: { agents: RealAgent[]; value: string; onChange: (value: string) => void }) { return <label>Beacon session<select value={value} onChange={event => onChange(event.target.value)} required><option value="">Select online beacon</option>{agents.map(agent => <option value={agent.id} key={agent.id}>{agent.name} · {agent.os}</option>)}</select></label>; }
+function AgentSelect({ agents, value, onChange }: { agents: SessionView[]; value: string; onChange: (value: string) => void }) { return <label>Beacon session<select value={value} onChange={event => onChange(event.target.value)} required><option value="">Select online beacon</option>{agents.map(agent => <option value={agent.id} key={agent.id}>{agent.nickname || agent.name} · {agent.os}</option>)}</select></label>; }
 function Layout({ title, subtitle, form, error, notice, children }: { title: string; subtitle: string; form: ReactNode; error: string; notice?: string; children: ReactNode }) { return <section className="panel"><div className="panel-title"><div><h2>{title}</h2><p>{subtitle}</p></div></div>{form}{error && <div className="state error" role="alert">{error}</div>}{notice && <div className="state success" role="status">{notice}</div>}<div className="resource-grid">{children}</div></section>; }
 function Card({ title, badge, detail, description, children, className = "" }: { title: string; badge: string; detail?: ReactNode; description?: string; children: ReactNode; className?: string }) { return <article className={`resource-card ${className}`.trim()}><div><span className="badge success">{badge}</span><small>{detail}</small></div><h3>{title}</h3>{description && <p>{description}</p>}<footer>{children}</footer></article>; }
 function compactFingerprint(value: string) { return value.length > 24 ? `${value.slice(0, 12)}…${value.slice(-12)}` : value; }

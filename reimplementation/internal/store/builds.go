@@ -3,7 +3,6 @@ package store
 import (
 	"context"
 	"errors"
-	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/research/specter-reimplementation/internal/domain"
@@ -20,14 +19,47 @@ func scanBeaconRelease(row pgx.Row) (domain.BeaconRelease, error) {
 }
 
 func (s *Store) RegisterBeaconRelease(ctx context.Context, id, version, operatingSystem, architecture, objectID string, development bool) (domain.BeaconRelease, error) {
-	if id == "" || version == "" || objectID == "" || !validReleaseTarget(operatingSystem, architecture) {
+	if id == "" || version != "7.0.0-lab" || objectID == "" || !validReleaseTarget(operatingSystem, architecture) {
 		return domain.BeaconRelease{}, errors.New("invalid beacon release")
 	}
-	_, err := s.pool.Exec(ctx, `INSERT INTO app_beacon_releases(id,version,os,architecture,object_id,signed,development)
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return domain.BeaconRelease{}, err
+	}
+	defer tx.Rollback(ctx)
+	var previousObject string
+	var previousSBOM, previousChecksums, previousSignature *string
+	err = tx.QueryRow(ctx, `SELECT object_id,sbom_object_id,checksums_object_id,signature_object_id
+		FROM app_beacon_releases WHERE version=$1 AND os=$2 AND architecture=$3 FOR UPDATE`,
+		version, operatingSystem, architecture).Scan(&previousObject, &previousSBOM, &previousChecksums, &previousSignature)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return domain.BeaconRelease{}, err
+	}
+	_, err = tx.Exec(ctx, `INSERT INTO app_beacon_releases(id,version,os,architecture,object_id,signed,development)
 		VALUES($1,$2,$3,$4,$5,false,$6)
 		ON CONFLICT(version,os,architecture) DO UPDATE SET object_id=EXCLUDED.object_id,sbom_object_id=NULL,checksums_object_id=NULL,signature_object_id=NULL,signed=false,development=EXCLUDED.development,created_at=now()`,
 		id, version, operatingSystem, architecture, objectID, development)
 	if err != nil {
+		return domain.BeaconRelease{}, err
+	}
+	previousObjects := []*string{previousSBOM, previousChecksums, previousSignature}
+	if previousObject != "" {
+		previousObjects = append(previousObjects, &previousObject)
+	}
+	for _, previous := range previousObjects {
+		if previous == nil || *previous == objectID {
+			continue
+		}
+		if _, err = tx.Exec(ctx, `INSERT INTO app_object_gc_queue(object_key)
+			SELECT object_key FROM app_objects WHERE id=$1 ON CONFLICT DO NOTHING`, *previous); err != nil {
+			return domain.BeaconRelease{}, err
+		}
+		if _, err = tx.Exec(ctx, `DELETE FROM app_objects o WHERE o.id=$1
+			AND NOT EXISTS (SELECT 1 FROM app_beacon_releases r WHERE o.id IN (r.object_id,r.sbom_object_id,r.checksums_object_id,r.signature_object_id))`, *previous); err != nil {
+			return domain.BeaconRelease{}, err
+		}
+	}
+	if err = tx.Commit(ctx); err != nil {
 		return domain.BeaconRelease{}, err
 	}
 	return s.BeaconReleaseByTarget(ctx, version, operatingSystem, architecture)
@@ -141,38 +173,6 @@ func (s *Store) SetBeaconReleaseAsset(ctx context.Context, releaseID, asset, obj
 	return s.BeaconRelease(ctx, releaseID)
 }
 
-func (s *Store) CreateBeaconBuild(ctx context.Context, id, releaseID, createdBy string) (domain.BeaconBuild, error) {
-	if id == "" || releaseID == "" || createdBy == "" {
-		return domain.BeaconBuild{}, errors.New("invalid beacon build")
-	}
-	_, err := s.pool.Exec(ctx, `INSERT INTO app_beacon_builds(id,release_id,created_by) VALUES($1,$2,$3)`, id, releaseID, createdBy)
-	if err != nil {
-		return domain.BeaconBuild{}, err
-	}
-	return s.BeaconBuild(ctx, id)
-}
-
-func (s *Store) BeaconBuild(ctx context.Context, id string) (domain.BeaconBuild, error) {
-	var value domain.BeaconBuild
-	err := s.pool.QueryRow(ctx, `SELECT b.id,b.release_id,r.version,r.os,r.architecture,o.sha256,b.created_by,b.created_at,b.last_bundle_at
-		FROM app_beacon_builds b JOIN app_beacon_releases r ON r.id=b.release_id JOIN app_objects o ON o.id=r.object_id WHERE b.id=$1`, id).
-		Scan(&value.ID, &value.ReleaseID, &value.Version, &value.OS, &value.Architecture, &value.SHA256, &value.CreatedBy, &value.CreatedAt, &value.LastBundleAt)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return domain.BeaconBuild{}, ErrNotFound
-	}
-	return value, err
-}
-
-func (s *Store) MarkBeaconBundle(ctx context.Context, id string, at time.Time) error {
-	command, err := s.pool.Exec(ctx, `UPDATE app_beacon_builds SET last_bundle_at=$2 WHERE id=$1`, id, at)
-	if err == nil && command.RowsAffected() == 0 {
-		return ErrNotFound
-	}
-	return err
-}
-
 func validReleaseTarget(operatingSystem, architecture string) bool {
-	return (operatingSystem == "linux" && (architecture == "amd64" || architecture == "arm64")) ||
-		(operatingSystem == "windows" && architecture == "amd64") ||
-		(operatingSystem == "darwin" && architecture == "arm64")
+	return operatingSystem == "windows" && architecture == "amd64"
 }

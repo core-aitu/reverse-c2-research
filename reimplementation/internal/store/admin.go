@@ -116,6 +116,62 @@ func (s *Store) OpenObject(ctx context.Context, id string, start, end int64) (io
 	return reader, value, err
 }
 
+func (s *Store) DeleteObject(ctx context.Context, id string) error {
+	value, err := s.ObjectInfo(ctx, id)
+	if err != nil {
+		return err
+	}
+	if s.objects == nil {
+		return errors.New("object storage is not configured")
+	}
+	if err = s.objects.Delete(ctx, value.Key); err != nil {
+		return err
+	}
+	command, err := s.pool.Exec(ctx, `DELETE FROM app_objects WHERE id=$1`, id)
+	if err == nil && command.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return err
+}
+
+func (s *Store) DrainObjectGC(ctx context.Context, limit int) (int, error) {
+	if s.objects == nil {
+		return 0, errors.New("object storage is not configured")
+	}
+	if limit < 1 || limit > 1000 {
+		limit = 100
+	}
+	rows, err := s.pool.Query(ctx, `SELECT object_key FROM app_object_gc_queue ORDER BY queued_at LIMIT $1`, limit)
+	if err != nil {
+		return 0, err
+	}
+	var keys []string
+	for rows.Next() {
+		var key string
+		if err = rows.Scan(&key); err != nil {
+			rows.Close()
+			return 0, err
+		}
+		keys = append(keys, key)
+	}
+	rows.Close()
+	if err = rows.Err(); err != nil {
+		return 0, err
+	}
+	removed := 0
+	for _, key := range keys {
+		if err = s.objects.Delete(ctx, key); err != nil {
+			_, _ = s.pool.Exec(ctx, `UPDATE app_object_gc_queue SET attempts=attempts+1,last_error=$2 WHERE object_key=$1`, key, err.Error())
+			continue
+		}
+		if _, err = s.pool.Exec(ctx, `DELETE FROM app_object_gc_queue WHERE object_key=$1`, key); err != nil {
+			return removed, err
+		}
+		removed++
+	}
+	return removed, nil
+}
+
 func (s *Store) readObject(ctx context.Context, id string, maximum int64) ([]byte, error) {
 	reader, value, err := s.OpenObject(ctx, id, 0, -1)
 	if err != nil {

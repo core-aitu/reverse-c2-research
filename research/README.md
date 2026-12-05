@@ -24,6 +24,8 @@
 | [`reports/reproducibility.md`](reports/reproducibility.md) | Условия воспроизведения |
 | [`archive/`](archive) | Устаревшие планы и отчёты; не source of truth |
 
+Текущий Operations scope: [`registry/operations.yaml`](registry/operations.yaml) · [границы MVP](specs/product/operations-scope.md) · [extension contract](specs/product/extensibility.md).
+
 ## Проверка
 
 ```bash

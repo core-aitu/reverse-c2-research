@@ -73,7 +73,7 @@ func TestConcurrentGatewayLeasingAndIdempotentResult(t *testing.T) {
 		t.Fatalf("migrated update=%q err=%v", gotUpdate, err)
 	}
 	agentID := "concurrent-agent-" + suffix
-	if _, err = storage.pool.Exec(ctx, `INSERT INTO app_agent_identities(id,name,identity_hash) VALUES($1,$1,$2)`, agentID, tokenDigest("identity-"+suffix)); err != nil {
+	if _, err = storage.pool.Exec(ctx, `INSERT INTO app_agent_identities(id,name,identity_hash,session_state,last_checkin) VALUES($1,$1,$2,'active',now())`, agentID, tokenDigest("identity-"+suffix)); err != nil {
 		t.Fatal(err)
 	}
 	if err = storage.UseAgentNonce(ctx, agentID, "nonce-0123456789", 1, time.Now().Add(-time.Hour)); err != nil {
@@ -228,7 +228,7 @@ func TestAgentFileTransferConcurrencyLimit(t *testing.T) {
 	}
 	suffix := fmt.Sprint(time.Now().UnixNano())
 	agentID := "file-limit-agent-" + suffix
-	if _, err = storage.pool.Exec(ctx, `INSERT INTO app_agent_identities(id,name,identity_hash) VALUES($1,$1,$2)`, agentID, tokenDigest("identity-"+suffix)); err != nil {
+	if _, err = storage.pool.Exec(ctx, `INSERT INTO app_agent_identities(id,name,identity_hash,session_state,last_checkin) VALUES($1,$1,$2,'active',now())`, agentID, tokenDigest("identity-"+suffix)); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {

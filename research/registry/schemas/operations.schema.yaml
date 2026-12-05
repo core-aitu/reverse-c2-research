@@ -1,0 +1,4 @@
+required: [schema_version, operations, extension_contract]
+operation_required: [id, title, capability, extension_key, base, permissions, api_routes, ui_routes, owns]
+base_operation_ids: [listeners, implants, sessions]
+extension_contract_required: [version, rule, required_metadata, backend_hooks, frontend_hooks, constraints]
