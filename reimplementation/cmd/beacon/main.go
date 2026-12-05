@@ -77,8 +77,20 @@ func main() {
 		if launch.Interval != "" && !visited["interval"] && os.Getenv("SPECTER_BEACON_INTERVAL") == "" {
 			*interval, _ = time.ParseDuration(launch.Interval)
 		}
+		if launch.Jitter != "" && !visited["jitter"] {
+			*jitter, _ = time.ParseDuration(launch.Jitter)
+		}
 	}
-	client, err := beacon.New(beacon.Config{Endpoint: *endpoint, EnrollmentToken: *token, IdentityToken: launch.IdentityToken, AgentID: *agentID, Name: *name, StatePath: *state, MemoryState: launch.MemoryState, BuildVersion: buildVersion, CABundlePath: *caBundle, CABundlePEM: caBundlePEM, Interval: *interval, Jitter: *jitter, MinBackoff: *minBackoff, MaxBackoff: *maxBackoff, ConnectTimeout: *connectTimeout, RequestTimeout: *requestTimeout, IdentityRotationInterval: *rotationInterval, BatchSize: uint32(*batch), Parallelism: *parallel, AllowInsecureLoopback: *allowLoopback})
+	client, err := beacon.New(beacon.Config{
+		Endpoint: *endpoint, EnrollmentToken: *token, IdentityToken: launch.IdentityToken,
+		AgentID: *agentID, Name: *name, StatePath: *state, MemoryState: launch.MemoryState,
+		BuildVersion: buildVersion, CABundlePath: *caBundle, CABundlePEM: caBundlePEM,
+		Interval: *interval, Jitter: *jitter, JitterConfigured: launch.Jitter != "" || visited["jitter"],
+		ExpiresAt: timeValue(launch.ExpiresAt), MinBackoff: *minBackoff, MaxBackoff: *maxBackoff,
+		ConnectTimeout: *connectTimeout, RequestTimeout: *requestTimeout,
+		IdentityRotationInterval: *rotationInterval, BatchSize: uint32(*batch), Parallelism: *parallel,
+		AllowInsecureLoopback: *allowLoopback,
+	})
 	if err != nil {
 		logger.Error("configuration rejected", "error", err)
 		os.Exit(2)
@@ -90,6 +102,13 @@ func main() {
 		os.Exit(1)
 	}
 	logger.Info("beacon stopped gracefully")
+}
+
+func timeValue(value *time.Time) time.Time {
+	if value == nil {
+		return time.Time{}
+	}
+	return value.UTC()
 }
 
 func applyString(target *string, value, flagName, environment string, visited map[string]bool) {

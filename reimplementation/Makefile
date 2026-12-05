@@ -1,29 +1,26 @@
 GO ?= go
-VERSION ?= dev
+VERSION ?= 7.0.0-lab
 DIST ?= dist
 SOAK_DURATION ?= 4h
 BEACON_LDFLAGS = -s -w -buildid= -X main.buildVersion=$(VERSION)
 WINDOWS_BEACON_LDFLAGS = $(BEACON_LDFLAGS) -H=windowsgui
 
-.PHONY: beacon-build beacon-matrix sbom checksums sign verify-fresh verify-reproducible verify-matrix-reproducible integration-binary soak clean
+.PHONY: beacon-build beacon-template sbom checksums sign verify-fresh verify-reproducible verify-template-reproducible integration-binary soak clean
 
 beacon-build:
 	mkdir -p $(DIST)
 	CGO_ENABLED=0 $(GO) build -trimpath -buildvcs=false -ldflags "$(BEACON_LDFLAGS)" -o $(DIST)/specter-beacon ./cmd/beacon
 
-beacon-matrix:
+beacon-template:
 	mkdir -p $(DIST)
-	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 $(GO) build -trimpath -buildvcs=false -ldflags "$(BEACON_LDFLAGS)" -o $(DIST)/specter-beacon-linux-amd64 ./cmd/beacon
-	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 $(GO) build -trimpath -buildvcs=false -ldflags "$(BEACON_LDFLAGS)" -o $(DIST)/specter-beacon-linux-arm64 ./cmd/beacon
 	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 $(GO) build -trimpath -buildvcs=false -ldflags "$(WINDOWS_BEACON_LDFLAGS)" -o $(DIST)/specter-beacon-windows-amd64.exe ./cmd/beacon
-	CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 $(GO) build -trimpath -buildvcs=false -ldflags "$(BEACON_LDFLAGS)" -o $(DIST)/specter-beacon-darwin-arm64 ./cmd/beacon
 
 sbom:
 	mkdir -p $(DIST)
 	python3 tools/generate_sbom.py --version $(VERSION) --output $(DIST)/specter-beacon.spdx.json
 
 checksums:
-	cd $(DIST) && sha256sum specter-beacon* > SHA256SUMS
+	cd $(DIST) && sha256sum specter-beacon-windows-amd64.exe > SHA256SUMS
 
 sign:
 	test -n "$(COSIGN_PRIVATE_KEY)"
@@ -39,22 +36,13 @@ verify-reproducible:
 	cmp $(DIST)/.repro-a $(DIST)/.repro-b
 	find $(DIST) -maxdepth 1 -type f -name '.repro-*' -delete
 
-verify-matrix-reproducible:
-	mkdir -p $(DIST)/.matrix-a $(DIST)/.matrix-b
-	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 $(GO) build -trimpath -buildvcs=false -ldflags "$(BEACON_LDFLAGS)" -o $(DIST)/.matrix-a/specter-beacon-linux-amd64 ./cmd/beacon
-	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 $(GO) build -trimpath -buildvcs=false -ldflags "$(BEACON_LDFLAGS)" -o $(DIST)/.matrix-b/specter-beacon-linux-amd64 ./cmd/beacon
-	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 $(GO) build -trimpath -buildvcs=false -ldflags "$(BEACON_LDFLAGS)" -o $(DIST)/.matrix-a/specter-beacon-linux-arm64 ./cmd/beacon
-	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 $(GO) build -trimpath -buildvcs=false -ldflags "$(BEACON_LDFLAGS)" -o $(DIST)/.matrix-b/specter-beacon-linux-arm64 ./cmd/beacon
-	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 $(GO) build -trimpath -buildvcs=false -ldflags "$(WINDOWS_BEACON_LDFLAGS)" -o $(DIST)/.matrix-a/specter-beacon-windows-amd64.exe ./cmd/beacon
-	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 $(GO) build -trimpath -buildvcs=false -ldflags "$(WINDOWS_BEACON_LDFLAGS)" -o $(DIST)/.matrix-b/specter-beacon-windows-amd64.exe ./cmd/beacon
-	CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 $(GO) build -trimpath -buildvcs=false -ldflags "$(BEACON_LDFLAGS)" -o $(DIST)/.matrix-a/specter-beacon-darwin-arm64 ./cmd/beacon
-	CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 $(GO) build -trimpath -buildvcs=false -ldflags "$(BEACON_LDFLAGS)" -o $(DIST)/.matrix-b/specter-beacon-darwin-arm64 ./cmd/beacon
-	cmp $(DIST)/.matrix-a/specter-beacon-linux-amd64 $(DIST)/.matrix-b/specter-beacon-linux-amd64
-	cmp $(DIST)/.matrix-a/specter-beacon-linux-arm64 $(DIST)/.matrix-b/specter-beacon-linux-arm64
-	cmp $(DIST)/.matrix-a/specter-beacon-windows-amd64.exe $(DIST)/.matrix-b/specter-beacon-windows-amd64.exe
-	cmp $(DIST)/.matrix-a/specter-beacon-darwin-arm64 $(DIST)/.matrix-b/specter-beacon-darwin-arm64
-	find $(DIST)/.matrix-a $(DIST)/.matrix-b -type f -delete
-	rmdir $(DIST)/.matrix-a $(DIST)/.matrix-b
+verify-template-reproducible:
+	mkdir -p $(DIST)/.template-a $(DIST)/.template-b
+	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 $(GO) build -trimpath -buildvcs=false -ldflags "$(WINDOWS_BEACON_LDFLAGS)" -o $(DIST)/.template-a/specter-beacon-windows-amd64.exe ./cmd/beacon
+	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 $(GO) build -trimpath -buildvcs=false -ldflags "$(WINDOWS_BEACON_LDFLAGS)" -o $(DIST)/.template-b/specter-beacon-windows-amd64.exe ./cmd/beacon
+	cmp $(DIST)/.template-a/specter-beacon-windows-amd64.exe $(DIST)/.template-b/specter-beacon-windows-amd64.exe
+	find $(DIST)/.template-a $(DIST)/.template-b -type f -delete
+	rmdir $(DIST)/.template-a $(DIST)/.template-b
 
 integration-binary: beacon-build
 	$(GO) run ./tests/beacon_binary_integration.go -binary $(DIST)/specter-beacon -version $(VERSION)

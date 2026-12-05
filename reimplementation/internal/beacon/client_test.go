@@ -40,6 +40,29 @@ func TestMemoryStateDoesNotCreateSidecar(t *testing.T) {
 	}
 }
 
+func TestMemoryStateStopsAtAbsoluteExpiration(t *testing.T) {
+	expires := time.Now().Add(120 * time.Millisecond)
+	requests := 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		requests++
+		http.Error(w, "retry", http.StatusServiceUnavailable)
+	}))
+	defer server.Close()
+	client, err := New(Config{Endpoint: server.URL, IdentityToken: "embedded-identity", AgentID: "agent-expiring",
+		Name: "expiring", MemoryState: true, Interval: time.Second, JitterConfigured: true, ExpiresAt: expires,
+		MinBackoff: 100 * time.Millisecond, MaxBackoff: 100 * time.Millisecond, ConnectTimeout: 100 * time.Millisecond,
+		RequestTimeout: 100 * time.Millisecond, BatchSize: 1, AllowInsecureLoopback: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = client.Run(context.Background()); err != nil {
+		t.Fatalf("expiration returned an error: %v", err)
+	}
+	if requests == 0 || time.Now().Before(expires) {
+		t.Fatalf("requests=%d now=%v expires=%v", requests, time.Now(), expires)
+	}
+}
+
 type closeTrackingTransport struct {
 	mu     sync.Mutex
 	closed bool
@@ -133,7 +156,11 @@ func TestBeaconEnrollsEchoesAndPersistsCursor(t *testing.T) {
 		count := len(results)
 		mu.Unlock()
 		if count == 2 {
-			break
+			content, readErr := os.ReadFile(statePath)
+			var persisted State
+			if readErr == nil && json.Unmarshal(content, &persisted) == nil && persisted.Cursor == 2 && len(persisted.Pending) == 0 {
+				break
+			}
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
@@ -362,5 +389,54 @@ func TestRunningSleepIsCancelledBySignedStatusPoll(t *testing.T) {
 	result, err := client.executeTask(context.Background(), task)
 	if err != nil || result.Error == nil || result.Error.Code != "cancelled" || polls != 1 || time.Since(started) > time.Second {
 		t.Fatalf("result=%#v polls=%d duration=%s err=%v", result, polls, time.Since(started), err)
+	}
+}
+
+func TestMemoryStateCalibratesClockSkewFromServerDate(t *testing.T) {
+	serverNow := time.Now().UTC().Add(-5 * time.Hour)
+	attempts := 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		attempts++
+		w.Header().Set("Date", serverNow.Format(http.TimeFormat))
+		w.Header().Set("X-Specter-Protocol-Version", "1")
+		if r.URL.Path != "/api/agent/v1/checkin" {
+			http.NotFound(w, r)
+			return
+		}
+		body, _ := io.ReadAll(r.Body)
+		checkin, err := gateway.DecodeCheckin(body)
+		if err != nil {
+			http.Error(w, "bad checkin", http.StatusBadRequest)
+			return
+		}
+		delta := serverNow.Sub(checkin.Timestamp)
+		if delta < 0 {
+			delta = -delta
+		}
+		if delta > gateway.ClockSkewTolerance {
+			http.Error(w, "clock skew", http.StatusBadRequest)
+			return
+		}
+		sequence, _ := strconv.ParseUint(r.Header.Get("X-Specter-Sequence"), 10, 64)
+		if !gateway.VerifyRequestSignature("embedded-identity", r.Method, r.URL.Path, r.Header.Get("X-Specter-Timestamp"), r.Header.Get("X-Specter-Nonce"), sequence, body, r.Header.Get("X-Specter-Signature"), serverNow) {
+			http.Error(w, "bad signature", http.StatusUnauthorized)
+			return
+		}
+		frame, _ := gateway.EncodeTaskBatch(gateway.TaskBatch{Sequence: checkin.Sequence})
+		_, _ = w.Write(frame)
+	}))
+	defer server.Close()
+	client, err := New(Config{
+		Endpoint: server.URL, IdentityToken: "embedded-identity", AgentID: "agent-skew", Name: "skew",
+		MemoryState: true, Interval: time.Second, BatchSize: 1, AllowInsecureLoopback: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = client.checkin(context.Background()); err != nil {
+		t.Fatalf("skewed check-in failed: %v", err)
+	}
+	if attempts != 2 {
+		t.Fatalf("attempts=%d want 2", attempts)
 	}
 }
