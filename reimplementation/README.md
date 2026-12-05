@@ -12,17 +12,16 @@ This directory contains the independent Go and TypeScript implementation describ
 - authenticated WebSocket events with cursor replay after reconnect;
 - responsive React workflows for the researched operator screens, including loading, empty, error and permission-aware states;
 - authenticated audit events from PostgreSQL through Go and WebSocket to the browser;
-- live TLS listeners, X.509 key-pair management, personalized Windows implants, payload pipelines, scripts, wordlists, PowerShell modules and workflows;
+- live TLS listeners, X.509 key-pair management, immutable Windows implant builds, scripts, wordlists, PowerShell modules and workflows;
 - versioned CRUD resources for tunnels, WinRM, AI, network intelligence, files and updates;
 - persistent jobs with lifecycle, cancellation, attempts and audit events;
 - a machine-readable capability registry shared by blocked-route responses and the browser matrix;
 - opt-in deterministic compatibility adapters for unimplemented legacy integrations;
-- version-2 payload pipelines applied directly to Windows PE templates during implant generation, plus the retained version-1 bounded DAG worker;
-- legacy simulator routes plus a separate signed, bounded gzip/binary gateway and standalone cross-platform beacon with golden vectors;
+- saved implant profiles built from the single `7.0.0-lab/windows/amd64` template without a payload pipeline;
+- a signed, bounded gzip/binary gateway and standalone beacon with golden vectors;
 - evidence-pinned legacy DTOs and database-backed endpoints for the remaining compatibility catalogs.
 
-The original simulator routes remain for compatibility tests. A separate
-agent plane now lives under `/api/agent/v1/*`: it uses bounded gzip/binary
+The production agent plane lives under `/api/agent/v1/*`: it uses bounded gzip/binary
 frames, one-use enrollment tokens, rotating per-beacon identities, signed
 nonce/sequence/timestamp requests, leased versioned task envelopes, explicit
 acknowledgements and idempotent results. Envelope v1 retains bounded `echo`,
@@ -34,16 +33,15 @@ API process. This is an evidence-informed safe protocol, not a claim that the
 unobserved legacy wire session has been reproduced byte-for-byte. Protocol
 evidence, golden vectors and the restart scenario are in
 [`research/experiments/gateway-protocol`](../research/experiments/gateway-protocol/README.md).
-The current pipeline worker accepts deterministic transforms and receives no
-management database credentials. These are the delivered baseline, not the
-final compatibility target. The superseded boundary is retained in
+Legacy pipeline APIs remain outside implant generation and receive no management
+database credentials. The superseded boundary is retained in
 [`ADR 0001`](docs/adr/0001-safe-compatibility-boundary.md); the active completion
 architecture, capability states and enablement gates are defined by
 [`ADR 0003`](docs/adr/0003-full-compatibility-execution-plane.md).
 
 The typed catalog groups use the original paths and camel-case JSON representations. Their independently described field catalog is in `contracts/dto-catalog.json`, pinned to the ApiClient artifact SHA-256/MVID and static managed-metadata evidence. Every enabled listener binds the port from its root HTTPS URL inside the configured `SPECTER_AGENT_PORT_MIN`/`MAX` range. Enabling starts it, disabling or deleting the last callback on a port stops it, and multiple hostnames on one port use SNI certificate selection without a server restart. Compose publishes ports 8443–8453 by default. The certificate catalog generates RSA-3072 X.509 key pairs, imports matching PEM certificate/private-key pairs and exports the public CA. Private keys are never returned by the API, but are stored in PostgreSQL because the gateway needs them for hot TLS selection; production deployments should protect and encrypt the database volume.
 
-Scripts queue version-2 shell tasks to a selected beacon. A wordlist expands `{{ENTRY}}` and `{{INDEX}}`, while request variables expand `{{NAME}}`; expansion is bounded to 100 entries. Uploaded PowerShell modules are bounded to 48 KiB and are prepended to the operator-supplied command before a task is queued. Workflow code cells are queued in cell order as individual PowerShell tasks. Version-2 payload pipelines currently support bounded random or hexadecimal PE trailers and are applied before the personalized implant overlay is embedded. The license screen and writable license API were removed; the pinned legacy compatibility route returns `410 Gone`.
+Scripts queue version-2 shell tasks to a selected beacon. A wordlist expands `{{ENTRY}}` and `{{INDEX}}`, while request variables expand `{{NAME}}`; expansion is bounded to 100 entries. Uploaded PowerShell modules are bounded to 48 KiB and are prepended to the operator-supplied command before a task is queued. Workflow code cells are queued in cell order as individual PowerShell tasks. The license screen and writable license API were removed; the pinned legacy compatibility route returns `410 Gone`.
 
 PowerShell notebook session routes that model a long-lived interactive runspace remain unavailable; workflow execution uses the normal beacon task channel. AI function definitions use a versioned fixture DSL limited to deterministic `echo`, `concat` and `sha256` operations; unknown fields and execution-shaped operations are rejected.
 
@@ -68,20 +66,19 @@ For the local Compose stack, `SPECTER_SYNC_BOOTSTRAP_ADMIN_PASSWORD=true` also r
 
 The data-plane Compose network is internal. The web proxy additionally joins a narrow edge network and is the only service published to the host; PostgreSQL and the Go API are not directly exposed.
 
-Production deployments must configure `SPECTER_S3_ENDPOINT`, access key,
-secret key and bucket. Legacy `bytea` rows remain readable until the separate
-`specter-object-migrate` pass completes, but new artifact, update, release,
-task-output and beacon-file content fails closed when object storage is absent.
+The local Compose stack runs MinIO with the persistent `specter-objects` volume.
+The server requires `SPECTER_S3_ENDPOINT`, access key, secret key and bucket and
+fails readiness/startup when persistent object storage is unavailable.
 
 Real adapter probes are disabled by default. Set `SPECTER_ENABLE_REAL_ADAPTERS=true` only in an isolated environment after configuring explicit adapter endpoints. Deterministic compatibility adapters are also disabled by default; enable `SPECTER_ENABLE_FIXTURES=true` only when explicitly exercising legacy adapter contracts.
 
 ### Beacon quick start
 
-First confirm that **Listeners** shows an online callback and that **Payload
-Pipelines** has an enabled version-2 pipeline. Open **Implants**, select the
-Windows amd64 template, the listener and pipeline, enter an implant name and
-callback interval, then choose **Generate and download EXE**. The server streams
-one personalized executable: the HTTPS endpoint, provisioned beacon identity and
+First confirm that **Listeners** shows an online callback. Open **Implants**,
+create a profile with its listener, interval, jitter and optional absolute UTC
+expiration, then use its context menu and choose **Build → Windows x64 EXE**.
+The server stores one immutable executable in MinIO and downloads it immediately:
+the HTTPS endpoint, provisioned beacon identity and
 private laboratory CA are stored in a bounded integrity-checked PE overlay. No
 sidecar configuration, certificate or state file is required. Runtime cursor,
 sequence and pending-result state remains in memory, as in the researched
@@ -98,7 +95,7 @@ An executable generated before this change must be stopped and regenerated from
 **Implants**; changing the server does not rewrite a file already copied to a VM.
 
 The standalone flags remain available for development and diagnostics. An
-administrator can create a token with `POST /api/gateway/enrollment-tokens`
+operator can create a token with `POST /api/gateway/sessions/enrollment-tokens`
 (`{"ttlSeconds":600}`) and start an unpersonalized binary explicitly:
 
 ```bash
@@ -113,13 +110,12 @@ administrator can create a token with `POST /api/gateway/enrollment-tokens`
 
 Queue a version-1 compatibility task or a version-2 `exec`, `shell` or
 `file-download` envelope through
-`POST /api/gateway/agents/{id}/tasks`; include a unique `idempotencyKey`, UTC
+`POST /api/gateway/sessions/{id}/tasks`; include a unique `idempotencyKey`, UTC
 `deadline` and an optional `timeoutMs` (60 seconds by default, five minutes
 maximum). Cancel it through
-`POST /api/gateway/agents/{id}/tasks/{taskID}/cancel`. Identity controls are
-`POST /api/gateway/agents/{id}/{disable|enable|rotate|revoke}`. The returned
-token or rotated identity is displayed once and must be stored outside the
-management database.
+`POST /api/gateway/sessions/{id}/tasks/{taskID}/cancel`. Update operator-owned
+metadata through `PUT /api/gateway/sessions/{id}/metadata` and terminate a
+session idempotently through `POST /api/gateway/sessions/{id}/terminate`.
 
 Plain HTTP is rejected. The `-allow-insecure-loopback` flag exists only for an
 explicit `localhost`/loopback laboratory and never disables certificate
@@ -143,8 +139,8 @@ rename. Paths, file size, chunk size/count and concurrent incomplete transfers
 are bounded.
 
 Reproducible beacon release inputs are pinned in `go.mod`, `go.sum` and the
-Docker base-image digest. `make beacon-matrix sbom checksums VERSION=<version>`
-builds the supported matrix and emits deterministic SPDX plus SHA-256 files;
+Docker base-image digest. `make beacon-template sbom checksums VERSION=7.0.0-lab`
+builds the sole Windows x64 EXE template and emits deterministic SPDX plus SHA-256 files;
 `make sign COSIGN_PRIVATE_KEY=...` signs the checksum manifest without storing
 the release key in the repository.
 
@@ -158,7 +154,8 @@ docker build --target test -t specter-reimplementation-test .
 cd web && pnpm install --frozen-lockfile && pnpm run check && pnpm test && pnpm run build
 ```
 
-The Go test target includes a runtime contract-coverage test. It loads the pinned manifest and verifies all 202 unique method/path pairs against the actual `http.ServeMux`; a manifest-only entry is not counted as implemented.
+The Go test target focuses on behavioral protocol, authorization, persistence,
+task execution, file transfer and implant lifecycle coverage rather than route-count assertions.
 
 The PostgreSQL integration profile exercises concurrent leasing plus a real
 gateway/beacon lifecycle with enrollment, task/result flow and beacon and
@@ -176,7 +173,7 @@ v2 shell and remote-file retrieval through the complete PostgreSQL,
 gateway, beacon and object-store path once per second, while checking dispatch
 counts plus goroutine and file-descriptor growth. Passing the short
 suite alone does not promote gateway capabilities to `runtime-verified`; that
-state requires the full matrix, including a recorded multi-hour soak.
+state requires the full integration suite, including a recorded multi-hour soak.
 
 For a full integration check, start Compose, authenticate, generate a Windows
 implant and run it on the isolated Windows VM. It must appear in **Sessions**.

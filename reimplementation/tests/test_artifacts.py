@@ -38,15 +38,6 @@ class GeneratedArtifactTests(unittest.TestCase):
         explicit_indexes = len(re.findall(r"^CREATE (?:UNIQUE )?INDEX ", migration, re.M))
         self.assertEqual(observed_indexes, constraint_indexes + explicit_indexes)
 
-    def test_management_plane_migration_has_isolated_runtime_tables(self) -> None:
-        migration = (ROOT / "migrations/003_management_plane.sql").read_text()
-        for table in (
-            "app_resources", "app_adapters", "app_jobs", "app_pipeline_definitions",
-            "app_agent_sessions", "app_agent_tasks",
-        ):
-            self.assertIn(f"CREATE TABLE {table}", migration)
-        self.assertIn("fixture-safe-transform", migration)
-
     def test_content_package_migration_enforces_bounds_and_digests(self) -> None:
         migration = (ROOT / "migrations/008_content_packages.sql").read_text()
         self.assertIn("CREATE TABLE app_artifact_contents", migration)
@@ -84,8 +75,9 @@ class GeneratedArtifactTests(unittest.TestCase):
         self.assertIn("-trimpath -buildvcs=false", makefile)
         self.assertIn("-buildid= -X main.buildVersion=$(VERSION)", makefile)
         self.assertIn("verify-reproducible", makefile)
-        for target in ("linux-amd64", "linux-arm64", "windows-amd64.exe", "darwin-arm64"):
-            self.assertIn(target, makefile)
+        self.assertIn("windows-amd64.exe", makefile)
+        self.assertNotIn("linux-arm64", makefile)
+        self.assertNotIn("darwin-arm64", makefile)
         self.assertIn("specter-beacon.spdx.json", makefile)
 
 
