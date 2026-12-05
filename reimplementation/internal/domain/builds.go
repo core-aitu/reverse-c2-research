@@ -27,15 +27,3 @@ type BeaconRelease struct {
 	Development     bool        `json:"development"`
 	CreatedAt       time.Time   `json:"createdAt"`
 }
-
-type BeaconBuild struct {
-	ID           string     `json:"id"`
-	ReleaseID    string     `json:"releaseId"`
-	Version      string     `json:"version"`
-	OS           string     `json:"os"`
-	Architecture string     `json:"architecture"`
-	SHA256       string     `json:"sha256"`
-	CreatedBy    string     `json:"createdBy"`
-	CreatedAt    time.Time  `json:"createdAt"`
-	LastBundleAt *time.Time `json:"lastBundleAt,omitempty"`
-}

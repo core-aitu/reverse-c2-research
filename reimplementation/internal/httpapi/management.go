@@ -48,12 +48,6 @@ func (s *Server) managementRoutes() {
 	s.mux.Handle("DELETE /api/PayloadPipeline/PayloadPipeline/{pipelineId}", s.requireRole("admin", http.HandlerFunc(s.deletePipeline)))
 	s.mux.Handle("POST /api/PayloadPipeline/PayloadPipeline/{pipelineId}/run", s.requireRole("admin", http.HandlerFunc(s.runPipeline)))
 
-	s.mux.Handle("GET /api/gateway/sessions", s.protected(http.HandlerFunc(s.agentSessions)))
-	s.mux.Handle("POST /api/gateway/simulate/register", s.requireRole("admin", http.HandlerFunc(s.registerAgent)))
-	s.mux.Handle("GET /api/gateway/sessions/{id}/tasks", s.protected(http.HandlerFunc(s.agentTasks)))
-	s.mux.Handle("POST /api/gateway/sessions/{id}/tasks", s.requireRole("admin", http.HandlerFunc(s.createAgentTask)))
-	s.mux.Handle("POST /api/gateway/simulate/{id}/checkin", s.requireRole("admin", http.HandlerFunc(s.agentCheckin)))
-	s.mux.Handle("POST /api/gateway/simulate/{id}/tasks/{task}/result", s.requireRole("admin", http.HandlerFunc(s.agentResult)))
 }
 
 func (s *Server) registerResourceAlias(path, kind string) {
@@ -358,85 +352,6 @@ func (s *Server) executePipeline(jobID string, stored domain.PipelineDefinition,
 	if addErr == nil {
 		s.hub.Publish(event)
 	}
-}
-
-func (s *Server) agentSessions(w http.ResponseWriter, r *http.Request) {
-	values, err := s.store.AgentSessions(r.Context())
-	if err != nil {
-		s.internalError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, values)
-}
-
-func (s *Server) registerAgent(w http.ResponseWriter, r *http.Request) {
-	var value domain.AgentSession
-	if !decodeJSON(w, r, &value) {
-		return
-	}
-	if value.ID == "" {
-		value.ID = newID("sim")
-	}
-	value.Transport = "simulator"
-	saved, err := s.store.RegisterAgent(r.Context(), value)
-	if err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
-		return
-	}
-	s.audit(r.Context(), principal(r).Username, "AgentSimulatorRegistered", saved.ID, saved.Name)
-	writeJSON(w, http.StatusCreated, saved)
-}
-
-func (s *Server) agentTasks(w http.ResponseWriter, r *http.Request) {
-	values, err := s.store.AgentTasks(r.Context(), r.PathValue("id"))
-	if err != nil {
-		s.internalError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, values)
-}
-
-func (s *Server) createAgentTask(w http.ResponseWriter, r *http.Request) {
-	var value domain.AgentTask
-	if !decodeJSON(w, r, &value) {
-		return
-	}
-	value.ID, value.SessionID = newID("task"), r.PathValue("id")
-	saved, err := s.store.CreateAgentTask(r.Context(), value)
-	if err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
-		return
-	}
-	s.audit(r.Context(), principal(r).Username, "SimulatorTaskQueued", saved.ID, saved.Kind)
-	writeJSON(w, http.StatusCreated, saved)
-}
-
-func (s *Server) agentCheckin(w http.ResponseWriter, r *http.Request) {
-	values, err := s.store.DispatchAgentTasks(r.Context(), r.PathValue("id"))
-	if err != nil {
-		s.internalError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, values)
-}
-
-func (s *Server) agentResult(w http.ResponseWriter, r *http.Request) {
-	var request struct {
-		Result json.RawMessage `json:"result"`
-		Error  string          `json:"error"`
-	}
-	if !decodeJSON(w, r, &request) {
-		return
-	}
-	if len(request.Result) == 0 {
-		request.Result = json.RawMessage(`{}`)
-	}
-	if err := s.store.CompleteAgentTask(r.Context(), r.PathValue("id"), r.PathValue("task"), request.Result, request.Error); err != nil {
-		writeError(w, http.StatusNotFound, "dispatched task not found")
-		return
-	}
-	s.audit(r.Context(), principal(r).Username, "SimulatorTaskCompleted", r.PathValue("task"), r.PathValue("id"))
-	writeJSON(w, http.StatusOK, map[string]bool{"accepted": true})
 }
 
 func (s *Server) audit(ctx context.Context, username, eventType, subject, detail string) {

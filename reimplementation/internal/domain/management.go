@@ -54,25 +54,3 @@ type PipelineDefinition struct {
 	CreatedAt   time.Time       `json:"createdAt"`
 	UpdatedAt   time.Time       `json:"updatedAt"`
 }
-
-type AgentSession struct {
-	ID          string          `json:"id"`
-	Name        string          `json:"name"`
-	Transport   string          `json:"transport"`
-	Status      string          `json:"status"`
-	Metadata    json.RawMessage `json:"metadata"`
-	FirstSeen   time.Time       `json:"firstSeen"`
-	LastCheckin time.Time       `json:"lastCheckin"`
-}
-
-type AgentTask struct {
-	ID          string          `json:"id"`
-	SessionID   string          `json:"sessionId"`
-	Kind        string          `json:"kind"`
-	Payload     json.RawMessage `json:"payload"`
-	Status      string          `json:"status"`
-	Result      json.RawMessage `json:"result,omitempty"`
-	Error       string          `json:"error"`
-	CreatedAt   time.Time       `json:"createdAt"`
-	CompletedAt *time.Time      `json:"completedAt"`
-}

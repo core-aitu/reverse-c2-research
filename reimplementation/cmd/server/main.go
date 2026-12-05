@@ -64,16 +64,36 @@ func main() {
 			}
 		}
 	}
-	if cfg.S3Endpoint != "" {
-		objects, err := objectstore.NewS3(ctx, objectstore.S3Config{
-			Endpoint: cfg.S3Endpoint, AccessKey: cfg.S3AccessKey, SecretKey: cfg.S3SecretKey,
-			Region: cfg.S3Region, Bucket: cfg.S3Bucket, Prefix: cfg.S3Prefix, AutoCreate: cfg.S3AutoCreate,
-		})
-		if err != nil {
-			logger.Error("object storage connection failed", "error", err)
-			os.Exit(1)
+	if cfg.S3Endpoint == "" {
+		logger.Error("persistent object storage is required", "setting", "SPECTER_S3_ENDPOINT")
+		os.Exit(1)
+	}
+	objects, err := objectstore.NewS3(ctx, objectstore.S3Config{
+		Endpoint: cfg.S3Endpoint, AccessKey: cfg.S3AccessKey, SecretKey: cfg.S3SecretKey,
+		Region: cfg.S3Region, Bucket: cfg.S3Bucket, Prefix: cfg.S3Prefix, AutoCreate: cfg.S3AutoCreate,
+	})
+	if err != nil {
+		logger.Error("object storage connection failed", "error", err)
+		os.Exit(1)
+	}
+	database.AttachObjectStore(objects)
+	recovered, err := database.RecoverImplantBuilds(ctx)
+	if err != nil {
+		logger.Error("implant build recovery failed", "error", err)
+		os.Exit(1)
+	}
+	if recovered > 0 {
+		logger.Warn("interrupted implant builds recovered", "count", recovered)
+	}
+	for {
+		removed, drainErr := database.DrainObjectGC(ctx, 100)
+		if drainErr != nil {
+			logger.Warn("object garbage collection deferred", "error", drainErr)
+			break
 		}
-		database.AttachObjectStore(objects)
+		if removed == 0 {
+			break
+		}
 	}
 	if err := database.EnsureAdmin(ctx, cfg.AdminUsername, cfg.AdminPassword, cfg.SyncBootstrapPassword); err != nil {
 		logger.Error("admin bootstrap failed", "error", err)

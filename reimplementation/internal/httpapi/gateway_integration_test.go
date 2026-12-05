@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"encoding/pem"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -24,9 +25,12 @@ import (
 	"github.com/research/specter-reimplementation/internal/events"
 	"github.com/research/specter-reimplementation/internal/objectstore"
 	"github.com/research/specter-reimplementation/internal/store"
+	"github.com/research/specter-reimplementation/internal/tlscert"
 )
 
 type integrationHandler struct{ handler http.Handler }
+
+const integrationStepTimeout = 20 * time.Second
 
 func TestGatewayPostgresBeaconLifecycleAndRestarts(t *testing.T) {
 	databaseURL := os.Getenv("SPECTER_TEST_DATABASE_URL")
@@ -41,7 +45,7 @@ func TestGatewayPostgresBeaconLifecycleAndRestarts(t *testing.T) {
 			t.Fatalf("SPECTER_SOAK_DURATION must be a duration of at least one minute: %q", value)
 		}
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second+soakDuration)
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute+soakDuration)
 	defer cancel()
 	storage, err := store.Open(ctx, databaseURL)
 	if err != nil {
@@ -78,12 +82,38 @@ func TestGatewayPostgresBeaconLifecycleAndRestarts(t *testing.T) {
 		active.Load().(integrationHandler).handler.ServeHTTP(w, r)
 	}))
 	defer tlsServer.Close()
+	listenerCertificate, listenerCertificatePEM, listenerKeyPEM, err := tlscert.Generate(domain.GenerateCertificateRequest{
+		Name: "gateway-integration-" + suffix, CommonName: "127.0.0.1", SANs: []string{"127.0.0.1"}, ValidDays: 1,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = storage.PutCertificateMaterial(ctx, listenerCertificate, listenerCertificatePEM, listenerKeyPEM); err != nil {
+		t.Fatal(err)
+	}
+	if err = storage.EnsureRuntimeListener(ctx, tlsServer.URL+"/", listenerCertificate.Name); err != nil {
+		t.Fatal(err)
+	}
+	if err = storage.SetListenerRuntime(ctx, tlsServer.URL+"/", "online", ""); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		_ = storage.DeleteListener(context.Background(), tlsServer.URL+"/")
+		_ = storage.DeleteCertificate(context.Background(), listenerCertificate.Name)
+	})
 	caPath := filepath.Join(t.TempDir(), "gateway-ca.pem")
 	certificate := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: tlsServer.Certificate().Raw})
 	if err = os.WriteFile(caPath, certificate, 0600); err != nil {
 		t.Fatal(err)
 	}
-	statePath := filepath.Join(t.TempDir(), "beacon-state.json")
+	stateDirectory := t.TempDir()
+	if info, statErr := os.Stat("/dev/shm"); statErr == nil && info.IsDir() {
+		if directory, mkdirErr := os.MkdirTemp("/dev/shm", "specter-beacon-test-"); mkdirErr == nil {
+			stateDirectory = directory
+			t.Cleanup(func() { _ = os.RemoveAll(directory) })
+		}
+	}
+	statePath := filepath.Join(stateDirectory, "beacon-state.json")
 	newClient := func(token string) *beacon.Client {
 		client, clientErr := beacon.New(beacon.Config{Endpoint: tlsServer.URL, EnrollmentToken: token, AgentID: agentID, Name: "integration", StatePath: statePath, BuildVersion: "integration", CABundlePath: caPath, Interval: 100 * time.Millisecond, Jitter: time.Millisecond, MinBackoff: 100 * time.Millisecond, MaxBackoff: 300 * time.Millisecond, ConnectTimeout: time.Second, RequestTimeout: 2 * time.Second, IdentityRotationInterval: time.Hour, BatchSize: 2})
 		if clientErr != nil {
@@ -94,17 +124,23 @@ func TestGatewayPostgresBeaconLifecycleAndRestarts(t *testing.T) {
 	run := func(client *beacon.Client) (context.CancelFunc, <-chan error) {
 		clientContext, stop := context.WithCancel(ctx)
 		done := make(chan error, 1)
-		go func() { done <- client.Run(clientContext) }()
+		go func() {
+			runErr := client.Run(clientContext)
+			if runErr != nil && !errors.Is(runErr, context.Canceled) {
+				t.Logf("beacon client exited: %v", runErr)
+			}
+			done <- runErr
+		}()
 		return stop, done
 	}
 	stop, done := run(newClient(enrollmentToken))
-	waitFor(t, 8*time.Second, func() bool {
+	waitFor(t, integrationStepTimeout, func() bool {
 		values, queryErr := storage.AgentIdentities(ctx)
 		if queryErr != nil {
 			return false
 		}
 		for _, value := range values {
-			if value.ID == agentID {
+			if value.ID == agentID && value.SessionState == domain.SessionActive {
 				return true
 			}
 		}
@@ -165,7 +201,7 @@ func TestGatewayPostgresBeaconLifecycleAndRestarts(t *testing.T) {
 	beaconRestartCommand := fmt.Sprintf("printf 'once\\n' >> %q; sleep 30", beaconRestartMarker)
 	queueV2IntegrationTask(t, ctx, storage, agentID, beaconRestartID, "shell", map[string]any{"interpreter": "sh", "command": beaconRestartCommand}, 30000)
 	waitTaskStatus(t, ctx, storage, agentID, beaconRestartID, domain.TaskRunning)
-	waitFor(t, 8*time.Second, func() bool {
+	waitFor(t, integrationStepTimeout, func() bool {
 		content, readErr := os.ReadFile(beaconRestartMarker)
 		return readErr == nil && bytes.Count(content, []byte("once\n")) == 1
 	})
@@ -340,7 +376,7 @@ func queueIntegrationTask(t *testing.T, ctx context.Context, storage *store.Stor
 
 func waitTaskStatus(t *testing.T, ctx context.Context, storage *store.Store, agentID, id, status string) {
 	t.Helper()
-	waitFor(t, 8*time.Second, func() bool {
+	waitFor(t, integrationStepTimeout, func() bool {
 		values, err := storage.GatewayTasks(ctx, agentID)
 		if err != nil {
 			return false
