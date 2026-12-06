@@ -16,16 +16,18 @@ const maxLaunchConfigSize = 64 << 10
 // identity and keep their runtime state in memory, matching SpecterInsight's
 // single-file launch model.
 type LaunchConfig struct {
-	Endpoint        string `json:"endpoint"`
-	EnrollmentToken string `json:"enrollmentToken"`
-	IdentityToken   string `json:"identityToken,omitempty"`
-	AgentID         string `json:"agentId,omitempty"`
-	Name            string `json:"name,omitempty"`
-	StatePath       string `json:"statePath,omitempty"`
-	MemoryState     bool   `json:"memoryState,omitempty"`
-	CABundle        string `json:"caBundle,omitempty"`
-	CABundlePEM     string `json:"caBundlePEM,omitempty"`
-	Interval        string `json:"interval,omitempty"`
+	Endpoint        string     `json:"endpoint"`
+	EnrollmentToken string     `json:"enrollmentToken"`
+	IdentityToken   string     `json:"identityToken,omitempty"`
+	AgentID         string     `json:"agentId,omitempty"`
+	Name            string     `json:"name,omitempty"`
+	StatePath       string     `json:"statePath,omitempty"`
+	MemoryState     bool       `json:"memoryState,omitempty"`
+	CABundle        string     `json:"caBundle,omitempty"`
+	CABundlePEM     string     `json:"caBundlePEM,omitempty"`
+	Interval        string     `json:"interval,omitempty"`
+	Jitter          string     `json:"jitter,omitempty"`
+	ExpiresAt       *time.Time `json:"expiresAt,omitempty"`
 }
 
 func LoadLaunchConfig(path string) (LaunchConfig, error) {
@@ -54,6 +56,18 @@ func decodeLaunchConfig(content []byte) (LaunchConfig, error) {
 		interval, parseErr := time.ParseDuration(value.Interval)
 		if parseErr != nil || interval < 100*time.Millisecond || interval > 24*time.Hour {
 			return LaunchConfig{}, errors.New("launch config interval is invalid")
+		}
+	}
+	if value.Jitter != "" {
+		jitter, parseErr := time.ParseDuration(value.Jitter)
+		if parseErr != nil || jitter < 0 {
+			return LaunchConfig{}, errors.New("launch config jitter is invalid")
+		}
+		if value.Interval != "" {
+			interval, _ := time.ParseDuration(value.Interval)
+			if jitter > interval/2 {
+				return LaunchConfig{}, errors.New("launch config jitter exceeds interval policy")
+			}
 		}
 	}
 	if len(value.CABundlePEM) > 4<<20 {

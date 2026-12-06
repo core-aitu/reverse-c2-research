@@ -14,15 +14,10 @@ on:
         type: string
         default: 4h
       publish_release:
-        description: Publish a signed beacon matrix to the configured gateway
+        description: Publish the signed 7.0.0-lab Windows x64 implant template
         required: true
         type: boolean
         default: false
-      release_version:
-        description: Version embedded in and registered for the beacon matrix
-        required: true
-        type: string
-        default: dev
       release_endpoint:
         description: HTTPS management API origin used when publish_release is enabled
         required: false
@@ -37,6 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
       - run: python3 -m pip install -r research/tools/requirements.txt
@@ -56,12 +52,12 @@ jobs:
           go vet ./...
           go test -race ./...
           go test -fuzz=FuzzDecodeGatewayFrames -fuzztime=10s ./internal/gateway
-          make beacon-build beacon-matrix sbom checksums verify-fresh verify-reproducible verify-matrix-reproducible integration-binary VERSION=ci
+          make beacon-build beacon-template sbom checksums verify-fresh verify-reproducible verify-template-reproducible integration-binary VERSION=7.0.0-lab
       - uses: actions/upload-artifact@v4
         with:
-          name: beacon-matrix
+          name: implant-template-7.0.0-lab-windows-amd64
           path: |
-            reimplementation/dist/specter-beacon-*
+            reimplementation/dist/specter-beacon-windows-amd64.exe
             reimplementation/dist/specter-beacon.spdx.json
             reimplementation/dist/SHA256SUMS
 
@@ -74,8 +70,8 @@ jobs:
       - working-directory: reimplementation
         run: |
           go test -race ./internal/agentworker ./internal/beacon ./internal/gateway
-          go build -trimpath -buildvcs=false -ldflags "-s -w -buildid=" -o specter-beacon.exe ./cmd/beacon
-          go run ./tests/beacon_binary_integration.go -binary ./specter-beacon.exe -version dev
+          go build -trimpath -buildvcs=false -ldflags "-s -w -buildid= -X main.buildVersion=7.0.0-lab" -o specter-beacon.exe ./cmd/beacon
+          go run ./tests/beacon_binary_integration.go -binary ./specter-beacon.exe -version 7.0.0-lab
 
   web:
     runs-on: ubuntu-latest
@@ -103,6 +99,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v6
         with: { node-version: "26.13.0" }
+      - uses: actions/setup-go@v6
+        with: { go-version: "1.27.4" }
       - uses: pnpm/action-setup@v4
         with: { version: "11.25.0" }
       - name: Install browser test dependencies
@@ -119,6 +117,11 @@ jobs:
       - name: Start Compose stack
         working-directory: reimplementation
         run: docker compose --profile e2e up --build --wait
+      - name: Publish Windows x64 implant template
+        working-directory: reimplementation
+        run: |
+          make beacon-template sbom checksums VERSION=7.0.0-lab
+          python3 tools/publish_beacon_release.py --endpoint http://localhost:3000 --password "$SPECTER_ADMIN_PASSWORD" --allow-unsigned
       - name: Run Compose smoke test
         working-directory: reimplementation
         run: node tests/smoke.mjs
@@ -162,15 +165,15 @@ jobs:
         with: { go-version: "1.27.4" }
       - name: Install cosign
         uses: sigstore/cosign-installer@v3
-      - name: Build and sign release matrix
+      - name: Build and sign Windows x64 implant template
         working-directory: reimplementation
         env:
           COSIGN_PRIVATE_KEY: ${{ secrets.SPECTER_COSIGN_PRIVATE_KEY }}
         run: |
-          make beacon-matrix sbom checksums VERSION=${{ inputs.release_version }}
+          make beacon-template sbom checksums VERSION=7.0.0-lab
           make sign COSIGN_PRIVATE_KEY="$COSIGN_PRIVATE_KEY"
-      - name: Publish release matrix
+      - name: Publish Windows x64 implant template
         working-directory: reimplementation
         env:
           SPECTER_RELEASE_API_TOKEN: ${{ secrets.SPECTER_RELEASE_API_TOKEN }}
-        run: python3 tools/publish_beacon_release.py --endpoint '${{ inputs.release_endpoint }}' --token "$SPECTER_RELEASE_API_TOKEN" --version '${{ inputs.release_version }}'
+        run: python3 tools/publish_beacon_release.py --endpoint '${{ inputs.release_endpoint }}' --token "$SPECTER_RELEASE_API_TOKEN"

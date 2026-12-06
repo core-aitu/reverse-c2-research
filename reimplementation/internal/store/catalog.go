@@ -343,6 +343,19 @@ func (s *Store) CertificateMaterial(ctx context.Context, name string) ([]byte, [
 	return certificatePEM, privateKeyPEM, err
 }
 
+func (s *Store) Certificate(ctx context.Context, name string) (domain.CertificateInfo, error) {
+	var value domain.CertificateInfo
+	err := s.pool.QueryRow(ctx, `SELECT name,country,state,locality,organization,organizational_unit,
+		common_name,valid_from,valid_until,fingerprint_sha256,(private_key_pem <> '')
+		FROM app_certificates WHERE name=$1`, name).Scan(&value.Name, &value.Country, &value.State,
+		&value.Locality, &value.Organization, &value.OrganizationalUnit, &value.CommonName, &value.Start,
+		&value.End, &value.FingerprintSHA256, &value.HasPrivateKey)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain.CertificateInfo{}, ErrNotFound
+	}
+	return value, err
+}
+
 func (s *Store) Listener(ctx context.Context, prefix string) (domain.Listener, error) {
 	var value domain.Listener
 	err := s.pool.QueryRow(ctx, `SELECT prefix,enabled,certificatename,runtime_status,runtime_error FROM listener WHERE prefix=$1`, prefix).

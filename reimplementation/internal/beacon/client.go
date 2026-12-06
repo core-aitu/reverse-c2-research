@@ -38,6 +38,8 @@ type Config struct {
 	CABundlePath                                                       string
 	CABundlePEM                                                        []byte
 	Interval, Jitter                                                   time.Duration
+	JitterConfigured                                                   bool
+	ExpiresAt                                                          time.Time
 	MinBackoff, MaxBackoff                                             time.Duration
 	ConnectTimeout, RequestTimeout                                     time.Duration
 	IdentityRotationInterval                                           time.Duration
@@ -64,16 +66,19 @@ type State struct {
 }
 
 type Client struct {
-	cfg     Config
-	state   State
-	stateMu sync.Mutex
-	worker  *agentworker.Worker
+	cfg         Config
+	state       State
+	stateMu     sync.Mutex
+	clockMu     sync.Mutex
+	clockOffset time.Duration
+	worker      *agentworker.Worker
 }
 
 type requestError struct {
-	status    int
-	permanent bool
-	err       error
+	status        int
+	permanent     bool
+	clockAdjusted bool
+	err           error
 }
 
 func (e *requestError) Error() string {
@@ -92,7 +97,7 @@ func New(cfg Config) (*Client, error) {
 	if parsed.Scheme != "https" && !(cfg.AllowInsecureLoopback && isLoopback(parsed.Hostname())) {
 		return nil, errors.New("beacon endpoint must use TLS; plain HTTP is restricted to explicit loopback labs")
 	}
-	if cfg.Jitter == 0 {
+	if cfg.Jitter == 0 && !cfg.JitterConfigured {
 		cfg.Jitter = cfg.Interval / 10
 	}
 	if cfg.MinBackoff == 0 {
@@ -172,9 +177,20 @@ func New(cfg Config) (*Client, error) {
 
 func (c *Client) Run(ctx context.Context) error {
 	defer c.cfg.HTTPClient.CloseIdleConnections()
+	if !c.cfg.ExpiresAt.IsZero() {
+		if !c.now().Before(c.cfg.ExpiresAt) {
+			return nil
+		}
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithDeadline(ctx, c.cfg.ExpiresAt)
+		defer cancel()
+	}
 	backoff, delay := c.cfg.MinBackoff, time.Duration(0)
 	for {
 		if err := wait(ctx, delay); err != nil {
+			if !c.cfg.ExpiresAt.IsZero() && !c.now().Before(c.cfg.ExpiresAt) {
+				return nil
+			}
 			return err
 		}
 		wasUnenrolled := c.state.Identity == ""
@@ -194,6 +210,9 @@ func (c *Client) Run(ctx context.Context) error {
 			continue
 		}
 		if ctx.Err() != nil {
+			if !c.cfg.ExpiresAt.IsZero() && !c.now().Before(c.cfg.ExpiresAt) {
+				return nil
+			}
 			return ctx.Err()
 		}
 		if !temporary(err) {
@@ -211,7 +230,11 @@ func (c *Client) Run(ctx context.Context) error {
 func (c *Client) enroll(ctx context.Context) error {
 	host, _ := os.Hostname()
 	executable, _ := os.Executable()
-	registration := gateway.Registration{Build: c.cfg.BuildVersion, HostID: host, Architecture: runtime.GOARCH, AgentID: c.state.AgentID, FQDN: host, OS: runtime.GOOS, Username: "redacted", Path: filepath.Base(executable), PID: int32(os.Getpid()), Interval: c.cfg.Interval, Expiration: time.Now().UTC().Add(24 * time.Hour)}
+	expiration := c.cfg.ExpiresAt
+	if expiration.IsZero() {
+		expiration = time.Now().UTC().Add(24 * time.Hour)
+	}
+	registration := gateway.Registration{Build: c.cfg.BuildVersion, HostID: host, Architecture: runtime.GOARCH, AgentID: c.state.AgentID, FQDN: host, OS: runtime.GOOS, Username: "redacted", Path: filepath.Base(executable), PID: int32(os.Getpid()), Interval: c.cfg.Interval, Expiration: expiration}
 	body, err := gateway.EncodeRegistration(registration)
 	if err != nil {
 		return err
@@ -238,7 +261,7 @@ func (c *Client) enroll(ctx context.Context) error {
 }
 
 func (c *Client) checkin(ctx context.Context) error {
-	if !c.cfg.MemoryState && c.state.IdentityRotatedAt.Add(c.cfg.IdentityRotationInterval).Before(time.Now().UTC()) {
+	if !c.cfg.MemoryState && c.state.IdentityRotatedAt.Add(c.cfg.IdentityRotationInterval).Before(c.now()) {
 		if err := c.rotateIdentity(ctx); err != nil {
 			return err
 		}
@@ -249,25 +272,32 @@ func (c *Client) checkin(ctx context.Context) error {
 	if len(c.state.Pending) >= maxPendingResults {
 		return &requestError{err: errors.New("pending result queue is full")}
 	}
-	sequence, err := c.nextSequence()
-	if err != nil {
-		return err
-	}
-	body, err := gateway.EncodeCheckin(gateway.Checkin{AgentID: c.state.AgentID, Sequence: sequence, Cursor: c.state.Cursor, Limit: c.cfg.BatchSize, Timestamp: time.Now().UTC()})
-	if err != nil {
-		return err
-	}
-	response, err := c.request(ctx, "/api/agent/v1/checkin", "Bearer "+c.state.Identity, sequence, body)
-	if err != nil {
-		return err
-	}
-	frame, err := readBounded(response.Body)
-	if err != nil {
-		return err
-	}
-	batch, err := gateway.DecodeTaskBatch(frame)
-	if err != nil {
-		return err
+	var batch gateway.TaskBatch
+	for attempt := range 2 {
+		sequence, err := c.nextSequence()
+		if err != nil {
+			return err
+		}
+		body, err := gateway.EncodeCheckin(gateway.Checkin{AgentID: c.state.AgentID, Sequence: sequence, Cursor: c.state.Cursor, Limit: c.cfg.BatchSize, Timestamp: c.now()})
+		if err != nil {
+			return err
+		}
+		response, err := c.request(ctx, "/api/agent/v1/checkin", "Bearer "+c.state.Identity, sequence, body)
+		if err != nil {
+			if attempt == 0 && isClockAdjusted(err) {
+				continue
+			}
+			return err
+		}
+		frame, err := readBounded(response.Body)
+		if err != nil {
+			return err
+		}
+		batch, err = gateway.DecodeTaskBatch(frame)
+		if err != nil {
+			return err
+		}
+		break
 	}
 	for _, task := range batch.Tasks {
 		if task.Cursor <= c.state.Cursor {
@@ -532,7 +562,7 @@ func (c *Client) requestWithHeaders(ctx context.Context, method, path, authoriza
 		request.Header.Set(name, value)
 	}
 	if strings.HasPrefix(authorization, "Bearer ") {
-		timestamp := time.Now().UTC().Format(time.RFC3339Nano)
+		timestamp := c.now().Format(time.RFC3339Nano)
 		nonce, err := randomNonce()
 		if err != nil {
 			return nil, err
@@ -550,8 +580,9 @@ func (c *Client) requestWithHeaders(ctx context.Context, method, path, authoriza
 	if response.StatusCode/100 != 2 {
 		defer response.Body.Close()
 		_, _ = io.Copy(io.Discard, io.LimitReader(response.Body, 4096))
+		clockAdjusted := strings.HasPrefix(authorization, "Bearer ") && c.syncClockFromResponse(response)
 		retryable := response.StatusCode == http.StatusRequestTimeout || response.StatusCode == http.StatusTooEarly || response.StatusCode == http.StatusTooManyRequests || response.StatusCode >= 500
-		return nil, &requestError{status: response.StatusCode, permanent: !retryable}
+		return nil, &requestError{status: response.StatusCode, permanent: !retryable && !clockAdjusted, clockAdjusted: clockAdjusted}
 	}
 	if response.Header.Get("X-Specter-Protocol-Version") != fmt.Sprint(gateway.Version) {
 		response.Body.Close()
@@ -656,6 +687,46 @@ func temporary(err error) bool {
 		return !requestErr.permanent
 	}
 	return false
+}
+
+func isClockAdjusted(err error) bool {
+	var requestErr *requestError
+	return errors.As(err, &requestErr) && requestErr.clockAdjusted
+}
+
+func (c *Client) now() time.Time {
+	c.clockMu.Lock()
+	offset := c.clockOffset
+	c.clockMu.Unlock()
+	return time.Now().UTC().Add(offset)
+}
+
+func (c *Client) syncClockFromResponse(response *http.Response) bool {
+	if response.StatusCode != http.StatusBadRequest && response.StatusCode != http.StatusUnauthorized {
+		return false
+	}
+	serverTime, err := http.ParseTime(response.Header.Get("Date"))
+	if err != nil {
+		return false
+	}
+	offset := serverTime.UTC().Sub(time.Now().UTC())
+	if absDuration(offset) <= 30*time.Second {
+		return false
+	}
+	c.clockMu.Lock()
+	defer c.clockMu.Unlock()
+	if absDuration(offset-c.clockOffset) <= 30*time.Second {
+		return false
+	}
+	c.clockOffset = offset
+	return true
+}
+
+func absDuration(value time.Duration) time.Duration {
+	if value < 0 {
+		return -value
+	}
+	return value
 }
 
 func (c *Client) jitter(base time.Duration) time.Duration {

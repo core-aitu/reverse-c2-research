@@ -15,6 +15,30 @@ import (
 	"github.com/research/specter-reimplementation/internal/gateway"
 )
 
+const agentIdentityColumns = `id,name,session_state,nickname,notes,generation,enabled,revoked_at,terminated_at,terminated_by,metadata,last_sequence,last_cursor,first_seen,last_checkin`
+
+func scanAgentIdentity(row rowScanner) (domain.AgentIdentity, error) {
+	var value domain.AgentIdentity
+	err := row.Scan(
+		&value.ID,
+		&value.Name,
+		&value.SessionState,
+		&value.Nickname,
+		&value.Notes,
+		&value.Generation,
+		&value.Enabled,
+		&value.RevokedAt,
+		&value.TerminatedAt,
+		&value.TerminatedBy,
+		&value.Metadata,
+		&value.LastSequence,
+		&value.LastCursor,
+		&value.FirstSeen,
+		&value.LastCheckin,
+	)
+	return value, err
+}
+
 func (s *Store) CreateAgentEnrollment(ctx context.Context, id, token, createdBy string, expires time.Time) error {
 	_, err := s.pool.Exec(ctx, `INSERT INTO app_agent_enrollment_tokens(id,token_hash,expires_at,created_by) VALUES($1,$2,$3,$4)`, id, tokenDigest(token), expires, createdBy)
 	return err
@@ -38,15 +62,15 @@ func (s *Store) AgentEnrollmentTokens(ctx context.Context) ([]domain.EnrollmentT
 }
 
 func (s *Store) AgentIdentities(ctx context.Context) ([]domain.AgentIdentity, error) {
-	rows, err := s.pool.Query(ctx, `SELECT id,name,generation,enabled,revoked_at,metadata,last_sequence,last_cursor,first_seen,last_checkin FROM app_agent_identities ORDER BY last_checkin DESC,id`)
+	rows, err := s.pool.Query(ctx, `SELECT `+agentIdentityColumns+` FROM app_agent_identities ORDER BY CASE session_state WHEN 'terminated' THEN 1 ELSE 0 END,COALESCE(last_checkin,first_seen) DESC,id`)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 	values := []domain.AgentIdentity{}
 	for rows.Next() {
-		var value domain.AgentIdentity
-		if err := rows.Scan(&value.ID, &value.Name, &value.Generation, &value.Enabled, &value.RevokedAt, &value.Metadata, &value.LastSequence, &value.LastCursor, &value.FirstSeen, &value.LastCheckin); err != nil {
+		value, err := scanAgentIdentity(rows)
+		if err != nil {
 			return nil, err
 		}
 		values = append(values, value)
@@ -55,9 +79,8 @@ func (s *Store) AgentIdentities(ctx context.Context) ([]domain.AgentIdentity, er
 }
 
 func (s *Store) AgentIdentity(ctx context.Context, id string) (domain.AgentIdentity, error) {
-	var value domain.AgentIdentity
-	err := s.pool.QueryRow(ctx, `SELECT id,name,generation,enabled,revoked_at,metadata,last_sequence,last_cursor,first_seen,last_checkin
-		FROM app_agent_identities WHERE id=$1`, id).Scan(&value.ID, &value.Name, &value.Generation, &value.Enabled, &value.RevokedAt, &value.Metadata, &value.LastSequence, &value.LastCursor, &value.FirstSeen, &value.LastCheckin)
+	value, err := scanAgentIdentity(s.pool.QueryRow(ctx, `SELECT `+agentIdentityColumns+`
+		FROM app_agent_identities WHERE id=$1`, id))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return domain.AgentIdentity{}, ErrNotFound
 	}
@@ -78,9 +101,8 @@ func (s *Store) EnrollAgent(ctx context.Context, enrollmentToken, id, name, iden
 	if err != nil {
 		return domain.AgentIdentity{}, err
 	}
-	var value domain.AgentIdentity
-	err = tx.QueryRow(ctx, `INSERT INTO app_agent_identities(id,name,identity_hash,metadata) VALUES($1,$2,$3,$4)
-		RETURNING id,name,generation,enabled,revoked_at,metadata,last_sequence,last_cursor,first_seen,last_checkin`, id, name, tokenDigest(identity), metadata).Scan(&value.ID, &value.Name, &value.Generation, &value.Enabled, &value.RevokedAt, &value.Metadata, &value.LastSequence, &value.LastCursor, &value.FirstSeen, &value.LastCheckin)
+	value, err := scanAgentIdentity(tx.QueryRow(ctx, `INSERT INTO app_agent_identities(id,name,identity_hash,metadata) VALUES($1,$2,$3,$4)
+		RETURNING `+agentIdentityColumns, id, name, tokenDigest(identity), metadata))
 	if err != nil {
 		return domain.AgentIdentity{}, err
 	}
@@ -94,24 +116,14 @@ func (s *Store) EnrollAgent(ctx context.Context, enrollmentToken, id, name, iden
 }
 
 func (s *Store) ProvisionAgent(ctx context.Context, id, name, identity string, metadata json.RawMessage) (domain.AgentIdentity, error) {
-	var value domain.AgentIdentity
-	err := s.pool.QueryRow(ctx, `INSERT INTO app_agent_identities(id,name,identity_hash,metadata) VALUES($1,$2,$3,$4)
-		RETURNING id,name,generation,enabled,revoked_at,metadata,last_sequence,last_cursor,first_seen,last_checkin`, id, name, tokenDigest(identity), metadata).Scan(&value.ID, &value.Name, &value.Generation, &value.Enabled, &value.RevokedAt, &value.Metadata, &value.LastSequence, &value.LastCursor, &value.FirstSeen, &value.LastCheckin)
-	return value, err
-}
-
-func (s *Store) DeleteAgentIdentity(ctx context.Context, id string) error {
-	command, err := s.pool.Exec(ctx, `DELETE FROM app_agent_identities WHERE id=$1`, id)
-	if err == nil && command.RowsAffected() == 0 {
-		return ErrNotFound
-	}
-	return err
+	return scanAgentIdentity(s.pool.QueryRow(ctx, `INSERT INTO app_agent_identities(id,name,identity_hash,metadata) VALUES($1,$2,$3,$4)
+		RETURNING `+agentIdentityColumns, id, name, tokenDigest(identity), metadata))
 }
 
 func (s *Store) AuthenticateAgent(ctx context.Context, identity string) (domain.AgentIdentity, error) {
-	var value domain.AgentIdentity
-	err := s.pool.QueryRow(ctx, `SELECT id,name,generation,enabled,revoked_at,metadata,last_sequence,last_cursor,first_seen,last_checkin
-		FROM app_agent_identities WHERE (identity_hash=$1 OR (previous_identity_hash=$1 AND previous_identity_valid_until>now())) AND enabled=true AND revoked_at IS NULL`, tokenDigest(identity)).Scan(&value.ID, &value.Name, &value.Generation, &value.Enabled, &value.RevokedAt, &value.Metadata, &value.LastSequence, &value.LastCursor, &value.FirstSeen, &value.LastCheckin)
+	value, err := scanAgentIdentity(s.pool.QueryRow(ctx, `SELECT `+agentIdentityColumns+`
+		FROM app_agent_identities WHERE (identity_hash=$1 OR (previous_identity_hash=$1 AND previous_identity_valid_until>now()))
+		AND enabled=true AND revoked_at IS NULL AND session_state<>'terminated'`, tokenDigest(identity)))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return domain.AgentIdentity{}, ErrNotFound
 	}
@@ -119,9 +131,9 @@ func (s *Store) AuthenticateAgent(ctx context.Context, identity string) (domain.
 }
 
 func (s *Store) AdvanceAgentSequence(ctx context.Context, id string, sequence uint64, checkin bool) error {
-	query := `UPDATE app_agent_identities SET last_sequence=$2 WHERE id=$1 AND enabled=true AND revoked_at IS NULL AND last_sequence<$2`
+	query := `UPDATE app_agent_identities SET last_sequence=$2 WHERE id=$1 AND enabled=true AND revoked_at IS NULL AND session_state<>'terminated' AND last_sequence<$2`
 	if checkin {
-		query = `UPDATE app_agent_identities SET last_sequence=$2,last_checkin=now() WHERE id=$1 AND enabled=true AND revoked_at IS NULL AND last_sequence<$2`
+		query = `UPDATE app_agent_identities SET last_sequence=$2,last_checkin=now(),session_state='active' WHERE id=$1 AND enabled=true AND revoked_at IS NULL AND session_state<>'terminated' AND last_sequence<$2`
 	}
 	command, err := s.pool.Exec(ctx, query, id, sequence)
 	if err == nil && command.RowsAffected() == 0 {
@@ -131,8 +143,8 @@ func (s *Store) AdvanceAgentSequence(ctx context.Context, id string, sequence ui
 }
 
 func (s *Store) AdvanceAgentCheckin(ctx context.Context, id string, sequence, cursor uint64) error {
-	command, err := s.pool.Exec(ctx, `UPDATE app_agent_identities SET last_sequence=$2,last_cursor=GREATEST(last_cursor,$3),last_checkin=now()
-		WHERE id=$1 AND enabled=true AND revoked_at IS NULL AND last_sequence<$2`, id, sequence, cursor)
+	command, err := s.pool.Exec(ctx, `UPDATE app_agent_identities SET last_sequence=$2,last_cursor=GREATEST(last_cursor,$3),last_checkin=now(),session_state='active'
+		WHERE id=$1 AND enabled=true AND revoked_at IS NULL AND session_state<>'terminated' AND last_sequence<$2`, id, sequence, cursor)
 	if err == nil && command.RowsAffected() == 0 {
 		return ErrNotFound
 	}
@@ -140,27 +152,59 @@ func (s *Store) AdvanceAgentCheckin(ctx context.Context, id string, sequence, cu
 }
 
 func (s *Store) RotateAgentIdentity(ctx context.Context, id, identity string) error {
-	command, err := s.pool.Exec(ctx, `UPDATE app_agent_identities SET previous_identity_hash=identity_hash,previous_identity_valid_until=now()+interval '5 minutes',identity_hash=$2,generation=generation+1 WHERE id=$1 AND revoked_at IS NULL`, id, tokenDigest(identity))
+	command, err := s.pool.Exec(ctx, `UPDATE app_agent_identities SET previous_identity_hash=identity_hash,previous_identity_valid_until=now()+interval '5 minutes',identity_hash=$2,generation=generation+1 WHERE id=$1 AND revoked_at IS NULL AND session_state<>'terminated'`, id, tokenDigest(identity))
 	if err == nil && command.RowsAffected() == 0 {
 		return ErrNotFound
 	}
 	return err
 }
 
-func (s *Store) SetAgentEnabled(ctx context.Context, id string, enabled bool) error {
-	command, err := s.pool.Exec(ctx, `UPDATE app_agent_identities SET enabled=$2 WHERE id=$1 AND revoked_at IS NULL`, id, enabled)
-	if err == nil && command.RowsAffected() == 0 {
-		return ErrNotFound
+func (s *Store) UpdateSessionMetadata(ctx context.Context, id, nickname, notes string) (domain.AgentIdentity, error) {
+	value, err := scanAgentIdentity(s.pool.QueryRow(ctx, `UPDATE app_agent_identities SET nickname=$2,notes=$3
+		WHERE id=$1 RETURNING `+agentIdentityColumns, id, nickname, notes))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain.AgentIdentity{}, ErrNotFound
 	}
-	return err
+	return value, err
 }
 
-func (s *Store) RevokeAgent(ctx context.Context, id string) error {
-	command, err := s.pool.Exec(ctx, `UPDATE app_agent_identities SET enabled=false,revoked_at=now() WHERE id=$1 AND revoked_at IS NULL`, id)
-	if err == nil && command.RowsAffected() == 0 {
-		return ErrNotFound
+func (s *Store) TerminateSession(ctx context.Context, id, actor string) (domain.AgentIdentity, bool, error) {
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return domain.AgentIdentity{}, false, err
 	}
-	return err
+	defer tx.Rollback(ctx)
+
+	current, err := scanAgentIdentity(tx.QueryRow(ctx, `SELECT `+agentIdentityColumns+` FROM app_agent_identities WHERE id=$1 FOR UPDATE`, id))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain.AgentIdentity{}, false, ErrNotFound
+	}
+	if err != nil {
+		return domain.AgentIdentity{}, false, err
+	}
+	if current.SessionState == domain.SessionTerminated {
+		if err = tx.Commit(ctx); err != nil {
+			return domain.AgentIdentity{}, false, err
+		}
+		return current, false, nil
+	}
+
+	if _, err = tx.Exec(ctx, `UPDATE app_agent_gateway_tasks
+		SET status='cancelled',cancel_requested_at=COALESCE(cancel_requested_at,now()),completed_at=COALESCE(completed_at,now()),
+			error_code='session_terminated',error_message='session terminated by operator',error_retryable=false,lease_until=NULL
+		WHERE agent_id=$1 AND status IN ('queued','leased','running')`, id); err != nil {
+		return domain.AgentIdentity{}, false, err
+	}
+	terminated, err := scanAgentIdentity(tx.QueryRow(ctx, `UPDATE app_agent_identities
+		SET session_state='terminated',enabled=false,revoked_at=COALESCE(revoked_at,now()),terminated_at=now(),terminated_by=$2
+		WHERE id=$1 RETURNING `+agentIdentityColumns, id, actor))
+	if err != nil {
+		return domain.AgentIdentity{}, false, err
+	}
+	if err = tx.Commit(ctx); err != nil {
+		return domain.AgentIdentity{}, false, err
+	}
+	return terminated, true, nil
 }
 
 func (s *Store) CreateGatewayTask(ctx context.Context, value domain.GatewayTask) (domain.GatewayTask, error) {
@@ -177,9 +221,14 @@ func (s *Store) CreateGatewayTask(ctx context.Context, value domain.GatewayTask)
 	if timeout < gateway.MinTaskTimeout || timeout > gateway.MaxTaskTimeout || value.Deadline.Before(time.Now().UTC()) || value.Deadline.After(time.Now().UTC().Add(24*time.Hour)) {
 		return domain.GatewayTask{}, errors.New("task deadline or timeout exceeds policy")
 	}
-	return scanGatewayTask(s.pool.QueryRow(ctx, `INSERT INTO app_agent_gateway_tasks(id,agent_id,envelope_version,idempotency_key,kind,payload,status,deadline,timeout_ms)
-		VALUES($1,$2,$3,$4,$5,$6,'queued',$7,$8)
+	created, err := scanGatewayTask(s.pool.QueryRow(ctx, `INSERT INTO app_agent_gateway_tasks(id,agent_id,envelope_version,idempotency_key,kind,payload,status,deadline,timeout_ms)
+		SELECT $1,$2,$3,$4,$5,$6,'queued',$7,$8
+		WHERE EXISTS (SELECT 1 FROM app_agent_identities WHERE id=$2 AND session_state='active' AND enabled=true AND revoked_at IS NULL)
 		RETURNING `+gatewayTaskColumns, value.ID, value.AgentID, value.Version, value.IdempotencyKey, value.Kind, value.Payload, value.Deadline, value.TimeoutMS))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain.GatewayTask{}, ErrNotFound
+	}
+	return created, err
 }
 
 func (s *Store) GatewayTasks(ctx context.Context, agentID string) ([]domain.GatewayTask, error) {

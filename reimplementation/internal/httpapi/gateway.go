@@ -14,7 +14,9 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
+	"github.com/research/specter-reimplementation/internal/auth"
 	"github.com/research/specter-reimplementation/internal/domain"
 	"github.com/research/specter-reimplementation/internal/gateway"
 	"github.com/research/specter-reimplementation/internal/store"
@@ -31,23 +33,19 @@ func (s *Server) agentGatewayRoutes() {
 	s.mux.HandleFunc("POST /api/agent/v1/files/begin", s.agentFileBeginV1)
 	s.mux.HandleFunc("PUT /api/agent/v1/files/{id}/chunks/{index}", s.agentFileChunkV1)
 	s.mux.HandleFunc("POST /api/agent/v1/files/{id}/complete", s.agentFileCompleteV1)
-	s.mux.Handle("POST /api/gateway/enrollment-tokens", s.requireRole("admin", http.HandlerFunc(s.createEnrollmentToken)))
-	s.mux.Handle("GET /api/gateway/enrollment-tokens", s.requireRole("admin", http.HandlerFunc(s.enrollmentTokens)))
-	s.mux.Handle("GET /api/gateway/agents", s.protected(http.HandlerFunc(s.gatewayAgents)))
-	// This is a reimplementation-only management extension.  The clean-room
-	// compatibility contract deliberately contains only routes observed in the
-	// original product, so the operator API lives here rather than in that
-	// contract.
-	s.mux.Handle("DELETE /api/gateway/agents/{id}", s.requireRole("admin", http.HandlerFunc(s.deleteGatewayAgent)))
+	s.mux.Handle("POST /api/gateway/sessions/enrollment-tokens", s.requirePermission(auth.PermissionSessionsManage, http.HandlerFunc(s.createEnrollmentToken)))
+	s.mux.Handle("GET /api/gateway/sessions/enrollment-tokens", s.requirePermission(auth.PermissionSessionsManage, http.HandlerFunc(s.enrollmentTokens)))
+	s.mux.Handle("GET /api/gateway/sessions", s.requirePermission(auth.PermissionSessionsRead, http.HandlerFunc(s.gatewaySessions)))
+	s.mux.Handle("PUT /api/gateway/sessions/{id}/metadata", s.requirePermission(auth.PermissionSessionsManage, http.HandlerFunc(s.updateSessionMetadata)))
+	s.mux.Handle("POST /api/gateway/sessions/{id}/terminate", s.requirePermission(auth.PermissionSessionsManage, http.HandlerFunc(s.terminateSession)))
 	s.mux.Handle("GET /api/gateway/listener", s.protected(http.HandlerFunc(s.gatewayListener)))
 	s.mux.Handle("GET /api/gateway/listener/ca", s.requireRole("admin", http.HandlerFunc(s.gatewayListenerCA)))
-	s.mux.Handle("GET /api/gateway/agents/{id}/tasks", s.requireRole("admin", http.HandlerFunc(s.gatewayAgentTasks)))
-	s.mux.Handle("GET /api/gateway/agents/{id}/tasks/{taskID}", s.requireRole("admin", http.HandlerFunc(s.gatewayTaskDetail)))
-	s.mux.Handle("POST /api/gateway/agents/{id}/tasks", s.requireRole("admin", http.HandlerFunc(s.createGatewayTask)))
-	s.mux.Handle("POST /api/gateway/agents/{id}/tasks/{taskID}/cancel", s.requireRole("admin", http.HandlerFunc(s.cancelGatewayTask)))
-	s.mux.Handle("POST /api/gateway/agents/{id}/tasks/{taskID}/output-ticket", s.requireRole("admin", http.HandlerFunc(s.createTaskOutputTicket)))
+	s.mux.Handle("GET /api/gateway/sessions/{id}/tasks", s.requirePermission(auth.PermissionSessionsManage, http.HandlerFunc(s.gatewaySessionTasks)))
+	s.mux.Handle("GET /api/gateway/sessions/{id}/tasks/{taskID}", s.requirePermission(auth.PermissionSessionsManage, http.HandlerFunc(s.gatewayTaskDetail)))
+	s.mux.Handle("POST /api/gateway/sessions/{id}/tasks", s.requirePermission(auth.PermissionSessionsManage, http.HandlerFunc(s.createGatewayTask)))
+	s.mux.Handle("POST /api/gateway/sessions/{id}/tasks/{taskID}/cancel", s.requirePermission(auth.PermissionSessionsManage, http.HandlerFunc(s.cancelGatewayTask)))
+	s.mux.Handle("POST /api/gateway/sessions/{id}/tasks/{taskID}/output-ticket", s.requirePermission(auth.PermissionSessionsManage, http.HandlerFunc(s.createTaskOutputTicket)))
 	s.mux.HandleFunc("GET /api/gateway/task-output", s.taskOutputSocket)
-	s.mux.Handle("POST /api/gateway/agents/{id}/{action}", s.requireRole("admin", http.HandlerFunc(s.manageAgentIdentity)))
 }
 
 func (s *Server) gatewayListenerCA(w http.ResponseWriter, _ *http.Request) {
@@ -233,6 +231,9 @@ func (s *Server) agentCheckinV1(w http.ResponseWriter, r *http.Request) {
 		clockDelta = -clockDelta
 	}
 	if err != nil || checkin.AgentID != agent.ID || clockDelta > gateway.ClockSkewTolerance {
+		if s.log != nil {
+			s.log.Warn("agent check-in rejected", "agent", agent.ID, "decodeError", err != nil, "idMatch", checkin.AgentID == agent.ID, "clockDelta", clockDelta)
+		}
 		writeError(w, http.StatusBadRequest, "malformed or mismatched check-in")
 		return
 	}
@@ -245,6 +246,9 @@ func (s *Server) agentCheckinV1(w http.ResponseWriter, r *http.Request) {
 	}
 	defer s.releaseAgent(agent.ID)
 	if err = s.store.AdvanceAgentCheckin(r.Context(), agent.ID, checkin.Sequence, checkin.Cursor); err != nil {
+		if s.log != nil {
+			s.log.Warn("agent check-in sequence rejected", "agent", agent.ID, "sequence", checkin.Sequence, "error", err)
+		}
 		writeError(w, http.StatusConflict, "replayed check-in sequence")
 		return
 	}
@@ -430,10 +434,16 @@ func (s *Server) verifyAgentRequest(w http.ResponseWriter, r *http.Request, agen
 	timestamp, nonce, signature := r.Header.Get("X-Specter-Timestamp"), r.Header.Get("X-Specter-Nonce"), r.Header.Get("X-Specter-Signature")
 	headerSequence, err := strconv.ParseUint(r.Header.Get("X-Specter-Sequence"), 10, 64)
 	if err != nil || headerSequence != sequence || !gateway.VerifyRequestSignature(identity, r.Method, r.URL.Path, timestamp, nonce, sequence, frame, signature, time.Now().UTC()) {
+		if s.log != nil {
+			s.log.Warn("agent request signature rejected", "agent", agentID, "path", r.URL.Path, "sequenceMatch", err == nil && headerSequence == sequence, "timestamp", timestamp)
+		}
 		writeError(w, http.StatusUnauthorized, "invalid agent request signature")
 		return false
 	}
 	if err = s.store.UseAgentNonce(r.Context(), agentID, nonce, sequence, time.Now().UTC().Add(-2*gateway.ClockSkewTolerance)); err != nil {
+		if s.log != nil {
+			s.log.Warn("agent request nonce rejected", "agent", agentID, "path", r.URL.Path, "sequence", sequence)
+		}
 		writeError(w, http.StatusConflict, "replayed agent request nonce")
 		return false
 	}
@@ -448,6 +458,9 @@ func (s *Server) agentPrincipal(w http.ResponseWriter, r *http.Request) (domain.
 	}
 	agent, err := s.store.AuthenticateAgent(r.Context(), identity)
 	if err != nil {
+		if s.log != nil {
+			s.log.Warn("agent identity rejected", "path", r.URL.Path, "host", r.Host)
+		}
 		writeError(w, http.StatusUnauthorized, "agent identity invalid")
 		return domain.AgentIdentity{}, false
 	}
@@ -457,12 +470,10 @@ func (s *Server) agentPrincipal(w http.ResponseWriter, r *http.Request) (domain.
 func (s *Server) acquireAgent(id string) bool {
 	s.agentMu.Lock()
 	defer s.agentMu.Unlock()
-	now := time.Now()
-	if s.agentActive[id] || now.Sub(s.agentLast[id]) < 100*time.Millisecond {
+	if s.agentActive[id] {
 		return false
 	}
 	s.agentActive[id] = true
-	s.agentLast[id] = now
 	return true
 }
 func (s *Server) releaseAgent(id string) {
@@ -506,47 +517,104 @@ func (s *Server) enrollmentTokens(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, values)
 }
 
-func (s *Server) gatewayAgents(w http.ResponseWriter, r *http.Request) {
+func (s *Server) gatewaySessions(w http.ResponseWriter, r *http.Request) {
 	identities, err := s.store.AgentIdentities(r.Context())
 	if err != nil {
 		s.internalError(w, err)
 		return
 	}
 	now := time.Now().UTC()
-	values := make([]domain.AgentOperationalView, 0, len(identities))
+	values := make([]domain.SessionView, 0, len(identities))
 	for _, identity := range identities {
-		metadata := struct {
-			Build           string   `json:"build"`
-			ProtocolVersion int      `json:"protocolVersion"`
-			Capabilities    []string `json:"capabilities"`
-			Architecture    string   `json:"architecture"`
-			OS              string   `json:"os"`
-			IntervalMS      int64    `json:"intervalMs"`
-		}{ProtocolVersion: gateway.Version, Capabilities: []string{"echo", "system-info", "sleep"}, IntervalMS: 5000}
-		_ = json.Unmarshal(identity.Metadata, &metadata)
-		if metadata.IntervalMS < 100 {
-			metadata.IntervalMS = 100
-		}
-		interval := time.Duration(metadata.IntervalMS) * time.Millisecond
-		next := identity.LastCheckin.Add(interval)
-		grace := 2 * interval
-		if grace < 5*time.Second {
-			grace = 5 * time.Second
-		}
-		health := "online"
-		if identity.LastSequence == 0 && identity.Enabled && identity.RevokedAt == nil {
-			health = "pending"
-		} else if !identity.Enabled || identity.RevokedAt != nil || now.After(next.Add(3*grace)) {
-			health = "offline"
-		} else if now.After(next.Add(grace)) {
-			health = "degraded"
-		}
-		values = append(values, domain.AgentOperationalView{ID: identity.ID, Name: identity.Name, Source: "real", ProtocolVersion: metadata.ProtocolVersion, BuildVersion: metadata.Build, Capabilities: metadata.Capabilities, Architecture: metadata.Architecture, OS: metadata.OS, Generation: identity.Generation, Enabled: identity.Enabled, RevokedAt: identity.RevokedAt, FirstSeen: identity.FirstSeen, LastCheckin: identity.LastCheckin, NextExpectedCheckin: next, Health: health, IntervalMS: metadata.IntervalMS, LastSequence: identity.LastSequence, LastCursor: identity.LastCursor})
+		values = append(values, sessionView(identity, now))
 	}
 	writeJSON(w, http.StatusOK, values)
 }
 
-func (s *Server) gatewayAgentTasks(w http.ResponseWriter, r *http.Request) {
+func sessionView(identity domain.AgentIdentity, now time.Time) domain.SessionView {
+	metadata := struct {
+		Build           string   `json:"build"`
+		ProtocolVersion int      `json:"protocolVersion"`
+		Capabilities    []string `json:"capabilities"`
+		Architecture    string   `json:"architecture"`
+		OS              string   `json:"os"`
+		IntervalMS      int64    `json:"intervalMs"`
+	}{ProtocolVersion: gateway.Version, Capabilities: []string{"echo", "system-info", "sleep"}, IntervalMS: 5000}
+	_ = json.Unmarshal(identity.Metadata, &metadata)
+	if metadata.IntervalMS < 100 {
+		metadata.IntervalMS = 100
+	}
+	health := "pending"
+	var next *time.Time
+	if identity.SessionState == domain.SessionTerminated {
+		health = "terminated"
+	} else if identity.LastCheckin != nil {
+		interval := time.Duration(metadata.IntervalMS) * time.Millisecond
+		expected := identity.LastCheckin.Add(interval)
+		next = &expected
+		grace := max(2*interval, 5*time.Second)
+		health = "online"
+		if now.After(expected.Add(3 * grace)) {
+			health = "offline"
+		} else if now.After(expected.Add(grace)) {
+			health = "degraded"
+		}
+	}
+	return domain.SessionView{
+		ID: identity.ID, Name: identity.Name, Nickname: identity.Nickname, Notes: identity.Notes,
+		State: identity.SessionState, Source: "real", ProtocolVersion: metadata.ProtocolVersion,
+		BuildVersion: metadata.Build, Capabilities: metadata.Capabilities, Architecture: metadata.Architecture,
+		OS: metadata.OS, Generation: identity.Generation, Enabled: identity.Enabled,
+		TerminatedAt: identity.TerminatedAt, TerminatedBy: identity.TerminatedBy, FirstSeen: identity.FirstSeen,
+		LastCheckin: identity.LastCheckin, NextExpectedCheckin: next, Health: health,
+		IntervalMS: metadata.IntervalMS, LastSequence: identity.LastSequence, LastCursor: identity.LastCursor,
+	}
+}
+
+func (s *Server) updateSessionMetadata(w http.ResponseWriter, r *http.Request) {
+	var request struct {
+		Nickname string `json:"nickname"`
+		Notes    string `json:"notes"`
+	}
+	if !decodeJSON(w, r, &request) {
+		return
+	}
+	request.Nickname = strings.TrimSpace(request.Nickname)
+	request.Notes = strings.TrimSpace(request.Notes)
+	if !utf8.ValidString(request.Nickname) || !utf8.ValidString(request.Notes) || utf8.RuneCountInString(request.Nickname) > 128 || utf8.RuneCountInString(request.Notes) > 4096 {
+		writeError(w, http.StatusBadRequest, "session metadata exceeds policy")
+		return
+	}
+	identity, err := s.store.UpdateSessionMetadata(r.Context(), r.PathValue("id"), request.Nickname, request.Notes)
+	if errors.Is(err, store.ErrNotFound) {
+		writeError(w, http.StatusNotFound, "session not found")
+		return
+	}
+	if err != nil {
+		s.internalError(w, err)
+		return
+	}
+	s.audit(r.Context(), principal(r).Username, "SessionMetadataUpdated", identity.ID, identity.Nickname)
+	writeJSON(w, http.StatusOK, sessionView(identity, time.Now().UTC()))
+}
+
+func (s *Server) terminateSession(w http.ResponseWriter, r *http.Request) {
+	identity, changed, err := s.store.TerminateSession(r.Context(), r.PathValue("id"), principal(r).Username)
+	if errors.Is(err, store.ErrNotFound) {
+		writeError(w, http.StatusNotFound, "session not found")
+		return
+	}
+	if err != nil {
+		s.internalError(w, err)
+		return
+	}
+	if changed {
+		s.audit(r.Context(), principal(r).Username, "SessionTerminated", identity.ID, "credentials revoked and active tasks cancelled")
+	}
+	writeJSON(w, http.StatusOK, sessionView(identity, time.Now().UTC()))
+}
+
+func (s *Server) gatewaySessionTasks(w http.ResponseWriter, r *http.Request) {
 	tasks, err := s.store.GatewayTasks(r.Context(), r.PathValue("id"))
 	if err != nil {
 		s.internalError(w, err)
@@ -643,6 +711,10 @@ func (s *Server) createGatewayTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	task, err := s.store.CreateGatewayTask(r.Context(), domain.GatewayTask{ID: newID("task"), AgentID: r.PathValue("id"), Version: request.Version, IdempotencyKey: request.IdempotencyKey, Kind: request.Kind, Payload: request.Payload, Deadline: request.Deadline, TimeoutMS: request.TimeoutMS})
+	if errors.Is(err, store.ErrNotFound) {
+		writeError(w, http.StatusConflict, "session is not active")
+		return
+	}
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
@@ -682,59 +754,6 @@ func (s *Server) cancelGatewayTask(w http.ResponseWriter, r *http.Request) {
 	}
 	s.audit(r.Context(), principal(r).Username, "AgentTaskCancellationRequested", r.PathValue("taskID"), r.PathValue("id")+"; "+status)
 	writeJSON(w, http.StatusAccepted, map[string]string{"id": r.PathValue("taskID"), "status": status})
-}
-
-func (s *Server) manageAgentIdentity(w http.ResponseWriter, r *http.Request) {
-	id, action := r.PathValue("id"), r.PathValue("action")
-	var err error
-	var identity string
-	switch action {
-	case "disable":
-		err = s.store.SetAgentEnabled(r.Context(), id, false)
-	case "enable":
-		err = s.store.SetAgentEnabled(r.Context(), id, true)
-	case "revoke":
-		err = s.store.RevokeAgent(r.Context(), id)
-	case "rotate":
-		identity, err = secureToken()
-		if err == nil {
-			err = s.store.RotateAgentIdentity(r.Context(), id, identity)
-		}
-	default:
-		writeError(w, http.StatusNotFound, "unknown identity action")
-		return
-	}
-	if errors.Is(err, store.ErrNotFound) {
-		writeError(w, http.StatusNotFound, "agent identity not found")
-		return
-	}
-	if err != nil {
-		s.internalError(w, err)
-		return
-	}
-	s.audit(r.Context(), principal(r).Username, "AgentIdentityChanged", id, action)
-	response := map[string]any{"id": id, "action": action}
-	if identity != "" {
-		response["identity"] = identity
-	}
-	writeJSON(w, http.StatusOK, response)
-}
-
-func (s *Server) deleteGatewayAgent(w http.ResponseWriter, r *http.Request) {
-	id := r.PathValue("id")
-	if err := s.store.DeleteAgentIdentity(r.Context(), id); errors.Is(err, store.ErrNotFound) {
-		writeError(w, http.StatusNotFound, "agent identity not found")
-		return
-	} else if err != nil {
-		s.internalError(w, err)
-		return
-	}
-	s.agentMu.Lock()
-	delete(s.agentActive, id)
-	delete(s.agentLast, id)
-	s.agentMu.Unlock()
-	s.audit(r.Context(), principal(r).Username, "AgentDeleted", id, "identity, tasks and transfer records deleted")
-	w.WriteHeader(http.StatusNoContent)
 }
 
 func secureToken() (string, error) {

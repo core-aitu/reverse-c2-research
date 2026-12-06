@@ -22,18 +22,20 @@ type Service struct {
 }
 
 type Claims struct {
-	Username string   `json:"username"`
-	Roles    []string `json:"roles"`
+	Username    string       `json:"username"`
+	Roles       []string     `json:"roles"`
+	Permissions []Permission `json:"permissions"`
 	jwt.RegisteredClaims
 }
 
 type Tokens struct {
-	Username     string    `json:"username"`
-	Enabled      bool      `json:"enabled"`
-	Roles        []string  `json:"roles"`
-	JWTToken     string    `json:"jwtToken"`
-	RefreshToken string    `json:"refreshToken,omitempty"`
-	ExpiresAt    time.Time `json:"expiresAt"`
+	Username     string       `json:"username"`
+	Enabled      bool         `json:"enabled"`
+	Roles        []string     `json:"roles"`
+	Permissions  []Permission `json:"permissions"`
+	JWTToken     string       `json:"jwtToken"`
+	RefreshToken string       `json:"refreshToken,omitempty"`
+	ExpiresAt    time.Time    `json:"expiresAt"`
 }
 
 func New(store *store.Store, secret string, accessTTL, refreshTTL time.Duration) *Service {
@@ -79,8 +81,9 @@ func (s *Service) access(account domain.Account, refresh string) (Tokens, error)
 	now := time.Now().UTC()
 	expires := now.Add(s.accessTTL)
 	claims := Claims{
-		Username: account.Username,
-		Roles:    account.Roles,
+		Username:    account.Username,
+		Roles:       account.Roles,
+		Permissions: PermissionsForRoles(account.Roles),
 		RegisteredClaims: jwt.RegisteredClaims{
 			Subject:   strconv.FormatInt(account.ID, 10),
 			IssuedAt:  jwt.NewNumericDate(now),
@@ -93,7 +96,7 @@ func (s *Service) access(account domain.Account, refresh string) (Tokens, error)
 		return Tokens{}, err
 	}
 	return Tokens{
-		Username: account.Username, Enabled: account.Enabled, Roles: account.Roles,
+		Username: account.Username, Enabled: account.Enabled, Roles: account.Roles, Permissions: claims.Permissions,
 		JWTToken: signed, RefreshToken: refresh, ExpiresAt: expires,
 	}, nil
 }

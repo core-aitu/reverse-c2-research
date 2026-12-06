@@ -40,10 +40,10 @@ func TestCorrelationFilterValidation(t *testing.T) {
 func TestOperationalDTOsContainNoPayloadOrSecret(t *testing.T) {
 	task := operationalGatewayTask(domain.GatewayTask{ID: "task", Payload: json.RawMessage(`{"secret":"task-payload"}`), Result: json.RawMessage(`{"secret":"task-result"}`)})
 	encoded, err := json.Marshal(struct {
-		Agents []domain.AgentOperationalView       `json:"agents"`
-		Tasks  []domain.GatewayTaskOperationalView `json:"tasks"`
-		Tokens []domain.EnrollmentTokenInfo        `json:"tokens"`
-	}{Agents: []domain.AgentOperationalView{{ID: "agent"}}, Tasks: []domain.GatewayTaskOperationalView{task}, Tokens: []domain.EnrollmentTokenInfo{{ID: "enrollment"}}})
+		Sessions []domain.SessionView                `json:"sessions"`
+		Tasks    []domain.GatewayTaskOperationalView `json:"tasks"`
+		Tokens   []domain.EnrollmentTokenInfo        `json:"tokens"`
+	}{Sessions: []domain.SessionView{{ID: "agent"}}, Tasks: []domain.GatewayTaskOperationalView{task}, Tokens: []domain.EnrollmentTokenInfo{{ID: "enrollment"}}})
 	if err != nil {
 		t.Fatal(err)
 	}

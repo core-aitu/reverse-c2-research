@@ -1,12 +1,14 @@
 export type Identity = {
   username: string;
   roles: string[];
+  permissions: string[];
 };
 
 export type AuthResponse = {
   username: string;
   enabled: boolean;
   roles: string[];
+  permissions: string[];
   jwtToken: string;
   expiresAt: string;
 };
@@ -92,46 +94,12 @@ export type Job = {
   completedAt: string | null;
 };
 
-export type PipelineDefinition = {
+export type SessionView = {
   id: string;
   name: string;
-  description: string;
-  definition: {
-    version: number;
-    nodes?: Array<{ id: string; type: string; dependsOn: string[]; value?: string }>;
-    outputs?: string[];
-    steps?: Array<{ type: "append-random" | "append-hex"; bytes?: number; hex?: string }>;
-  };
-  enabled: boolean;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type AgentSession = {
-  id: string;
-  name: string;
-  transport: "simulator";
-  status: "online" | "offline" | "archived";
-  metadata: Record<string, unknown>;
-  firstSeen: string;
-  lastCheckin: string;
-};
-
-export type AgentTask = {
-  id: string;
-  sessionId: string;
-  kind: "echo" | "inventory";
-  payload: Record<string, unknown>;
-  status: "queued" | "dispatched" | "completed" | "failed" | "cancelled";
-  result?: Record<string, unknown>;
-  error: string;
-  createdAt: string;
-  completedAt: string | null;
-};
-
-export type RealAgent = {
-  id: string;
-  name: string;
+  nickname: string;
+  notes: string;
+  state: "pending" | "active" | "terminated";
   source: "real";
   protocolVersion: number;
   buildVersion: string;
@@ -140,11 +108,12 @@ export type RealAgent = {
   os: string;
   generation: number;
   enabled: boolean;
-  revokedAt?: string;
+  terminatedAt?: string;
+  terminatedBy?: string;
   firstSeen: string;
-  lastCheckin: string;
-  nextExpectedCheckin: string;
-  health: "online" | "degraded" | "offline" | "pending";
+  lastCheckin: string | null;
+  nextExpectedCheckin: string | null;
+  health: "online" | "degraded" | "offline" | "pending" | "terminated";
   intervalMs: number;
   lastSequence: number;
   lastCursor: number;
@@ -231,33 +200,44 @@ export type TaskOutputEnvelope = {
   payload?: TaskOutputChunk;
 } & Partial<TaskOutputChunk>;
 
-export type BeaconRelease = {
+export type ImplantProfile = {
   id: string;
-  version: string;
-  os: "linux" | "windows" | "darwin";
-  architecture: "amd64" | "arm64";
-  sha256?: string;
-  size?: number;
-  signed: boolean;
-  signatureStatus?: "missing" | "present";
-  development?: boolean;
-  object?: ObjectInfo;
-  sbom?: ObjectInfo;
-  checksums?: ObjectInfo;
-  signature?: ObjectInfo;
+  name: string;
+  listenerPrefix: string;
+  callbackIntervalMs: number;
+  jitterMs: number;
+  expiresAt: string | null;
+  createdBy: string;
   createdAt: string;
+  updatedAt: string;
+  buildCount: number;
+  lastBuiltAt: string | null;
 };
 
-export type BeaconBuild = {
+export type ImplantBuild = {
   id: string;
-  releaseId: string;
-  version: string;
-  os: string;
-  architecture: string;
-  sha256?: string;
-  createdBy?: string;
-  lastBundleAt?: string;
+  implantId: string;
+  target: "windows-amd64-exe";
+  status: "building" | "ready" | "failed";
+  agentId?: string;
+  templateSha256?: string;
+  configSha256?: string;
+  outputSha256?: string;
+  outputSize: number;
+  profileSnapshot: ImplantProfile;
+  manifest: Record<string, unknown>;
+  error?: string;
+  createdBy: string;
   createdAt: string;
+  completedAt?: string;
+};
+
+export type ImplantTemplate = {
+  version: "7.0.0-lab";
+  target: "windows-amd64-exe";
+  sha256: string;
+  size: number;
+  ready: boolean;
 };
 
 export type EnrollmentTokenInfo = {

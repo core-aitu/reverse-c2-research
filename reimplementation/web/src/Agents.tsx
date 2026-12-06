@@ -1,25 +1,25 @@
 import { type FormEvent, type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "./auth";
-import type { EnrollmentTokenCreated, EnrollmentTokenInfo, GatewayTaskDetail, GatewayTaskView, ObjectInfo, RealAgent, TaskOutputChunk, TaskOutputEnvelope } from "./types";
+import type { EnrollmentTokenCreated, EnrollmentTokenInfo, GatewayTaskDetail, GatewayTaskView, ObjectInfo, SessionView, TaskOutputChunk, TaskOutputEnvelope } from "./types";
 
 export function AgentsScreen() {
   const { request, identity } = useAuth();
-  const [agents, setAgents] = useState<RealAgent[]>([]);
+  const [sessions, setSessions] = useState<SessionView[]>([]);
   const [tasks, setTasks] = useState<GatewayTaskView[]>([]);
-  const [selectedAgent, setSelectedAgent] = useState("");
+  const [selectedSession, setSelectedSession] = useState("");
   const [error, setError] = useState("");
-  const canAdminister = identity?.roles.includes("admin") ?? false;
+  const canManage = identity?.permissions.includes("sessions.manage") ?? false;
 
   const load = useCallback(async () => {
-    const real = await request<RealAgent[]>("/api/gateway/agents");
-    setAgents(real);
-    setSelectedAgent((current) => real.some((agent) => agent.id === current) ? current : real[0]?.id || "");
+    const values = await request<SessionView[]>("/api/gateway/sessions");
+    setSessions(values);
+    setSelectedSession((current) => values.some((session) => session.id === current) ? current : values[0]?.id || "");
   }, [request]);
 
-  const loadRealTasks = useCallback(async () => {
-    if (selectedAgent) setTasks(await request<GatewayTaskView[]>(`/api/gateway/agents/${encodeURIComponent(selectedAgent)}/tasks`));
+  const loadTasks = useCallback(async () => {
+    if (selectedSession && canManage) setTasks(await request<GatewayTaskView[]>(`/api/gateway/sessions/${encodeURIComponent(selectedSession)}/tasks`));
     else setTasks([]);
-  }, [request, selectedAgent]);
+  }, [canManage, request, selectedSession]);
 
   useEffect(() => {
     void load().catch((cause) => setError(message(cause)));
@@ -27,63 +27,49 @@ export function AgentsScreen() {
     return () => window.clearInterval(timer);
   }, [load]);
   useEffect(() => {
-    void loadRealTasks().catch((cause) => setError(message(cause)));
-    const timer = window.setInterval(() => void loadRealTasks().catch(() => undefined), 2000);
+    void loadTasks().catch((cause) => setError(message(cause)));
+    const timer = window.setInterval(() => void loadTasks().catch(() => undefined), 2000);
     return () => window.clearInterval(timer);
-  }, [loadRealTasks]);
+  }, [loadTasks]);
 
-  async function identityAction(agent: RealAgent, action: "disable" | "revoke") {
-    const warning = action === "revoke" ? "Revoke this beacon identity permanently?" : "Disable this beacon identity?";
-    if (!window.confirm(`${warning}\n\n${agent.id}`)) return;
+  async function terminate(session: SessionView) {
+    if (!window.confirm(`Terminate ${displayName(session)}? Active tasks will be cancelled and the implant credentials revoked.`)) return;
     setError("");
     try {
-      await request(`/api/gateway/agents/${encodeURIComponent(agent.id)}/${action}`, { method: "POST" });
+      await request(`/api/gateway/sessions/${encodeURIComponent(session.id)}/terminate`, { method: "POST", body: "{}" });
       await load();
-    } catch (cause) { setError(message(cause)); }
-  }
-
-  async function deleteAgent(agent: RealAgent) {
-    if (!window.confirm(`Delete this beacon session and all of its task history?\n\n${agent.name}\n${agent.id}\n\nThis cannot be undone.`)) return;
-    setError("");
-    try {
-      await request(`/api/gateway/agents/${encodeURIComponent(agent.id)}`, { method: "DELETE" });
-      await load();
+      await loadTasks();
     } catch (cause) { setError(message(cause)); }
   }
 
   async function cancelTask(task: GatewayTaskView) {
     if (!window.confirm(`Request cancellation for task ${task.id}?`)) return;
     try {
-      await request(`/api/gateway/agents/${encodeURIComponent(task.agentId)}/tasks/${encodeURIComponent(task.id)}/cancel`, { method: "POST" });
-      await loadRealTasks();
+      await request(`/api/gateway/sessions/${encodeURIComponent(task.agentId)}/tasks/${encodeURIComponent(task.id)}/cancel`, { method: "POST", body: "{}" });
+      await loadTasks();
     } catch (cause) { setError(message(cause)); }
   }
 
-  const selected = agents.find((agent) => agent.id === selectedAgent);
+  const selected = sessions.find((session) => session.id === selectedSession);
   return <div className="stack">
     {error && <div className="state error" role="alert">{error}</div>}
     <section className="panel" data-testid="real-beacons">
-      <div className="panel-title"><div><p className="eyebrow">Real agent plane</p><h2>Beacon sessions</h2><p>Live identities are kept separate from simulator fixtures. Credentials are never returned; command summaries are visible only to administrators.</p></div><div className="button-row"><span className="badge">{agents.length} real</span></div></div>
-      <div className="session-tabs">{agents.map((agent) => <button className={selectedAgent === agent.id ? "selected" : ""} onClick={() => setSelectedAgent(agent.id)} key={agent.id}><strong>{agent.name}</strong><span><i className={`health-dot ${agent.health}`} /> {agent.health} · real</span></button>)}</div>
-      {!agents.length && <div className="state empty">No enrolled beacons. Download and launch one from the Implants page.</div>}
+      <div className="session-tabs">{sessions.map((session) => <button className={selectedSession === session.id ? "selected" : ""} onClick={() => setSelectedSession(session.id)} key={session.id}><strong>{displayName(session)}</strong><span><i className={`health-dot ${session.health}`} /> {session.health}</span></button>)}</div>
+      {!sessions.length && <div className="state empty">No sessions yet.</div>}
       {selected && <div className="agent-detail-grid">
-        <article><small>Protocol / build</small><strong>v{selected.protocolVersion} · {selected.buildVersion || "unknown"}</strong></article>
         <article><small>Platform</small><strong>{selected.os || "unknown"} / {selected.architecture || "unknown"}</strong></article>
-        <article><small>First seen</small><strong>{formatTime(selected.firstSeen)}</strong></article>
+        <article><small>State</small><strong>{selected.state}</strong></article>
         <article><small>Last check-in</small><strong>{formatTime(selected.lastCheckin)}</strong></article>
-        <article><small>Next expected</small><strong>{formatTime(selected.nextExpectedCheckin)}</strong></article>
-        <article><small>Capabilities</small><strong>{selected.capabilities.join(", ") || "none"}</strong></article>
-        <article><small>Replay state</small><strong>seq {selected.lastSequence} · cursor {selected.lastCursor}</strong></article>
-        <article><small>Identity</small><strong>generation {selected.generation} · {selected.enabled ? "enabled" : "disabled"}</strong></article>
+        <article><small>First seen</small><strong>{formatTime(selected.firstSeen)}</strong></article>
       </div>}
-      {selected && canAdminister && <div className="button-row destructive-actions"><button className="secondary" disabled={!selected.enabled} onClick={() => identityAction(selected, "disable")}>Disable…</button><button className="danger" disabled={Boolean(selected.revokedAt)} onClick={() => identityAction(selected, "revoke")}>Revoke…</button><button className="danger" onClick={() => deleteAgent(selected)}>Delete session…</button></div>}
-      {selected && canAdminister && <CommandConsole agent={selected} tasks={tasks} reloadTasks={loadRealTasks} reportError={setError} />}
-      {!!selected && <section className="task-activity"><div className="section-heading"><div><h3>Recent activity</h3><p>Commands, outcome and useful runtime data. Protocol IDs stay tucked away under details.</p></div><span className="badge">{tasks.length} tasks</span></div>
+      {selected && canManage && <SessionMetadata session={selected} reload={load} reportError={setError} />}
+      {selected && canManage && selected.state !== "terminated" && <div className="button-row destructive-actions"><button className="danger" onClick={() => terminate(selected)}>Terminate session</button></div>}
+      {selected && canManage && selected.state === "active" && <CommandConsole agent={selected} tasks={tasks} reloadTasks={loadTasks} reportError={setError} />}
+      {!!selected && canManage && <section className="task-activity"><div className="section-heading"><h3>Activity</h3><span className="badge">{tasks.length}</span></div>
         <div className="task-list">{tasks.slice(0, 100).map((task) => <article className="task-row" key={task.id}>
           <div className="task-main"><strong>{task.summary || task.kind}</strong><span>{formatTime(task.createdAt)} · {friendlyKind(task.kind)}</span>{task.error && <small className="task-error">{task.error.code}: {task.error.message}</small>}</div>
           <div className="task-facts"><span className={`badge ${task.status === "completed" ? "success" : task.status === "failed" || task.status === "cancelled" ? "failure" : ""}`}>{task.status}</span>{task.exitCode !== undefined && <span>exit {task.exitCode}</span>}{task.durationMs !== undefined && <span>{formatDuration(task.durationMs)}</span>}{(task.stdoutBytes || task.stderrBytes) > 0 && <span>{formatBytes(task.stdoutBytes + task.stderrBytes)} output</span>}{task.truncated && <span className="badge failure">truncated</span>}</div>
-          <details className="task-technical"><summary>Technical details</summary><code>{task.id}</code><span>v{task.version} · dispatches {task.dispatchCount} · retries {task.retries}</span>{task.startedAt && <span>started {formatTime(task.startedAt)}</span>}</details>
-          {canAdminister && ["queued", "leased", "running"].includes(task.status) && <button className="danger-link" onClick={() => cancelTask(task)}>Cancel…</button>}
+          {["queued", "leased", "running"].includes(task.status) && <button className="danger-link" onClick={() => cancelTask(task)}>Cancel</button>}
         </article>)}{!tasks.length && <div className="state empty">No commands have been sent to this beacon yet.</div>}</div>
       </section>}
     </section>
@@ -91,8 +77,35 @@ export function AgentsScreen() {
   </div>;
 }
 
+function SessionMetadata({ session, reload, reportError }: { session: SessionView; reload: () => Promise<void>; reportError: (value: string) => void }) {
+  const { request } = useAuth();
+  const [nickname, setNickname] = useState(session.nickname);
+  const [notes, setNotes] = useState(session.notes);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { setNickname(session.nickname); setNotes(session.notes); }, [session.id, session.nickname, session.notes]);
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true); reportError("");
+    try {
+      await request(`/api/gateway/sessions/${encodeURIComponent(session.id)}/metadata`, {
+        method: "PUT",
+        body: JSON.stringify({ nickname: nickname.trim(), notes: notes.trim() }),
+      });
+      await reload();
+    } catch (cause) { reportError(message(cause)); }
+    finally { setBusy(false); }
+  }
+
+  return <form className="session-metadata" onSubmit={save}>
+    <label>Nickname<input value={nickname} onChange={(event) => setNickname(event.target.value)} maxLength={128} placeholder={session.name} /></label>
+    <label>Notes<input value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={4096} placeholder="Optional" /></label>
+    <button className="secondary" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
+  </form>;
+}
+
 type CommandConsoleProps = {
-  agent: RealAgent;
+  agent: SessionView;
   tasks: GatewayTaskView[];
   reloadTasks: () => Promise<void>;
   reportError: (value: string) => void;
@@ -117,7 +130,7 @@ function CommandConsole({ agent, tasks, reloadTasks, reportError }: CommandConso
 
   const loadDetail = useCallback(async (taskID: string) => {
     if (!taskID) { setDetail(null); return; }
-    const value = await request<GatewayTaskDetail>(`/api/gateway/agents/${encodeURIComponent(agent.id)}/tasks/${encodeURIComponent(taskID)}`);
+    const value = await request<GatewayTaskDetail>(`/api/gateway/sessions/${encodeURIComponent(agent.id)}/tasks/${encodeURIComponent(taskID)}`);
     setDetail(value);
   }, [agent.id, request]);
 
@@ -168,7 +181,7 @@ function CommandConsole({ agent, tasks, reloadTasks, reportError }: CommandConso
     async function connect() {
       try {
         setStreamState(attempts ? "reconnecting" : "connecting");
-        const response = await request<{ ticket: string }>(`/api/gateway/agents/${encodeURIComponent(agent.id)}/tasks/${encodeURIComponent(selectedTask)}/output-ticket`, { method: "POST", body: "{}" });
+        const response = await request<{ ticket: string }>(`/api/gateway/sessions/${encodeURIComponent(agent.id)}/tasks/${encodeURIComponent(selectedTask)}/output-ticket`, { method: "POST", body: "{}" });
         if (closed) return;
         const scheme = location.protocol === "https:" ? "wss" : "ws";
         socket = new WebSocket(`${scheme}://${location.host}/api/gateway/task-output?ticket=${encodeURIComponent(response.ticket)}&taskId=${encodeURIComponent(selectedTask)}&after=${lastChunk.current}`);
@@ -211,7 +224,7 @@ function CommandConsole({ agent, tasks, reloadTasks, reportError }: CommandConso
       : { interpreter: mode, command: value, ...(cwd && { cwd }), ...(Object.keys(env).length && { env }) };
     const now = Date.now();
     try {
-      const task = await request<GatewayTaskView>(`/api/gateway/agents/${encodeURIComponent(agent.id)}/tasks`, {
+      const task = await request<GatewayTaskView>(`/api/gateway/sessions/${encodeURIComponent(agent.id)}/tasks`, {
         method: "POST",
         body: JSON.stringify({ version: 2, idempotencyKey: `ui-command-${now}`, kind: mode === "exec" ? "exec" : "shell", payload, deadline: new Date(now + timeoutSeconds * 1000 + 60_000).toISOString(), timeoutMs: timeoutSeconds * 1000 }),
       });
@@ -229,7 +242,7 @@ function CommandConsole({ agent, tasks, reloadTasks, reportError }: CommandConso
     const path = String(new FormData(form).get("path") ?? "").trim();
     const now = Date.now();
     try {
-      const task = await request<GatewayTaskView>(`/api/gateway/agents/${encodeURIComponent(agent.id)}/tasks`, {
+      const task = await request<GatewayTaskView>(`/api/gateway/sessions/${encodeURIComponent(agent.id)}/tasks`, {
         method: "POST",
         body: JSON.stringify({ version: 2, idempotencyKey: `ui-file-${now}`, kind: "file-download", payload: { path }, deadline: new Date(now + 360_000).toISOString(), timeoutMs: 300_000 }),
       });
@@ -264,9 +277,8 @@ function CommandConsole({ agent, tasks, reloadTasks, reportError }: CommandConso
     if (node) node.scrollTop = node.scrollHeight;
   }, [chunks, selectedTask, tasks.length, stdout, stderr]);
   return <section className="command-console" data-testid="command-console">
-    <div className="terminal-toolbar"><div><strong>{agent.name}</strong><span>{agent.os}/{agent.architecture} · callback {Math.round(agent.intervalMs / 1000)}s</span></div><label>Executor<select aria-label="Executor" value={mode} onChange={(event) => { setMode(event.target.value as typeof mode); setCommand(""); }}><option value="powershell" disabled={!supports("shell:powershell")}>PowerShell</option><option value="cmd" disabled={!supports("shell:cmd")}>cmd.exe</option><option value="sh" disabled={!supports("shell:sh")}>sh</option><option value="exec" disabled={!supports("exec")}>Direct executable</option></select></label><span className={`connection ${streamState === "live" || streamState === "idle" ? "live" : "reconnecting"}`}>{streamState === "idle" ? "ready" : streamState}</span><button className="terminal-clear" type="button" onClick={() => { setClearedAt(Date.now()); setSelectedTask(""); setChunks([]); }}>clear</button></div>
+    <div className="terminal-toolbar"><div><strong>{displayName(agent)}</strong><span>{agent.os}/{agent.architecture}</span></div><label>Executor<select aria-label="Executor" value={mode} onChange={(event) => { setMode(event.target.value as typeof mode); setCommand(""); }}><option value="powershell" disabled={!supports("shell:powershell")}>PowerShell</option><option value="cmd" disabled={!supports("shell:cmd")}>cmd.exe</option><option value="sh" disabled={!supports("shell:sh")}>sh</option><option value="exec" disabled={!supports("exec")}>Direct executable</option></select></label><span className={`connection ${streamState === "live" || streamState === "idle" ? "live" : "reconnecting"}`}>{streamState === "idle" ? "ready" : streamState}</span><button className="terminal-clear" type="button" onClick={() => { setClearedAt(Date.now()); setSelectedTask(""); setChunks([]); }}>clear</button></div>
     <div className="terminal-screen" ref={transcript} role="log" aria-live="polite">
-      <div className="terminal-banner"><strong>Specter session console</strong><span>Enter sends · ↑/↓ command history · output streams in real time</span></div>
       {visibleTasks.map((task) => <article className={`terminal-entry ${selectedTask === task.id ? "selected" : ""}`} key={task.id}>
         <button type="button" className="terminal-entry-command" onClick={() => setSelectedTask(task.id)}><span className="terminal-entry-prompt">{taskPrompt(task)}</span><code>{task.summary || task.kind}</code><span className={`terminal-state ${task.status}`}>{task.status}</span></button>
         {selectedTask === task.id && <div className="terminal-entry-output"><pre>{stdout || (!stderr ? task.status === "queued" ? "queued — waiting for beacon callback…" : task.status === "leased" || task.status === "running" ? "running — waiting for output…" : "(no output)" : "")}{stderr && `${stdout ? "\n" : ""}[stderr]\n${stderr}`}</pre><footer><span>{detail?.result?.exitCode !== undefined ? `exit ${detail.result.exitCode}` : task.exitCode !== undefined ? `exit ${task.exitCode}` : task.status}</span><span>{formatBytes((detail?.result?.stdoutBytes ?? task.stdoutBytes) + (detail?.result?.stderrBytes ?? task.stderrBytes))}</span>{(detail?.result?.durationMs ?? task.durationMs) !== undefined && <span>{formatDuration((detail?.result?.durationMs ?? task.durationMs)!)}</span>}{(detail?.result?.truncated ?? task.truncated) && <span className="failure-text">truncated</span>}</footer></div>}
@@ -287,7 +299,7 @@ function CommandConsole({ agent, tasks, reloadTasks, reportError }: CommandConso
   </section>;
 }
 
-function preferredMode(agent: RealAgent): "exec" | "sh" | "cmd" | "powershell" {
+function preferredMode(agent: SessionView): "exec" | "sh" | "cmd" | "powershell" {
   if (agent.os.toLowerCase() === "windows" && agent.capabilities.includes("shell:powershell")) return "powershell";
   if (agent.capabilities.includes("shell:sh")) return "sh";
   if (agent.capabilities.includes("shell:cmd")) return "cmd";
@@ -337,13 +349,13 @@ export function EnrollmentTokensScreen() {
   const [tokens, setTokens] = useState<EnrollmentTokenInfo[]>([]);
   const [created, setCreated] = useState<EnrollmentTokenCreated | null>(null);
   const [error, setError] = useState("");
-  const load = useCallback(() => request<EnrollmentTokenInfo[]>("/api/gateway/enrollment-tokens").then(setTokens), [request]);
+  const load = useCallback(() => request<EnrollmentTokenInfo[]>("/api/gateway/sessions/enrollment-tokens").then(setTokens), [request]);
   useEffect(() => { void load().catch((cause) => setError(message(cause))); }, [load]);
 
   async function create() {
     setCreated(null); setError("");
     try {
-      const value = await request<EnrollmentTokenCreated>("/api/gateway/enrollment-tokens", { method: "POST", body: JSON.stringify({ ttlSeconds: 600 }) });
+      const value = await request<EnrollmentTokenCreated>("/api/gateway/sessions/enrollment-tokens", { method: "POST", body: JSON.stringify({ ttlSeconds: 600 }) });
       setCreated(value);
       await load();
     } catch (cause) { setError(message(cause)); }
@@ -356,5 +368,6 @@ export function EnrollmentTokensScreen() {
   </section>;
 }
 
-function formatTime(value: string) { return new Date(value).toLocaleString(); }
+function displayName(session: SessionView) { return session.nickname || session.name || session.id; }
+function formatTime(value: string | null | undefined) { return value ? new Date(value).toLocaleString() : "—"; }
 function message(cause: unknown) { return cause instanceof Error ? cause.message : "Request failed"; }

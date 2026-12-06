@@ -162,6 +162,58 @@ def audit_capabilities(audit: Audit, findings: dict[str, dict]) -> set[str]:
     return ids
 
 
+def audit_operations(audit: Audit, capability_ids: set[str]) -> None:
+    path = RESEARCH / "registry/operations.yaml"
+    payload = yaml.safe_load(path.read_text())
+    if payload.get("schema_version") != 1:
+        audit.error("operations registry: unsupported schema_version")
+    operations = payload.get("operations", [])
+    expected = {"listeners", "implants", "sessions"}
+    ids = {row.get("id") for row in operations}
+    if len(operations) != 3 or ids != expected:
+        audit.error(f"operations registry: base scope must be exactly {sorted(expected)}")
+    extension_keys: set[str] = set()
+    for row in operations:
+        operation_id = row.get("id")
+        operation_required = {
+            "id", "title", "capability", "extension_key", "base", "permissions",
+            "api_routes", "ui_routes", "owns",
+        }
+        missing = operation_required - row.keys()
+        if missing:
+            audit.error(f"operation {operation_id}: missing fields {sorted(missing)}")
+        if row.get("base") is not True:
+            audit.error(f"operation {operation_id}: base operation must set base=true")
+        if row.get("capability") not in capability_ids:
+            audit.error(f"operation {operation_id}: missing capability {row.get('capability')}")
+        key = row.get("extension_key")
+        if not isinstance(key, str) or not re.fullmatch(r"operations\.[a-z][a-z0-9-]*", key):
+            audit.error(f"operation {operation_id}: invalid extension_key {key!r}")
+        elif key in extension_keys:
+            audit.error(f"operation {operation_id}: duplicate extension_key {key}")
+        extension_keys.add(key)
+        if not row.get("owns"):
+            audit.error(f"operation {operation_id}: owns must be non-empty")
+        for field in ("permissions", "api_routes", "ui_routes"):
+            if not row.get(field) or len(row[field]) != len(set(row[field])):
+                audit.error(f"operation {operation_id}: {field} must be non-empty and unique")
+    contract = payload.get("extension_contract", {})
+    required_contract = {
+        "version", "rule", "required_metadata", "backend_hooks", "frontend_hooks", "constraints"
+    }
+    missing_contract = required_contract - contract.keys()
+    if missing_contract:
+        audit.error(f"operations registry: incomplete extension contract {sorted(missing_contract)}")
+    for field in ("required_metadata", "backend_hooks", "frontend_hooks", "constraints"):
+        if not contract.get(field):
+            audit.error(f"operations registry: extension contract requires non-empty {field}")
+    required_metadata = set(contract.get("required_metadata", []))
+    for row in operations:
+        missing_metadata = required_metadata - row.keys()
+        if missing_metadata:
+            audit.error(f"operation {row.get('id')}: descriptor misses {sorted(missing_metadata)}")
+
+
 def audit_experiments(audit: Audit, artifacts: dict[str, dict], capability_ids: set[str]) -> None:
     for directory in sorted((RESEARCH / "experiments").iterdir()):
         if not directory.is_dir():
@@ -250,11 +302,20 @@ def audit_migration(audit: Audit) -> None:
     if len(old_paths) != len(set(old_paths)):
         audit.error("migration manifest has duplicate old_path entries")
     source_revision = payload.get("source_revision")
+    revision_check = subprocess.run(
+        ["git", "cat-file", "-e", f"{source_revision}^{{commit}}"], cwd=ROOT, capture_output=True, text=True
+    )
+    if revision_check.returncode != 0:
+        audit.warning(f"migration source revision {source_revision} not in shallow clone; skipping tree diff")
+        return
     original = subprocess.check_output(
         ["git", "ls-tree", "-r", "--name-only", source_revision, "research"], cwd=ROOT, text=True
     ).splitlines()
     if set(original) != set(old_paths):
         audit.error(f"migration accounting mismatch: missing={sorted(set(original)-set(old_paths))}, extra={sorted(set(old_paths)-set(original))}")
+    local_archive_present = (ROOT / "local-archive/research-work").is_dir()
+    if not local_archive_present:
+        audit.warning("local-archive/research-work is absent; skipping untracked archive verification")
     for row in entries:
         old = ROOT / row["old_path"]
         new_value = row.get("new_path")
@@ -269,7 +330,7 @@ def audit_migration(audit: Audit) -> None:
                 "research/README.md", "research/registry/observations.jsonl", "research/registry/findings.jsonl"
             } and Path(new_value).suffix not in {".md", ".py", ".sh", ".cs", ".go", ".sql", ".txt"}:
                 audit.error(f"migration target hash changed unexpectedly: {new_value}")
-        elif new_value:
+        elif new_value and local_archive_present:
             new = ROOT / new_value
             if not new.is_file():
                 audit.error(f"local archive target missing: {new_value}")
@@ -285,6 +346,7 @@ def run() -> Audit:
         artifacts = load_artifacts(audit)
         _, findings = audit_registries(audit, artifacts)
         capabilities = audit_capabilities(audit, findings)
+        audit_operations(audit, capabilities)
         audit_experiments(audit, artifacts, capabilities)
         audit_route_auth_result(audit)
         audit_markdown(audit)

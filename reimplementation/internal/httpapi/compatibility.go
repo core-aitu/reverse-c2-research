@@ -12,8 +12,8 @@ import (
 	"github.com/research/specter-reimplementation/internal/store"
 )
 
-// compatibilityRoutes registers every remaining route in the independently
-// described 7.0.0 contract. Metadata and fixture state are persistent. Routes
+// compatibilityRoutes registers the retained compatibility routes from the
+// independently described 7.0.0 contract. Metadata and fixture state are persistent. Routes
 // that would create a remote shell, deliver phishing, or build/load a payload
 // are deliberately present but fail closed through blockedCapability.
 func (s *Server) compatibilityRoutes() {
@@ -79,11 +79,6 @@ func (s *Server) compatibilityRoutes() {
 	s.mux.Handle("POST /api/PowerShellSessions", s.requireRole("admin", s.fixtureSessionPut("powershell-sessions")))
 	s.mux.Handle("DELETE /api/PowerShellSessions/{sessionId}", s.requireRole("admin", s.resourceDelete("powershell-sessions", "sessionId")))
 	s.mux.Handle("POST /api/PowerShellSessions/{sessionId}/run", s.requireRole("admin", s.blockedCapability("powershell-command", "use notebook metadata or the echo simulator")))
-
-	s.mux.Handle("GET /api/Sessions", s.protected(s.resourceList("legacy-sessions")))
-	s.mux.Handle("PUT /api/Sessions", s.requireRole("admin", s.resourcePut("legacy-sessions", "sessionId")))
-	s.mux.Handle("DELETE /api/Sessions", s.requireRole("admin", s.resourceDelete("legacy-sessions", "sessionid")))
-	s.mux.Handle("PUT /api/Sessions/SessionUpateNicknameAndNotes", s.requireRole("admin", s.resourcePut("legacy-sessions", "sessionId")))
 
 	s.sshCompatibilityRoutes()
 	s.torCompatibilityRoutes()
