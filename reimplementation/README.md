@@ -39,7 +39,7 @@ database credentials. The superseded boundary is retained in
 architecture, capability states and enablement gates are defined by
 [`ADR 0003`](docs/adr/0003-full-compatibility-execution-plane.md).
 
-The typed catalog groups use the original paths and camel-case JSON representations. Their independently described field catalog is in `contracts/dto-catalog.json`, pinned to the ApiClient artifact SHA-256/MVID and static managed-metadata evidence. Every enabled listener binds the port from its root HTTPS URL inside the configured `SPECTER_AGENT_PORT_MIN`/`MAX` range. Enabling starts it, disabling or deleting the last callback on a port stops it, and multiple hostnames on one port use SNI certificate selection without a server restart. Compose publishes ports 8443–8453 by default. The certificate catalog generates RSA-3072 X.509 key pairs, imports matching PEM certificate/private-key pairs and exports the public CA. Private keys are never returned by the API, but are stored in PostgreSQL because the gateway needs them for hot TLS selection; production deployments should protect and encrypt the database volume.
+The typed catalog groups use the original paths and camel-case JSON representations. Their independently described field catalog is in `contracts/dto-catalog.json`, pinned to the ApiClient artifact SHA-256/MVID and static managed-metadata evidence. Every enabled listener binds the port from its root HTTPS URL (defaults to port `443` when omitted). Enabling starts it, disabling or deleting the last callback on a port stops it, and multiple hostnames on one port use SNI certificate selection without a server restart. Compose publishes ports `8443–8499` by default (override via `SPECTER_AGENT_PORTS`). The certificate catalog generates RSA-3072 X.509 key pairs, imports matching PEM certificate/private-key pairs and exports the public CA. Private keys are never returned by the API, but are stored in PostgreSQL because the gateway needs them for hot TLS selection; production deployments should protect and encrypt the database volume.
 
 Scripts queue version-2 shell tasks to a selected beacon. A wordlist expands `{{ENTRY}}` and `{{INDEX}}`, while request variables expand `{{NAME}}`; expansion is bounded to 100 entries. Uploaded PowerShell modules are bounded to 48 KiB and are prepended to the operator-supplied command before a task is queued. Workflow code cells are queued in cell order as individual PowerShell tasks. The license screen and writable license API were removed; the pinned legacy compatibility route returns `410 Gone`.
 
@@ -127,9 +127,8 @@ the same runtime data in memory, leaving no JSON or temporary state beside the
 executable.
 
 The API enables callback listeners only when `SPECTER_AGENT_TLS_CERT` and
-`SPECTER_AGENT_TLS_KEY` are both configured. `SPECTER_AGENT_PORT_MIN` and
-`SPECTER_AGENT_PORT_MAX` default to 8443 and 8453; the same range is published
-by Compose. Agent routes reached through the plain management listener return
+`SPECTER_AGENT_TLS_KEY` are both configured. Compose publishes ports `8443-8499`
+by default (`SPECTER_AGENT_PORTS`). Agent routes reached through the plain management listener return
 `426 Upgrade Required`.
 
 Artifact content additionally supports ordered, non-resumable v1 chunk

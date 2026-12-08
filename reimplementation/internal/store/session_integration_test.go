@@ -193,4 +193,13 @@ func TestSessionLifecycleAndIdempotentTermination(t *testing.T) {
 	if err != nil || raceSession.SessionState != domain.SessionTerminated {
 		t.Fatalf("check-in/termination race session=%#v err=%v", raceSession, err)
 	}
+	if err = storage.DeleteSession(ctx, raceID, "operator"); err != nil {
+		t.Fatalf("DeleteSession: %v", err)
+	}
+	if _, err = storage.AgentIdentity(ctx, raceID); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("deleted session remained queryable: %v", err)
+	}
+	if err = storage.DeleteSession(ctx, raceID, "operator"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("expected ErrNotFound deleting already-deleted session, got: %v", err)
+	}
 }

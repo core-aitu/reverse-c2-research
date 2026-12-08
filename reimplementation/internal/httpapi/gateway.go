@@ -38,6 +38,7 @@ func (s *Server) agentGatewayRoutes() {
 	s.mux.Handle("GET /api/gateway/sessions", s.requirePermission(auth.PermissionSessionsRead, http.HandlerFunc(s.gatewaySessions)))
 	s.mux.Handle("PUT /api/gateway/sessions/{id}/metadata", s.requirePermission(auth.PermissionSessionsManage, http.HandlerFunc(s.updateSessionMetadata)))
 	s.mux.Handle("POST /api/gateway/sessions/{id}/terminate", s.requirePermission(auth.PermissionSessionsManage, http.HandlerFunc(s.terminateSession)))
+	s.mux.Handle("DELETE /api/gateway/sessions/{id}", s.requirePermission(auth.PermissionSessionsManage, http.HandlerFunc(s.deleteSession)))
 	s.mux.Handle("GET /api/gateway/listener", s.protected(http.HandlerFunc(s.gatewayListener)))
 	s.mux.Handle("GET /api/gateway/listener/ca", s.requireRole("admin", http.HandlerFunc(s.gatewayListenerCA)))
 	s.mux.Handle("GET /api/gateway/sessions/{id}/tasks", s.requirePermission(auth.PermissionSessionsManage, http.HandlerFunc(s.gatewaySessionTasks)))
@@ -81,8 +82,9 @@ func (s *Server) gatewayListener(w http.ResponseWriter, _ *http.Request) {
 		status = "degraded"
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"endpoint": s.cfg.AgentPublicURL, "portMin": s.cfg.AgentPortMin, "portMax": s.cfg.AgentPortMax,
-		"tlsConfigured": tlsConfigured, "ready": ready, "status": status,
+		"endpoint":       s.cfg.AgentPublicURL,
+		"publishedPorts": s.cfg.PublishedPorts,
+		"tlsConfigured":  tlsConfigured, "ready": ready, "status": status,
 	})
 }
 
@@ -612,6 +614,22 @@ func (s *Server) terminateSession(w http.ResponseWriter, r *http.Request) {
 		s.audit(r.Context(), principal(r).Username, "SessionTerminated", identity.ID, "credentials revoked and active tasks cancelled")
 	}
 	writeJSON(w, http.StatusOK, sessionView(identity, time.Now().UTC()))
+}
+
+func (s *Server) deleteSession(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if err := s.store.DeleteSession(r.Context(), id, principal(r).Username); errors.Is(err, store.ErrNotFound) {
+		writeError(w, http.StatusNotFound, "session not found")
+		return
+	} else if err != nil {
+		s.internalError(w, err)
+		return
+	}
+	s.agentMu.Lock()
+	delete(s.agentActive, id)
+	s.agentMu.Unlock()
+	s.audit(r.Context(), principal(r).Username, "SessionDeleted", id, "session deleted, credentials revoked, and active tasks cancelled")
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (s *Server) gatewaySessionTasks(w http.ResponseWriter, r *http.Request) {

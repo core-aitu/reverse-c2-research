@@ -272,11 +272,29 @@ func (s *Store) UpdateListener(ctx context.Context, request domain.UpdateListene
 }
 
 func (s *Store) DeleteListener(ctx context.Context, prefix string) error {
-	command, err := s.pool.Exec(ctx, "DELETE FROM listener WHERE prefix=$1", prefix)
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	if _, err = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, prefix); err != nil {
+		return err
+	}
+	var inUse bool
+	if err = tx.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM app_implant_profiles WHERE listener_prefix=$1 AND deleted_at IS NULL)", prefix).Scan(&inUse); err != nil {
+		return err
+	}
+	if inUse {
+		return ErrInUse
+	}
+	command, err := tx.Exec(ctx, "DELETE FROM listener WHERE prefix=$1", prefix)
 	if err == nil && command.RowsAffected() == 0 {
 		return ErrNotFound
 	}
-	return err
+	if err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
 }
 
 func validateListener(prefix, certificateName string) error {

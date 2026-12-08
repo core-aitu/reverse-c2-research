@@ -103,8 +103,7 @@ services:
       SPECTER_ENABLE_FIXTURES: ${SPECTER_ENABLE_FIXTURES:-false}
       SPECTER_ENABLE_REAL_ADAPTERS: ${SPECTER_ENABLE_REAL_ADAPTERS:-false}
       SPECTER_MIGRATIONS_DIR: /app/migrations
-      SPECTER_AGENT_PORT_MIN: ${SPECTER_AGENT_PORT_MIN:-8443}
-      SPECTER_AGENT_PORT_MAX: ${SPECTER_AGENT_PORT_MAX:-8453}
+      SPECTER_AGENT_PORTS: ${SPECTER_AGENT_PORTS:-8443-8499}
       SPECTER_AGENT_PUBLIC_URL: ${SPECTER_AGENT_PUBLIC_URL:-https://localhost:8443}
       SPECTER_AGENT_TLS_CERT: /certs/tls.crt
       SPECTER_AGENT_TLS_KEY: /certs/tls.key
@@ -131,7 +130,7 @@ services:
       retries: 3
       start_period: 10s
     ports:
-      - "${SPECTER_AGENT_PORT_MIN:-8443}-${SPECTER_AGENT_PORT_MAX:-8453}:${SPECTER_AGENT_PORT_MIN:-8443}-${SPECTER_AGENT_PORT_MAX:-8453}"
+      - "${SPECTER_AGENT_PORTS:-8443-8499}:${SPECTER_AGENT_PORTS:-8443-8499}"
     volumes:
       - specter-agent-certs:/certs:ro
     networks: [specter-edge, specter-lab]

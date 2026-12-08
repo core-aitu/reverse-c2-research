@@ -85,3 +85,32 @@ func TestChecksumManifestRequiresExactBinaryEntry(t *testing.T) {
 		}
 	}
 }
+
+func TestNormalizeListenerPrefix(t *testing.T) {
+	server := &Server{}
+	for _, test := range []struct {
+		input string
+		want  string
+	}{
+		{input: "https://192.168.122.135:8444", want: "https://192.168.122.135:8444/"},
+		{input: " https://192.168.122.135:8443/ ", want: "https://192.168.122.135:8443/"},
+		{input: "https://listener.lab.local", want: "https://listener.lab.local/"},
+		{input: "https://listener.lab.local:9000", want: "https://listener.lab.local:9000/"},
+	} {
+		got, errMsg := server.normalizeListenerPrefix(test.input)
+		if errMsg != "" || got != test.want {
+			t.Fatalf("normalizeListenerPrefix(%q)=(%q,%q) want (%q,\"\")", test.input, got, errMsg, test.want)
+		}
+	}
+	for _, invalid := range []string{
+		"http://192.168.122.135:8444/",
+		"https://192.168.122.135:8444/path",
+		"https://192.168.122.135:0/",
+		"https://192.168.122.135:70000/",
+		"https://user:pass@192.168.122.135:8444/",
+	} {
+		if got, errMsg := server.normalizeListenerPrefix(invalid); errMsg == "" {
+			t.Fatalf("invalid prefix accepted: %q -> %q", invalid, got)
+		}
+	}
+}

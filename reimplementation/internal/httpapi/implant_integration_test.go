@@ -105,13 +105,18 @@ func TestImplantProfileBuildAndImmutableDownload(t *testing.T) {
 			events.NewHub(), slog.New(slog.NewTextHandler(io.Discard, nil)))
 	}
 	handler := makeHandler()
-	claims := auth.Claims{Username: "operator", Roles: []string{"operator"}, Permissions: auth.PermissionsForRoles([]string{"operator"}),
-		RegisteredClaims: jwt.RegisteredClaims{Issuer: "specter-reimplementation", ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Minute))}}
-	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte(secret))
-	if err != nil {
-		t.Fatal(err)
+	signToken := func(username string, roles ...string) string {
+		claims := auth.Claims{Username: username, Roles: roles, Permissions: auth.PermissionsForRoles(roles),
+			RegisteredClaims: jwt.RegisteredClaims{Issuer: "specter-reimplementation", ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Minute))}}
+		signed, signErr := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte(secret))
+		if signErr != nil {
+			t.Fatal(signErr)
+		}
+		return signed
 	}
-	do := func(method, path string, body any) *httptest.ResponseRecorder {
+	token := signToken("operator", "operator")
+	adminToken := signToken("admin", "admin")
+	doAs := func(bearer, method, path string, body any) *httptest.ResponseRecorder {
 		var content io.Reader
 		if body != nil {
 			encoded, marshalErr := json.Marshal(body)
@@ -121,13 +126,16 @@ func TestImplantProfileBuildAndImmutableDownload(t *testing.T) {
 			content = bytes.NewReader(encoded)
 		}
 		request := httptest.NewRequest(method, path, content)
-		request.Header.Set("Authorization", "Bearer "+token)
+		request.Header.Set("Authorization", "Bearer "+bearer)
 		if body != nil {
 			request.Header.Set("Content-Type", "application/json")
 		}
 		response := httptest.NewRecorder()
 		handler.ServeHTTP(response, request)
 		return response
+	}
+	do := func(method, path string, body any) *httptest.ResponseRecorder {
+		return doAs(token, method, path, body)
 	}
 	expiredResponse := do(http.MethodPost, "/api/implants", map[string]any{"name": "expired-" + suffix,
 		"listenerPrefix": listenerPrefix, "callbackIntervalMs": 1000, "jitterMs": 500, "expiresAt": time.Now().Add(-time.Minute)})
@@ -316,10 +324,22 @@ func TestImplantProfileBuildAndImmutableDownload(t *testing.T) {
 	if removed, drainErr := storage.DrainObjectGC(ctx, 100); drainErr != nil || removed < 1 {
 		t.Fatalf("GC removed=%d err=%v", removed, drainErr)
 	}
+	if response := doAs(adminToken, http.MethodDelete, "/api/Listeners", listenerPrefix); response.Code != http.StatusConflict {
+		t.Fatalf("active profile listener delete status=%d body=%s", response.Code, response.Body.String())
+	}
+	if response := do(http.MethodDelete, "/api/implants/"+expired.ID, nil); response.Code != http.StatusOK {
+		t.Fatalf("delete expired profile status=%d body=%s", response.Code, response.Body.String())
+	}
 	if response := do(http.MethodDelete, "/api/implants/"+profile.ID, nil); response.Code != http.StatusOK {
 		t.Fatalf("delete status=%d body=%s", response.Code, response.Body.String())
 	}
 	if response := do(http.MethodGet, "/api/implants/"+profile.ID+"/builds", nil); response.Code != http.StatusOK || !strings.Contains(response.Body.String(), build.ID) {
 		t.Fatalf("history after delete status=%d body=%s", response.Code, response.Body.String())
+	}
+	if response := doAs(adminToken, http.MethodDelete, "/api/Listeners", listenerPrefix); response.Code != http.StatusOK {
+		t.Fatalf("soft-deleted profile listener delete status=%d body=%s", response.Code, response.Body.String())
+	}
+	if deletedProfile, deletedErr := storage.ImplantProfile(ctx, profile.ID, true); deletedErr != nil || deletedProfile.ListenerPrefix != "" {
+		t.Fatalf("deleted profile after listener delete=%#v err=%v", deletedProfile, deletedErr)
 	}
 }

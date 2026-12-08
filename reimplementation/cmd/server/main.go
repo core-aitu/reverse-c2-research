@@ -121,7 +121,7 @@ func main() {
 		}
 	}()
 	if cfg.AgentTLSCert != "" {
-		callbackRuntime := listenerruntime.New(database, handler, logger, cfg.AgentPortMin, cfg.AgentPortMax)
+		callbackRuntime := listenerruntime.New(database, handler, logger)
 		go callbackRuntime.Run(ctx)
 	}
 

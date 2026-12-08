@@ -18,7 +18,7 @@ var (
 	ErrImplantProfileExists  = errors.New("implant profile name already exists")
 )
 
-const implantProfileColumns = `p.id,p.name,p.listener_prefix,p.callback_interval_ms,p.jitter_ms,p.expires_at,
+const implantProfileColumns = `p.id,p.name,COALESCE(p.listener_prefix,''),p.callback_interval_ms,p.jitter_ms,p.expires_at,
 	p.created_by,p.created_at,p.updated_at,p.deleted_at,
 	(SELECT count(*) FROM app_beacon_builds b WHERE b.implant_id=p.id),
 	(SELECT max(b.completed_at) FROM app_beacon_builds b WHERE b.implant_id=p.id AND b.status='ready')`

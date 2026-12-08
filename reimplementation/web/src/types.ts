@@ -121,8 +121,7 @@ export type SessionView = {
 
 export type GatewayListener = {
   endpoint: string;
-  portMin: number;
-  portMax: number;
+  publishedPorts?: string;
   tlsConfigured: boolean;
   ready: boolean;
   status: "online" | "degraded" | "offline";
