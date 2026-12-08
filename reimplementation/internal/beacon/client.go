@@ -152,6 +152,7 @@ func New(cfg Config) (*Client, error) {
 		return nil, err
 	}
 	c := &Client{cfg: cfg, worker: worker, state: State{Version: 1}}
+	c.worker.SetClock(c.now)
 	if cfg.MemoryState {
 		sequence := time.Now().UTC().UnixNano()
 		if sequence < 1 {
@@ -177,21 +178,26 @@ func New(cfg Config) (*Client, error) {
 
 func (c *Client) Run(ctx context.Context) error {
 	defer c.cfg.HTTPClient.CloseIdleConnections()
-	if !c.cfg.ExpiresAt.IsZero() {
-		if !c.now().Before(c.cfg.ExpiresAt) {
-			return nil
-		}
-		var cancel context.CancelFunc
-		ctx, cancel = context.WithDeadline(ctx, c.cfg.ExpiresAt)
-		defer cancel()
-	}
 	backoff, delay := c.cfg.MinBackoff, time.Duration(0)
 	for {
-		if err := wait(ctx, delay); err != nil {
+		waitDuration := delay
+		if !c.cfg.ExpiresAt.IsZero() {
+			remaining := c.cfg.ExpiresAt.Sub(c.now())
+			if remaining <= 0 {
+				return nil
+			}
+			if waitDuration > remaining {
+				waitDuration = remaining
+			}
+		}
+		if err := wait(ctx, waitDuration); err != nil {
 			if !c.cfg.ExpiresAt.IsZero() && !c.now().Before(c.cfg.ExpiresAt) {
 				return nil
 			}
 			return err
+		}
+		if !c.cfg.ExpiresAt.IsZero() && !c.now().Before(c.cfg.ExpiresAt) {
+			return nil
 		}
 		wasUnenrolled := c.state.Identity == ""
 		var err error
@@ -584,6 +590,9 @@ func (c *Client) requestWithHeaders(ctx context.Context, method, path, authoriza
 		retryable := response.StatusCode == http.StatusRequestTimeout || response.StatusCode == http.StatusTooEarly || response.StatusCode == http.StatusTooManyRequests || response.StatusCode >= 500
 		return nil, &requestError{status: response.StatusCode, permanent: !retryable && !clockAdjusted, clockAdjusted: clockAdjusted}
 	}
+	if strings.HasPrefix(authorization, "Bearer ") {
+		c.calibrateClock(response, 5*time.Second)
+	}
 	if response.Header.Get("X-Specter-Protocol-Version") != fmt.Sprint(gateway.Version) {
 		response.Body.Close()
 		return nil, &requestError{permanent: true, err: errors.New("gateway response protocol downgrade rejected")}
@@ -705,17 +714,21 @@ func (c *Client) syncClockFromResponse(response *http.Response) bool {
 	if response.StatusCode != http.StatusBadRequest && response.StatusCode != http.StatusUnauthorized {
 		return false
 	}
+	return c.calibrateClock(response, 30*time.Second)
+}
+
+func (c *Client) calibrateClock(response *http.Response, threshold time.Duration) bool {
 	serverTime, err := http.ParseTime(response.Header.Get("Date"))
 	if err != nil {
 		return false
 	}
 	offset := serverTime.UTC().Sub(time.Now().UTC())
-	if absDuration(offset) <= 30*time.Second {
+	if absDuration(offset) <= threshold {
 		return false
 	}
 	c.clockMu.Lock()
 	defer c.clockMu.Unlock()
-	if absDuration(offset-c.clockOffset) <= 30*time.Second {
+	if absDuration(offset-c.clockOffset) <= threshold {
 		return false
 	}
 	c.clockOffset = offset
