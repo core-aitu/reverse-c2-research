@@ -23,9 +23,14 @@ on:
         required: false
         type: string
   push:
+    branches: [main, dev]
     paths: ["reimplementation/**", "research/**", ".github/workflows/reimplementation.yml"]
   pull_request:
     paths: ["reimplementation/**", "research/**", ".github/workflows/reimplementation.yml"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   contracts:
@@ -45,14 +50,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v6
-        with: { go-version: "1.27.4" }
-      - working-directory: reimplementation
+        with:
+          go-version: "1.27.4"
+          cache-dependency-path: reimplementation/go.sum
+      - name: Check formatting and vet
+        working-directory: reimplementation
         run: |
-          test -z "$(gofmt -l cmd internal)"
+          test -z "$(gofmt -l cmd internal tests)"
           go vet ./...
-          go test -race ./...
-          go test -fuzz=FuzzDecodeGatewayFrames -fuzztime=10s ./internal/gateway
-          make beacon-build beacon-template sbom checksums verify-fresh verify-reproducible verify-template-reproducible integration-binary VERSION=7.0.0-lab
+      - name: Run Go tests with race detector
+        working-directory: reimplementation
+        run: go test -race ./...
+      - name: Run gateway frame fuzz test
+        working-directory: reimplementation
+        run: go test -fuzz=FuzzDecodeGatewayFrames -fuzztime=10s ./internal/gateway
+      - name: Build and verify beacon binaries
+        working-directory: reimplementation
+        run: make beacon-build beacon-template sbom checksums verify-fresh verify-reproducible verify-template-reproducible integration-binary VERSION=7.0.0-lab
       - uses: actions/upload-artifact@v4
         with:
           name: implant-template-7.0.0-lab-windows-amd64
@@ -66,7 +80,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v6
-        with: { go-version: "1.27.4" }
+        with:
+          go-version: "1.27.4"
+          cache-dependency-path: reimplementation/go.sum
       - working-directory: reimplementation
         run: |
           go test -race ./internal/agentworker ./internal/beacon ./internal/gateway
@@ -100,7 +116,9 @@ jobs:
       - uses: actions/setup-node@v6
         with: { node-version: "26.13.0" }
       - uses: actions/setup-go@v6
-        with: { go-version: "1.27.4" }
+        with:
+          go-version: "1.27.4"
+          cache-dependency-path: reimplementation/go.sum
       - uses: pnpm/action-setup@v4
         with: { version: "11.25.0" }
       - name: Install browser test dependencies
@@ -162,7 +180,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v6
-        with: { go-version: "1.27.4" }
+        with:
+          go-version: "1.27.4"
+          cache-dependency-path: reimplementation/go.sum
       - name: Install cosign
         uses: sigstore/cosign-installer@v3
       - name: Build and sign Windows x64 implant template
