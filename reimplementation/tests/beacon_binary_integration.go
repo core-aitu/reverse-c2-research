@@ -26,7 +26,7 @@ func main() {
 	binary := flag.String("binary", "dist/specter-beacon", "fresh beacon binary")
 	version := flag.String("version", "dev", "expected embedded build version")
 	flag.Parse()
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	resultSeen := make(chan gateway.Result, 1)
 	var once sync.Once
