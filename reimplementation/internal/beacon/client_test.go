@@ -393,50 +393,78 @@ func TestRunningSleepIsCancelledBySignedStatusPoll(t *testing.T) {
 }
 
 func TestMemoryStateCalibratesClockSkewFromServerDate(t *testing.T) {
-	serverNow := time.Now().UTC().Add(-5 * time.Hour)
-	attempts := 0
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		attempts++
-		w.Header().Set("Date", serverNow.Format(http.TimeFormat))
-		w.Header().Set("X-Specter-Protocol-Version", "1")
-		if r.URL.Path != "/api/agent/v1/checkin" {
-			http.NotFound(w, r)
-			return
-		}
-		body, _ := io.ReadAll(r.Body)
-		checkin, err := gateway.DecodeCheckin(body)
-		if err != nil {
-			http.Error(w, "bad checkin", http.StatusBadRequest)
-			return
-		}
-		delta := serverNow.Sub(checkin.Timestamp)
-		if delta < 0 {
-			delta = -delta
-		}
-		if delta > gateway.ClockSkewTolerance {
-			http.Error(w, "clock skew", http.StatusBadRequest)
-			return
-		}
-		sequence, _ := strconv.ParseUint(r.Header.Get("X-Specter-Sequence"), 10, 64)
-		if !gateway.VerifyRequestSignature("embedded-identity", r.Method, r.URL.Path, r.Header.Get("X-Specter-Timestamp"), r.Header.Get("X-Specter-Nonce"), sequence, body, r.Header.Get("X-Specter-Signature"), serverNow) {
-			http.Error(w, "bad signature", http.StatusUnauthorized)
-			return
-		}
-		frame, _ := gateway.EncodeTaskBatch(gateway.TaskBatch{Sequence: checkin.Sequence})
-		_, _ = w.Write(frame)
-	}))
-	defer server.Close()
-	client, err := New(Config{
-		Endpoint: server.URL, IdentityToken: "embedded-identity", AgentID: "agent-skew", Name: "skew",
-		MemoryState: true, Interval: time.Second, BatchSize: 1, AllowInsecureLoopback: true,
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err = client.checkin(context.Background()); err != nil {
-		t.Fatalf("skewed check-in failed: %v", err)
-	}
-	if attempts != 2 {
-		t.Fatalf("attempts=%d want 2", attempts)
+	for _, tc := range []struct {
+		name string
+		skew time.Duration
+		want int
+	}{
+		{name: "large skew adjusts after 400 and runs task", skew: -5 * time.Hour, want: 2},
+		{name: "moderate skew calibrates on 200 and runs task", skew: -3 * time.Minute, want: 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			serverNow := time.Now().UTC().Add(tc.skew)
+			attempts := 0
+			var gotResult gateway.Result
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Date", serverNow.Format(http.TimeFormat))
+				w.Header().Set("X-Specter-Protocol-Version", "1")
+				body, _ := io.ReadAll(r.Body)
+				sequence, _ := strconv.ParseUint(r.Header.Get("X-Specter-Sequence"), 10, 64)
+				if r.URL.Path == "/api/agent/v1/checkin" {
+					attempts++
+				}
+				if !gateway.VerifyRequestSignature("embedded-identity", r.Method, r.URL.Path, r.Header.Get("X-Specter-Timestamp"), r.Header.Get("X-Specter-Nonce"), sequence, body, r.Header.Get("X-Specter-Signature"), serverNow) {
+					http.Error(w, "clock skew or bad signature", http.StatusBadRequest)
+					return
+				}
+				switch r.URL.Path {
+				case "/api/agent/v1/checkin":
+					checkin, err := gateway.DecodeCheckin(body)
+					if err != nil {
+						http.Error(w, "bad checkin", http.StatusBadRequest)
+						return
+					}
+					if absDuration(serverNow.Sub(checkin.Timestamp)) > gateway.ClockSkewTolerance {
+						http.Error(w, "clock skew", http.StatusBadRequest)
+						return
+					}
+					frame, _ := gateway.EncodeTaskBatch(gateway.TaskBatch{
+						Sequence: checkin.Sequence,
+						Tasks: []gateway.Task{{
+							ID: "task-skew", Version: 1, IdempotencyKey: "k1", Kind: "echo",
+							Payload: json.RawMessage(`{"value":"ok"}`), Cursor: 1,
+							Deadline: serverNow.Add(time.Minute), Timeout: 10 * time.Second,
+						}},
+					})
+					_, _ = w.Write(frame)
+				case "/api/agent/v1/ack":
+					frame, _ := gateway.EncodeAck(gateway.Ack{Sequence: sequence, Cursor: 1})
+					_, _ = w.Write(frame)
+				case "/api/agent/v1/results":
+					decoded, err := gateway.DecodeResult(body)
+					if err == nil {
+						gotResult = decoded
+					}
+					frame, _ := gateway.EncodeAck(gateway.Ack{Sequence: sequence, Cursor: 1})
+					_, _ = w.Write(frame)
+				default:
+					http.NotFound(w, r)
+				}
+			}))
+			defer server.Close()
+			client, err := New(Config{
+				Endpoint: server.URL, IdentityToken: "embedded-identity", AgentID: "agent-skew", Name: "skew",
+				MemoryState: true, Interval: time.Second, BatchSize: 1, AllowInsecureLoopback: true,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err = client.checkin(context.Background()); err != nil {
+				t.Fatalf("skewed check-in failed: %v", err)
+			}
+			if attempts != tc.want || !gotResult.Success {
+				t.Fatalf("attempts=%d want=%d result=%+v (want success)", attempts, tc.want, gotResult)
+			}
+		})
 	}
 }

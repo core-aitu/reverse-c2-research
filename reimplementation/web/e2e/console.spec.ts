@@ -47,49 +47,77 @@ test("administrator can inspect the operator console without creating beacon tas
   await expect(page.getByRole("heading", { name: "Specter", exact: true })).toBeVisible();
 });
 
-test("administrator manages implant profiles and builds from the context menu", async ({ page }) => {
+test("administrator manages implant profiles and builds from the context menu", async ({ page, request }) => {
   test.skip(!password, "SPECTER_ADMIN_PASSWORD is required for the live-stack test");
-  await page.goto("/");
-  await page.getByLabel("Username").fill(username);
-  await page.getByLabel("Password").fill(password!);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.getByRole("button", { name: "Implants", exact: true }).click();
-  await expect(page.getByTestId("implant-profiles")).toBeVisible();
-  await expect(page.getByText(/Payload pipeline|release selector|development template|7\.0\.0-lab · Windows x64 EXE/i)).toHaveCount(0);
-  await expect(page.locator(".row-menu")).toHaveCount(0);
-
   const name = `pw-${Date.now()}`;
-  await page.getByRole("button", { name: "Create implant" }).click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("Name").fill(name);
-  const listeners = dialog.getByLabel("Callback listener");
-  const options = await listeners.locator("option").count();
-  test.skip(options < 2, "an online listener is required");
-  await listeners.selectOption({ index: 1 });
-  await dialog.getByLabel("Interval (seconds)").fill("5");
-  await dialog.getByLabel("Jitter (seconds)").fill("2");
-  await dialog.getByRole("button", { name: "Save profile" }).click();
+  try {
+    await page.goto("/");
+    await page.getByLabel("Username").fill(username);
+    await page.getByLabel("Password").fill(password!);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.getByRole("button", { name: "Implants", exact: true }).click();
+    await expect(page.getByTestId("implant-profiles")).toBeVisible();
+    await expect(page.getByText(/Payload pipeline|release selector|development template|7\.0\.0-lab · Windows x64 EXE/i)).toHaveCount(0);
+    await expect(page.locator(".row-menu")).toHaveCount(0);
 
-  const row = page.getByRole("row").filter({ hasText: name });
-  await expect(row).toBeVisible();
-  await row.click({ button: "right" });
-  const buildAction = page.getByRole("menuitem", { name: /Build.*Windows x64 EXE/ });
-  await expect(buildAction).toBeVisible();
-  const download = page.waitForEvent("download");
-  await buildAction.click();
-  await download;
-  await expect(page.getByTestId("implant-build-history").getByText("ready", { exact: true })).toBeVisible();
-  await expect(page.getByTestId("implant-build-history").getByText("Windows x64 EXE", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Create implant" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Name").fill(name);
+    const listeners = dialog.getByLabel("Callback listener");
+    const options = await listeners.locator("option").count();
+    test.skip(options < 2, "an online listener is required");
+    await listeners.selectOption({ index: 1 });
+    await dialog.getByLabel("Interval (seconds)").fill("5");
+    await dialog.getByLabel("Jitter (seconds)").fill("2");
+    await dialog.getByRole("button", { name: "Save profile" }).click();
 
-  await row.click({ button: "right" });
-  await page.getByRole("menuitem", { name: "Edit" }).click();
-  await expect(dialog.getByLabel("Name")).toHaveValue(name);
-  await dialog.getByRole("button", { name: "Save profile" }).click();
+    const row = page.getByRole("row").filter({ hasText: name });
+    await expect(row).toBeVisible();
+    await row.click({ button: "right" });
+    const buildAction = page.getByRole("menuitem", { name: /Build.*Windows x64 EXE/ });
+    await expect(buildAction).toBeVisible();
+    const download = page.waitForEvent("download");
+    await buildAction.click();
+    await download;
+    await expect(page.getByTestId("implant-build-history").getByText("ready", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("implant-build-history").getByText("Windows x64 EXE", { exact: true })).toBeVisible();
 
-  page.once("dialog", confirmation => confirmation.accept());
-  await row.click({ button: "right" });
-  await page.getByRole("menuitem", { name: "Delete" }).click();
-  await expect(row).toHaveCount(0);
+    await row.click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Edit" }).click();
+    await expect(dialog.getByLabel("Name")).toHaveValue(name);
+    await dialog.getByRole("button", { name: "Save profile" }).click();
+
+    page.once("dialog", confirmation => confirmation.accept());
+    await row.click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Delete" }).click();
+    await expect(row).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Sessions", exact: true }).first().click();
+    const sessionTab = page.locator(".session-tabs button", { hasText: name });
+    await expect(sessionTab).toBeVisible();
+    await sessionTab.click();
+    page.once("dialog", confirmation => confirmation.accept());
+    await page.getByRole("button", { name: "Delete session", exact: true }).click();
+    await expect(sessionTab).toHaveCount(0);
+  } finally {
+    const login = await request.post("/api/Accounts/authenticate", { data: { username, password } });
+    if (login.ok()) {
+      const admin = await login.json() as { jwtToken: string };
+      const headers = { Authorization: `Bearer ${admin.jwtToken}` };
+      const profiles = await request.get("/api/implants", { headers });
+      if (profiles.ok()) {
+        for (const profile of await profiles.json() as Array<{ id: string; name: string }>) {
+          if (profile.name === name) await request.delete(`/api/implants/${encodeURIComponent(profile.id)}`, { headers });
+        }
+      }
+      const sessions = await request.get("/api/gateway/sessions", { headers });
+      if (sessions.ok()) {
+        for (const session of await sessions.json() as Array<{ id: string; name: string }>) {
+          if (session.name === name) await request.delete(`/api/gateway/sessions/${encodeURIComponent(session.id)}`, { headers });
+        }
+      }
+    }
+  }
 });
 
 test("viewer sees implant profiles and history without management actions", async ({ page, request }) => {

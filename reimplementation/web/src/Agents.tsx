@@ -42,6 +42,16 @@ export function AgentsScreen() {
     } catch (cause) { setError(message(cause)); }
   }
 
+  async function remove(session: SessionView) {
+    if (!window.confirm(`Delete ${displayName(session)}? Credentials will be revoked, active tasks cancelled, and the session removed from this list.`)) return;
+    setError("");
+    try {
+      await request(`/api/gateway/sessions/${encodeURIComponent(session.id)}`, { method: "DELETE" });
+      await load();
+      setTasks([]);
+    } catch (cause) { setError(message(cause)); }
+  }
+
   async function cancelTask(task: GatewayTaskView) {
     if (!window.confirm(`Request cancellation for task ${task.id}?`)) return;
     try {
@@ -63,7 +73,7 @@ export function AgentsScreen() {
         <article><small>First seen</small><strong>{formatTime(selected.firstSeen)}</strong></article>
       </div>}
       {selected && canManage && <SessionMetadata session={selected} reload={load} reportError={setError} />}
-      {selected && canManage && selected.state !== "terminated" && <div className="button-row destructive-actions"><button className="danger" onClick={() => terminate(selected)}>Terminate session</button></div>}
+      {selected && canManage && <div className="button-row destructive-actions">{selected.state !== "terminated" && <button className="danger" onClick={() => terminate(selected)}>Terminate session</button>}<button className="danger" onClick={() => remove(selected)}>Delete session</button></div>}
       {selected && canManage && selected.state === "active" && <CommandConsole agent={selected} tasks={tasks} reloadTasks={loadTasks} reportError={setError} />}
       {!!selected && canManage && <section className="task-activity"><div className="section-heading"><h3>Activity</h3><span className="badge">{tasks.length}</span></div>
         <div className="task-list">{tasks.slice(0, 100).map((task) => <article className="task-row" key={task.id}>

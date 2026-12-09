@@ -10,13 +10,13 @@ export function AiFunctionsScreen() {
   const load = useCallback(() => request<AiFunctionDefinition[]>("/api/AiFunctionDefinitions").then(setValues), [request]);
   useEffect(() => { void load().catch((cause) => setError(message(cause))); }, [load]);
   async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); const data = new FormData(event.currentTarget); const argument = String(data.get("argument") || "text");
+    event.preventDefault(); const form = event.currentTarget; const data = new FormData(form); const argument = String(data.get("argument") || "text");
     try {
       await request("/api/AiFunctionDefinitions", { method: "POST", body: JSON.stringify({
         functionId: String(data.get("functionId")), name: String(data.get("name")), description: String(data.get("description")),
         documentation: "Deterministic clean-room fixture function.", approvalLevel: String(data.get("approvalLevel")),
         definition: JSON.stringify({ version: 1, operation: String(data.get("operation")), argument }),
-      }) }); event.currentTarget.reset(); await load();
+      }) }); form.reset(); await load();
     } catch (cause) { setError(message(cause)); }
   }
   async function run(value: AiFunctionDefinition) {
@@ -40,10 +40,10 @@ export function AiProfilesScreen() {
   const load = useCallback(() => request<AiAgentDefinition[]>("/api/AiAgentDefinitions").then(setValues), [request]);
   useEffect(() => { void load().catch((cause) => setError(message(cause))); }, [load]);
   async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); const data = new FormData(event.currentTarget);
+    event.preventDefault(); const form = event.currentTarget; const data = new FormData(form);
     try {
       await request("/api/AiAgentDefinitions", { method: "POST", body: JSON.stringify({ agentId: String(data.get("agentId")), name: String(data.get("name")), description: String(data.get("description")), prompt: String(data.get("prompt")), includeSpecterScripts: false, accessibleFunctions: splitList(String(data.get("functions"))) }) });
-      event.currentTarget.reset(); await load();
+      form.reset(); await load();
     } catch (cause) { setError(message(cause)); }
   }
   async function remove(id: string) { await request(`/api/AiAgentDefinitions/${encodeURIComponent(id)}`, { method: "DELETE" }); await load(); }
@@ -64,11 +64,11 @@ export function AiSessionsScreen() {
   }, [request]);
   useEffect(() => { void load().catch((cause) => setError(message(cause))); }, [load]);
   async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); const data = new FormData(event.currentTarget); const selected = String(data.get("agentId"));
+    event.preventDefault(); const form = event.currentTarget; const data = new FormData(form); const selected = String(data.get("agentId"));
     const agents = profiles.filter((profile) => !selected || profile.agentId === selected);
     try {
       await request<string>("/api/AiSessions/NewAiSession", { method: "POST", body: JSON.stringify({ name: String(data.get("name")), agents, modelType: "fixture", modelName: "fixture-deterministic", toolApprovalPolicy: String(data.get("policy")), plan: { version: 1, steps: [] }, status: "Stopped" }) });
-      event.currentTarget.reset(); await load();
+      form.reset(); await load();
     } catch (cause) { setError(message(cause)); }
   }
   async function status(value: AiSession) {

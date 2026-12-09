@@ -69,6 +69,7 @@ type Client struct {
 	cfg         Config
 	state       State
 	stateMu     sync.Mutex
+	seqMu       sync.Mutex
 	clockMu     sync.Mutex
 	clockOffset time.Duration
 	worker      *agentworker.Worker
@@ -152,6 +153,7 @@ func New(cfg Config) (*Client, error) {
 		return nil, err
 	}
 	c := &Client{cfg: cfg, worker: worker, state: State{Version: 1}}
+	c.worker.SetClock(c.now)
 	if cfg.MemoryState {
 		sequence := time.Now().UTC().UnixNano()
 		if sequence < 1 {
@@ -177,21 +179,26 @@ func New(cfg Config) (*Client, error) {
 
 func (c *Client) Run(ctx context.Context) error {
 	defer c.cfg.HTTPClient.CloseIdleConnections()
-	if !c.cfg.ExpiresAt.IsZero() {
-		if !c.now().Before(c.cfg.ExpiresAt) {
-			return nil
-		}
-		var cancel context.CancelFunc
-		ctx, cancel = context.WithDeadline(ctx, c.cfg.ExpiresAt)
-		defer cancel()
-	}
 	backoff, delay := c.cfg.MinBackoff, time.Duration(0)
 	for {
-		if err := wait(ctx, delay); err != nil {
+		waitDuration := delay
+		if !c.cfg.ExpiresAt.IsZero() {
+			remaining := c.cfg.ExpiresAt.Sub(c.now())
+			if remaining <= 0 {
+				return nil
+			}
+			if waitDuration > remaining {
+				waitDuration = remaining
+			}
+		}
+		if err := wait(ctx, waitDuration); err != nil {
 			if !c.cfg.ExpiresAt.IsZero() && !c.now().Before(c.cfg.ExpiresAt) {
 				return nil
 			}
 			return err
+		}
+		if !c.cfg.ExpiresAt.IsZero() && !c.now().Before(c.cfg.ExpiresAt) {
+			return nil
 		}
 		wasUnenrolled := c.state.Identity == ""
 		var err error
@@ -274,15 +281,9 @@ func (c *Client) checkin(ctx context.Context) error {
 	}
 	var batch gateway.TaskBatch
 	for attempt := range 2 {
-		sequence, err := c.nextSequence()
-		if err != nil {
-			return err
-		}
-		body, err := gateway.EncodeCheckin(gateway.Checkin{AgentID: c.state.AgentID, Sequence: sequence, Cursor: c.state.Cursor, Limit: c.cfg.BatchSize, Timestamp: c.now()})
-		if err != nil {
-			return err
-		}
-		response, err := c.request(ctx, "/api/agent/v1/checkin", "Bearer "+c.state.Identity, sequence, body)
+		response, err := c.sendSequenced(ctx, "/api/agent/v1/checkin", func(sequence uint64) ([]byte, error) {
+			return gateway.EncodeCheckin(gateway.Checkin{AgentID: c.state.AgentID, Sequence: sequence, Cursor: c.state.Cursor, Limit: c.cfg.BatchSize, Timestamp: c.now()})
+		})
 		if err != nil {
 			if attempt == 0 && isClockAdjusted(err) {
 				continue
@@ -306,12 +307,9 @@ func (c *Client) checkin(ctx context.Context) error {
 		if len(c.state.Pending) >= maxPendingResults {
 			return &requestError{err: errors.New("pending result queue is full")}
 		}
-		sequence, err := c.nextSequence()
-		if err != nil {
-			return err
-		}
-		receipt, _ := gateway.EncodeReceipt(gateway.Receipt{TaskID: task.ID, Sequence: sequence, Cursor: task.Cursor})
-		response, err := c.request(ctx, "/api/agent/v1/ack", "Bearer "+c.state.Identity, sequence, receipt)
+		response, err := c.sendSequenced(ctx, "/api/agent/v1/ack", func(sequence uint64) ([]byte, error) {
+			return gateway.EncodeReceipt(gateway.Receipt{TaskID: task.ID, Sequence: sequence, Cursor: task.Cursor})
+		})
 		if err != nil {
 			return err
 		}
@@ -320,7 +318,7 @@ func (c *Client) checkin(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		sequence, err = c.nextSequence()
+		sequence, err := c.nextSequence()
 		if err != nil {
 			return err
 		}
@@ -356,14 +354,9 @@ func (c *Client) executeTask(ctx context.Context, task gateway.Task) (gateway.Re
 			cancel()
 			return <-done, nil
 		case <-ticker.C:
-			sequence, err := c.nextSequence()
-			if err != nil {
-				cancel()
-				<-done
-				return gateway.Result{}, err
-			}
-			body, _ := gateway.EncodeReceipt(gateway.Receipt{TaskID: task.ID, Sequence: sequence, Cursor: task.Cursor})
-			response, err := c.request(ctx, "/api/agent/v1/task-status", "Bearer "+c.state.Identity, sequence, body)
+			response, err := c.sendSequenced(ctx, "/api/agent/v1/task-status", func(sequence uint64) ([]byte, error) {
+				return gateway.EncodeReceipt(gateway.Receipt{TaskID: task.ID, Sequence: sequence, Cursor: task.Cursor})
+			})
 			if err != nil {
 				if temporary(err) {
 					continue
@@ -387,12 +380,9 @@ func (c *Client) executeTask(ctx context.Context, task gateway.Task) (gateway.Re
 }
 
 func (c *Client) rotateIdentity(ctx context.Context) error {
-	sequence, err := c.nextSequence()
-	if err != nil {
-		return err
-	}
-	body, _ := gateway.EncodeAck(gateway.Ack{Sequence: sequence, Cursor: c.state.Cursor})
-	response, err := c.request(ctx, "/api/agent/v1/rotate", "Bearer "+c.state.Identity, sequence, body)
+	response, err := c.sendSequenced(ctx, "/api/agent/v1/rotate", func(sequence uint64) ([]byte, error) {
+		return gateway.EncodeAck(gateway.Ack{Sequence: sequence, Cursor: c.state.Cursor})
+	})
 	if err != nil {
 		return err
 	}
@@ -413,17 +403,29 @@ func (c *Client) nextSequence() (uint64, error) {
 	return c.state.Sequence, c.saveLocked()
 }
 
-func (c *Client) sendTaskOutput(ctx context.Context, chunk gateway.TaskOutputChunk) error {
+func (c *Client) sendSequenced(ctx context.Context, path string, build func(uint64) ([]byte, error)) (*http.Response, error) {
+	return c.sendSequencedWithHeaders(ctx, http.MethodPost, path, "application/vnd.specter.gateway+gzip", nil, build)
+}
+
+func (c *Client) sendSequencedWithHeaders(ctx context.Context, method, path, mediaType string, headers map[string]string, build func(uint64) ([]byte, error)) (*http.Response, error) {
+	c.seqMu.Lock()
+	defer c.seqMu.Unlock()
 	sequence, err := c.nextSequence()
 	if err != nil {
-		return err
+		return nil, err
 	}
-	chunk.Sequence = sequence
-	body, err := gateway.EncodeTaskOutputChunk(chunk)
+	body, err := build(sequence)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	response, err := c.request(ctx, "/api/agent/v1/task-output", "Bearer "+c.state.Identity, sequence, body)
+	return c.requestWithHeaders(ctx, method, path, "Bearer "+c.state.Identity, sequence, body, mediaType, headers)
+}
+
+func (c *Client) sendTaskOutput(ctx context.Context, chunk gateway.TaskOutputChunk) error {
+	response, err := c.sendSequenced(ctx, "/api/agent/v1/task-output", func(sequence uint64) ([]byte, error) {
+		chunk.Sequence = sequence
+		return gateway.EncodeTaskOutputChunk(chunk)
+	})
 	if err != nil {
 		return err
 	}
@@ -436,19 +438,13 @@ func (c *Client) sendTaskOutput(ctx context.Context, chunk gateway.TaskOutputChu
 }
 
 func (c *Client) uploadFile(ctx context.Context, task gateway.Task, metadata agentworker.FileDownloadResult) (any, error) {
-	sequence, err := c.nextSequence()
-	if err != nil {
-		return nil, err
-	}
-	manifest := gateway.FileTransferManifest{
-		TaskID: task.ID, SubmissionID: task.ID + ":" + task.IdempotencyKey, Sequence: sequence,
-		Name: metadata.Name, MediaType: metadata.MediaType, Size: uint64(metadata.Size), SHA256: metadata.SHA256,
-	}
-	body, err := gateway.EncodeFileTransferManifest(manifest)
-	if err != nil {
-		return nil, err
-	}
-	response, err := c.request(ctx, "/api/agent/v1/files/begin", "Bearer "+c.state.Identity, sequence, body)
+	response, err := c.sendSequenced(ctx, "/api/agent/v1/files/begin", func(sequence uint64) ([]byte, error) {
+		manifest := gateway.FileTransferManifest{
+			TaskID: task.ID, SubmissionID: task.ID + ":" + task.IdempotencyKey, Sequence: sequence,
+			Name: metadata.Name, MediaType: metadata.MediaType, Size: uint64(metadata.Size), SHA256: metadata.SHA256,
+		}
+		return gateway.EncodeFileTransferManifest(manifest)
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -472,12 +468,11 @@ func (c *Client) uploadFile(ctx context.Context, task gateway.Task, metadata age
 		if readErr != nil && !errors.Is(readErr, io.ErrUnexpectedEOF) {
 			return nil, readErr
 		}
-		sequence, err = c.nextSequence()
-		if err != nil {
-			return nil, err
-		}
 		path := "/api/agent/v1/files/" + url.PathEscape(transferID) + "/chunks/" + strconv.Itoa(index)
-		response, err = c.requestWithHeaders(ctx, http.MethodPut, path, "Bearer "+c.state.Identity, sequence, buffer[:count], "application/octet-stream", map[string]string{"X-Specter-Chunk-Index": strconv.Itoa(index)})
+		headers := map[string]string{"X-Specter-Chunk-Index": strconv.Itoa(index)}
+		response, err = c.sendSequencedWithHeaders(ctx, http.MethodPut, path, "application/octet-stream", headers, func(uint64) ([]byte, error) {
+			return buffer[:count], nil
+		})
 		if err != nil {
 			return nil, err
 		}
@@ -492,15 +487,9 @@ func (c *Client) uploadFile(ctx context.Context, task gateway.Task, metadata age
 			break
 		}
 	}
-	sequence, err = c.nextSequence()
-	if err != nil {
-		return nil, err
-	}
-	complete, err := gateway.EncodeFileTransferComplete(gateway.FileTransferComplete{TaskID: task.ID, TransferID: transferID, Sequence: sequence, SHA256: metadata.SHA256})
-	if err != nil {
-		return nil, err
-	}
-	response, err = c.request(ctx, "/api/agent/v1/files/"+url.PathEscape(transferID)+"/complete", "Bearer "+c.state.Identity, sequence, complete)
+	response, err = c.sendSequenced(ctx, "/api/agent/v1/files/"+url.PathEscape(transferID)+"/complete", func(sequence uint64) ([]byte, error) {
+		return gateway.EncodeFileTransferComplete(gateway.FileTransferComplete{TaskID: task.ID, TransferID: transferID, Sequence: sequence, SHA256: metadata.SHA256})
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -527,7 +516,9 @@ func (c *Client) flush(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
+		c.seqMu.Lock()
 		response, err := c.request(ctx, "/api/agent/v1/results", "Bearer "+c.state.Identity, pending.Result.Sequence, body)
+		c.seqMu.Unlock()
 		if err != nil {
 			return err
 		}
@@ -583,6 +574,9 @@ func (c *Client) requestWithHeaders(ctx context.Context, method, path, authoriza
 		clockAdjusted := strings.HasPrefix(authorization, "Bearer ") && c.syncClockFromResponse(response)
 		retryable := response.StatusCode == http.StatusRequestTimeout || response.StatusCode == http.StatusTooEarly || response.StatusCode == http.StatusTooManyRequests || response.StatusCode >= 500
 		return nil, &requestError{status: response.StatusCode, permanent: !retryable && !clockAdjusted, clockAdjusted: clockAdjusted}
+	}
+	if strings.HasPrefix(authorization, "Bearer ") {
+		c.calibrateClock(response, 5*time.Second)
 	}
 	if response.Header.Get("X-Specter-Protocol-Version") != fmt.Sprint(gateway.Version) {
 		response.Body.Close()
@@ -705,17 +699,21 @@ func (c *Client) syncClockFromResponse(response *http.Response) bool {
 	if response.StatusCode != http.StatusBadRequest && response.StatusCode != http.StatusUnauthorized {
 		return false
 	}
+	return c.calibrateClock(response, 30*time.Second)
+}
+
+func (c *Client) calibrateClock(response *http.Response, threshold time.Duration) bool {
 	serverTime, err := http.ParseTime(response.Header.Get("Date"))
 	if err != nil {
 		return false
 	}
 	offset := serverTime.UTC().Sub(time.Now().UTC())
-	if absDuration(offset) <= 30*time.Second {
+	if absDuration(offset) <= threshold {
 		return false
 	}
 	c.clockMu.Lock()
 	defer c.clockMu.Unlock()
-	if absDuration(offset-c.clockOffset) <= 30*time.Second {
+	if absDuration(offset-c.clockOffset) <= threshold {
 		return false
 	}
 	c.clockOffset = offset

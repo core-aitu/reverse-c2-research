@@ -67,6 +67,8 @@ type FileDownloadResult struct {
 type Worker struct {
 	sem      chan struct{}
 	handlers map[string]handler
+	clockMu  sync.RWMutex
+	now      func() time.Time
 }
 
 type taskFailure struct {
@@ -80,11 +82,32 @@ func New(parallel int) (*Worker, error) {
 	if parallel < 1 || parallel > MaxParallel {
 		return nil, errors.New("worker parallelism exceeds policy")
 	}
-	w := &Worker{sem: make(chan struct{}, parallel), handlers: map[string]handler{}}
+	w := &Worker{sem: make(chan struct{}, parallel), handlers: map[string]handler{}, now: time.Now}
 	w.handlers["echo"] = echo
 	w.handlers["system-info"] = systemInfo
 	w.handlers["sleep"] = sleep
 	return w, nil
+}
+
+// SetClock configures the time source used to evaluate server-issued task deadlines.
+func (w *Worker) SetClock(fn func() time.Time) {
+	w.clockMu.Lock()
+	if fn == nil {
+		w.now = time.Now
+	} else {
+		w.now = fn
+	}
+	w.clockMu.Unlock()
+}
+
+func (w *Worker) currentTime() time.Time {
+	w.clockMu.RLock()
+	fn := w.now
+	w.clockMu.RUnlock()
+	if fn == nil {
+		return time.Now()
+	}
+	return fn()
 }
 
 func Capabilities() []string {
@@ -114,7 +137,8 @@ func (w *Worker) ExecuteStreaming(ctx context.Context, task gateway.Task, sequen
 	if task.CancelRequested {
 		return fail("cancelled", "task cancellation requested", false)
 	}
-	if time.Now().After(task.Deadline) {
+	now := w.currentTime()
+	if now.After(task.Deadline) {
 		return fail("deadline_exceeded", "task deadline expired", false)
 	}
 	if !gateway.ValidTaskKindForVersion(task.Version, task.Kind) {
@@ -128,11 +152,14 @@ func (w *Worker) ExecuteStreaming(ctx context.Context, task gateway.Task, sequen
 	case <-ctx.Done():
 		return fail("cancelled", "worker stopped", true)
 	}
-	deadline := time.Now().Add(task.Timeout)
-	if task.Deadline.Before(deadline) {
-		deadline = task.Deadline
+	timeout := task.Timeout
+	if untilDeadline := task.Deadline.Sub(w.currentTime()); untilDeadline < timeout {
+		timeout = untilDeadline
 	}
-	taskContext, cancel := context.WithDeadline(ctx, deadline)
+	if timeout <= 0 {
+		return fail("deadline_exceeded", "task deadline expired", false)
+	}
+	taskContext, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	defer func() {
 		if recover() != nil {

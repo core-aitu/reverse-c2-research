@@ -12,12 +12,11 @@ import (
 
 type Config struct {
 	Addr                  string
-	AgentPortMin          int
-	AgentPortMax          int
 	AgentTLSCert          string
 	AgentTLSKey           string
 	AgentPublicURL        string
 	AgentCABundle         string
+	PublishedPorts        string
 	DatabaseURL           string
 	JWTSecret             string
 	AccessTTL             time.Duration
@@ -46,12 +45,11 @@ type Config struct {
 func Load() (Config, error) {
 	cfg := Config{
 		Addr:                  env("SPECTER_ADDR", ":8080"),
-		AgentPortMin:          integer("SPECTER_AGENT_PORT_MIN", 8443),
-		AgentPortMax:          integer("SPECTER_AGENT_PORT_MAX", 8453),
 		AgentTLSCert:          os.Getenv("SPECTER_AGENT_TLS_CERT"),
 		AgentTLSKey:           os.Getenv("SPECTER_AGENT_TLS_KEY"),
 		AgentPublicURL:        os.Getenv("SPECTER_AGENT_PUBLIC_URL"),
 		AgentCABundle:         os.Getenv("SPECTER_AGENT_CA_BUNDLE"),
+		PublishedPorts:        strings.TrimSpace(os.Getenv("SPECTER_AGENT_PORTS")),
 		DatabaseURL:           env("SPECTER_DATABASE_URL", "postgres://specter:specter@localhost:5432/specter?sslmode=disable"),
 		JWTSecret:             os.Getenv("SPECTER_JWT_SECRET"),
 		AccessTTL:             duration("SPECTER_ACCESS_TTL", 15*time.Minute),
@@ -82,9 +80,6 @@ func Load() (Config, error) {
 	if (cfg.AgentTLSCert == "") != (cfg.AgentTLSKey == "") {
 		return Config{}, errors.New("SPECTER_AGENT_TLS_CERT and SPECTER_AGENT_TLS_KEY must be configured together")
 	}
-	if cfg.AgentPortMin < 1024 || cfg.AgentPortMax > 65535 || cfg.AgentPortMin > cfg.AgentPortMax || cfg.AgentPortMax-cfg.AgentPortMin > 1000 {
-		return Config{}, errors.New("SPECTER_AGENT_PORT_MIN/MAX must define a bounded range between 1024 and 65535")
-	}
 	if cfg.AgentPublicURL != "" {
 		parsed, err := url.Parse(cfg.AgentPublicURL)
 		if err != nil || parsed.Scheme != "https" || parsed.Host == "" || (parsed.Path != "" && parsed.Path != "/") || parsed.RawQuery != "" || parsed.Fragment != "" || parsed.User != nil {
@@ -93,12 +88,9 @@ func Load() (Config, error) {
 		port := 443
 		if parsed.Port() != "" {
 			port, err = strconv.Atoi(parsed.Port())
-			if err != nil {
+			if err != nil || port < 1 || port > 65535 {
 				return Config{}, errors.New("SPECTER_AGENT_PUBLIC_URL contains an invalid port")
 			}
-		}
-		if port < cfg.AgentPortMin || port > cfg.AgentPortMax {
-			return Config{}, errors.New("SPECTER_AGENT_PUBLIC_URL port is outside the configured callback range")
 		}
 	}
 	if cfg.S3Endpoint != "" && (cfg.S3AccessKey == "" || cfg.S3SecretKey == "" || cfg.S3Bucket == "") {

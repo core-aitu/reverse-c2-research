@@ -62,7 +62,7 @@ func (s *Store) AgentEnrollmentTokens(ctx context.Context) ([]domain.EnrollmentT
 }
 
 func (s *Store) AgentIdentities(ctx context.Context) ([]domain.AgentIdentity, error) {
-	rows, err := s.pool.Query(ctx, `SELECT `+agentIdentityColumns+` FROM app_agent_identities ORDER BY CASE session_state WHEN 'terminated' THEN 1 ELSE 0 END,COALESCE(last_checkin,first_seen) DESC,id`)
+	rows, err := s.pool.Query(ctx, `SELECT `+agentIdentityColumns+` FROM app_agent_identities WHERE deleted_at IS NULL ORDER BY CASE session_state WHEN 'terminated' THEN 1 ELSE 0 END,COALESCE(last_checkin,first_seen) DESC,id`)
 	if err != nil {
 		return nil, err
 	}
@@ -80,7 +80,7 @@ func (s *Store) AgentIdentities(ctx context.Context) ([]domain.AgentIdentity, er
 
 func (s *Store) AgentIdentity(ctx context.Context, id string) (domain.AgentIdentity, error) {
 	value, err := scanAgentIdentity(s.pool.QueryRow(ctx, `SELECT `+agentIdentityColumns+`
-		FROM app_agent_identities WHERE id=$1`, id))
+		FROM app_agent_identities WHERE id=$1 AND deleted_at IS NULL`, id))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return domain.AgentIdentity{}, ErrNotFound
 	}
@@ -123,7 +123,7 @@ func (s *Store) ProvisionAgent(ctx context.Context, id, name, identity string, m
 func (s *Store) AuthenticateAgent(ctx context.Context, identity string) (domain.AgentIdentity, error) {
 	value, err := scanAgentIdentity(s.pool.QueryRow(ctx, `SELECT `+agentIdentityColumns+`
 		FROM app_agent_identities WHERE (identity_hash=$1 OR (previous_identity_hash=$1 AND previous_identity_valid_until>now()))
-		AND enabled=true AND revoked_at IS NULL AND session_state<>'terminated'`, tokenDigest(identity)))
+		AND enabled=true AND revoked_at IS NULL AND session_state<>'terminated' AND deleted_at IS NULL`, tokenDigest(identity)))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return domain.AgentIdentity{}, ErrNotFound
 	}
@@ -131,9 +131,9 @@ func (s *Store) AuthenticateAgent(ctx context.Context, identity string) (domain.
 }
 
 func (s *Store) AdvanceAgentSequence(ctx context.Context, id string, sequence uint64, checkin bool) error {
-	query := `UPDATE app_agent_identities SET last_sequence=$2 WHERE id=$1 AND enabled=true AND revoked_at IS NULL AND session_state<>'terminated' AND last_sequence<$2`
+	query := `UPDATE app_agent_identities SET last_sequence=$2 WHERE id=$1 AND enabled=true AND revoked_at IS NULL AND session_state<>'terminated' AND deleted_at IS NULL AND last_sequence<$2`
 	if checkin {
-		query = `UPDATE app_agent_identities SET last_sequence=$2,last_checkin=now(),session_state='active' WHERE id=$1 AND enabled=true AND revoked_at IS NULL AND session_state<>'terminated' AND last_sequence<$2`
+		query = `UPDATE app_agent_identities SET last_sequence=$2,last_checkin=now(),session_state='active' WHERE id=$1 AND enabled=true AND revoked_at IS NULL AND session_state<>'terminated' AND deleted_at IS NULL AND last_sequence<$2`
 	}
 	command, err := s.pool.Exec(ctx, query, id, sequence)
 	if err == nil && command.RowsAffected() == 0 {
@@ -144,7 +144,7 @@ func (s *Store) AdvanceAgentSequence(ctx context.Context, id string, sequence ui
 
 func (s *Store) AdvanceAgentCheckin(ctx context.Context, id string, sequence, cursor uint64) error {
 	command, err := s.pool.Exec(ctx, `UPDATE app_agent_identities SET last_sequence=$2,last_cursor=GREATEST(last_cursor,$3),last_checkin=now(),session_state='active'
-		WHERE id=$1 AND enabled=true AND revoked_at IS NULL AND session_state<>'terminated' AND last_sequence<$2`, id, sequence, cursor)
+		WHERE id=$1 AND enabled=true AND revoked_at IS NULL AND session_state<>'terminated' AND deleted_at IS NULL AND last_sequence<$2`, id, sequence, cursor)
 	if err == nil && command.RowsAffected() == 0 {
 		return ErrNotFound
 	}
@@ -152,7 +152,7 @@ func (s *Store) AdvanceAgentCheckin(ctx context.Context, id string, sequence, cu
 }
 
 func (s *Store) RotateAgentIdentity(ctx context.Context, id, identity string) error {
-	command, err := s.pool.Exec(ctx, `UPDATE app_agent_identities SET previous_identity_hash=identity_hash,previous_identity_valid_until=now()+interval '5 minutes',identity_hash=$2,generation=generation+1 WHERE id=$1 AND revoked_at IS NULL AND session_state<>'terminated'`, id, tokenDigest(identity))
+	command, err := s.pool.Exec(ctx, `UPDATE app_agent_identities SET previous_identity_hash=identity_hash,previous_identity_valid_until=now()+interval '5 minutes',identity_hash=$2,generation=generation+1 WHERE id=$1 AND revoked_at IS NULL AND session_state<>'terminated' AND deleted_at IS NULL`, id, tokenDigest(identity))
 	if err == nil && command.RowsAffected() == 0 {
 		return ErrNotFound
 	}
@@ -161,7 +161,7 @@ func (s *Store) RotateAgentIdentity(ctx context.Context, id, identity string) er
 
 func (s *Store) UpdateSessionMetadata(ctx context.Context, id, nickname, notes string) (domain.AgentIdentity, error) {
 	value, err := scanAgentIdentity(s.pool.QueryRow(ctx, `UPDATE app_agent_identities SET nickname=$2,notes=$3
-		WHERE id=$1 RETURNING `+agentIdentityColumns, id, nickname, notes))
+		WHERE id=$1 AND deleted_at IS NULL RETURNING `+agentIdentityColumns, id, nickname, notes))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return domain.AgentIdentity{}, ErrNotFound
 	}
@@ -175,7 +175,7 @@ func (s *Store) TerminateSession(ctx context.Context, id, actor string) (domain.
 	}
 	defer tx.Rollback(ctx)
 
-	current, err := scanAgentIdentity(tx.QueryRow(ctx, `SELECT `+agentIdentityColumns+` FROM app_agent_identities WHERE id=$1 FOR UPDATE`, id))
+	current, err := scanAgentIdentity(tx.QueryRow(ctx, `SELECT `+agentIdentityColumns+` FROM app_agent_identities WHERE id=$1 AND deleted_at IS NULL FOR UPDATE`, id))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return domain.AgentIdentity{}, false, ErrNotFound
 	}
@@ -196,8 +196,8 @@ func (s *Store) TerminateSession(ctx context.Context, id, actor string) (domain.
 		return domain.AgentIdentity{}, false, err
 	}
 	terminated, err := scanAgentIdentity(tx.QueryRow(ctx, `UPDATE app_agent_identities
-		SET session_state='terminated',enabled=false,revoked_at=COALESCE(revoked_at,now()),terminated_at=now(),terminated_by=$2
-		WHERE id=$1 RETURNING `+agentIdentityColumns, id, actor))
+		SET session_state='terminated',enabled=false,revoked_at=COALESCE(revoked_at,now()),terminated_at=now(),terminated_by=COALESCE(NULLIF($2,''),'operator')
+		WHERE id=$1 AND deleted_at IS NULL RETURNING `+agentIdentityColumns, id, actor))
 	if err != nil {
 		return domain.AgentIdentity{}, false, err
 	}
@@ -205,6 +205,42 @@ func (s *Store) TerminateSession(ctx context.Context, id, actor string) (domain.
 		return domain.AgentIdentity{}, false, err
 	}
 	return terminated, true, nil
+}
+
+func (s *Store) DeleteSession(ctx context.Context, id, actor string) error {
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+
+	var currentID string
+	err = tx.QueryRow(ctx, `SELECT id FROM app_agent_identities WHERE id=$1 AND deleted_at IS NULL FOR UPDATE`, id).Scan(&currentID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return ErrNotFound
+	}
+	if err != nil {
+		return err
+	}
+
+	if _, err = tx.Exec(ctx, `UPDATE app_agent_gateway_tasks
+		SET status='cancelled',cancel_requested_at=COALESCE(cancel_requested_at,now()),completed_at=COALESCE(completed_at,now()),
+			error_code='session_terminated',error_message='session deleted by operator',error_retryable=false,lease_until=NULL
+		WHERE agent_id=$1 AND status IN ('queued','leased','running')`, id); err != nil {
+		return err
+	}
+	if _, err = tx.Exec(ctx, `UPDATE app_agent_identities
+		SET session_state='terminated',
+			enabled=false,
+			revoked_at=COALESCE(revoked_at,now()),
+			terminated_at=COALESCE(terminated_at,now()),
+			terminated_by=CASE WHEN terminated_by='' THEN COALESCE(NULLIF($2,''),'operator') ELSE terminated_by END,
+			deleted_at=now(),
+			deleted_by=COALESCE(NULLIF($2,''),'operator')
+		WHERE id=$1 AND deleted_at IS NULL`, id, actor); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
 }
 
 func (s *Store) CreateGatewayTask(ctx context.Context, value domain.GatewayTask) (domain.GatewayTask, error) {
@@ -223,7 +259,7 @@ func (s *Store) CreateGatewayTask(ctx context.Context, value domain.GatewayTask)
 	}
 	created, err := scanGatewayTask(s.pool.QueryRow(ctx, `INSERT INTO app_agent_gateway_tasks(id,agent_id,envelope_version,idempotency_key,kind,payload,status,deadline,timeout_ms)
 		SELECT $1,$2,$3,$4,$5,$6,'queued',$7,$8
-		WHERE EXISTS (SELECT 1 FROM app_agent_identities WHERE id=$2 AND session_state='active' AND enabled=true AND revoked_at IS NULL)
+		WHERE EXISTS (SELECT 1 FROM app_agent_identities WHERE id=$2 AND session_state='active' AND enabled=true AND revoked_at IS NULL AND deleted_at IS NULL)
 		RETURNING `+gatewayTaskColumns, value.ID, value.AgentID, value.Version, value.IdempotencyKey, value.Kind, value.Payload, value.Deadline, value.TimeoutMS))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return domain.GatewayTask{}, ErrNotFound

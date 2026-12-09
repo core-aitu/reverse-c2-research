@@ -19,7 +19,8 @@ export function ResourceScreen({ kind, title }: { kind: string; title: string })
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
     setError("");
     try {
       await request(`/api/workflows/${kind}`, { method: "PUT", body: JSON.stringify({
@@ -27,7 +28,7 @@ export function ResourceScreen({ kind, title }: { kind: string; title: string })
         description: String(data.get("description")), status: "ready",
         spec: { provenance: "clean-room", fixture: true },
       }) });
-      event.currentTarget.reset(); setShowForm(false); await load();
+      form.reset(); setShowForm(false); await load();
     } catch (cause) { setError(message(cause)); }
   }
 

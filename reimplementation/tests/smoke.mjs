@@ -90,5 +90,10 @@ const sessions = await json("/api/gateway/sessions", { headers });
 if (!sessions.some(value => value.id === build.agentId && value.state === "pending" && value.lastCheckin === null)) {
   throw new Error("implant build did not provision a pending session");
 }
+await request(`/api/gateway/sessions/${encodeURIComponent(build.agentId)}`, { method: "DELETE", headers });
+const afterDelete = await json("/api/gateway/sessions", { headers });
+if (afterDelete.some(value => value.id === build.agentId)) {
+  throw new Error("deleted session remains in session list");
+}
 
 console.log(`implant smoke passed: ${build.id} ${build.outputSha256.slice(0, 12)} ${build.outputSize} bytes`);

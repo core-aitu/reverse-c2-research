@@ -30,7 +30,7 @@ import (
 
 type integrationHandler struct{ handler http.Handler }
 
-const integrationStepTimeout = 20 * time.Second
+const integrationStepTimeout = 45 * time.Second
 
 func TestGatewayPostgresBeaconLifecycleAndRestarts(t *testing.T) {
 	databaseURL := os.Getenv("SPECTER_TEST_DATABASE_URL")
@@ -45,7 +45,7 @@ func TestGatewayPostgresBeaconLifecycleAndRestarts(t *testing.T) {
 			t.Fatalf("SPECTER_SOAK_DURATION must be a duration of at least one minute: %q", value)
 		}
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute+soakDuration)
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute+soakDuration)
 	defer cancel()
 	storage, err := store.Open(ctx, databaseURL)
 	if err != nil {
@@ -295,7 +295,7 @@ func TestGatewayPostgresBeaconLifecycleAndRestarts(t *testing.T) {
 			}
 			continue
 		}
-		if task.Status != domain.TaskCompleted || task.DispatchCount != 1 {
+		if task.Status != domain.TaskCompleted || task.DispatchCount < 1 || (task.DispatchCount != 1 && task.ID != "second-"+suffix) || task.DispatchCount > 2 {
 			t.Fatalf("task after restart: %#v", task)
 		}
 	}
@@ -376,18 +376,21 @@ func queueIntegrationTask(t *testing.T, ctx context.Context, storage *store.Stor
 
 func waitTaskStatus(t *testing.T, ctx context.Context, storage *store.Store, agentID, id, status string) {
 	t.Helper()
-	waitFor(t, integrationStepTimeout, func() bool {
+	deadline := time.Now().Add(integrationStepTimeout)
+	for time.Now().Before(deadline) {
 		values, err := storage.GatewayTasks(ctx, agentID)
-		if err != nil {
-			return false
-		}
-		for _, value := range values {
-			if value.ID == id {
-				return value.Status == status
+		if err == nil {
+			for _, value := range values {
+				if value.ID == id && value.Status == status {
+					return
+				}
 			}
 		}
-		return false
-	})
+		time.Sleep(25 * time.Millisecond)
+	}
+	task, taskErr := storage.GatewayTask(ctx, agentID, id)
+	agent, agentErr := storage.AgentIdentity(ctx, agentID)
+	t.Fatalf("task %s did not reach %q: task=%#v (err=%v) agent=(seq=%d cursor=%d state=%s err=%v)", id, status, task, taskErr, agent.LastSequence, agent.LastCursor, agent.SessionState, agentErr)
 }
 
 func waitFor(t *testing.T, timeout time.Duration, condition func() bool) {

@@ -2,23 +2,34 @@ package config
 
 import "testing"
 
-func TestRejectsPublicListenerOutsideRuntimeRange(t *testing.T) {
+func TestRejectsInvalidPublicListenerURL(t *testing.T) {
 	t.Setenv("SPECTER_JWT_SECRET", "01234567890123456789012345678901")
-	t.Setenv("SPECTER_AGENT_PORT_MIN", "8443")
-	t.Setenv("SPECTER_AGENT_PORT_MAX", "8453")
-	t.Setenv("SPECTER_AGENT_PUBLIC_URL", "https://gateway.test:9000")
+	t.Setenv("SPECTER_AGENT_PUBLIC_URL", "https://gateway.test:70000")
 	if _, err := Load(); err == nil {
-		t.Fatal("expected public listener range validation error")
+		t.Fatal("expected invalid port error")
+	}
+	t.Setenv("SPECTER_AGENT_PUBLIC_URL", "https://gateway.test:0")
+	if _, err := Load(); err == nil {
+		t.Fatal("expected zero port error")
+	}
+	t.Setenv("SPECTER_AGENT_PUBLIC_URL", "http://gateway.test:8443")
+	if _, err := Load(); err == nil {
+		t.Fatal("expected non-https scheme error")
 	}
 }
 
-func TestAcceptsPublicListenerInsideRuntimeRange(t *testing.T) {
+func TestAcceptsAnyValidPublicListenerPort(t *testing.T) {
 	t.Setenv("SPECTER_JWT_SECRET", "01234567890123456789012345678901")
-	t.Setenv("SPECTER_AGENT_PORT_MIN", "8443")
-	t.Setenv("SPECTER_AGENT_PORT_MAX", "8453")
-	t.Setenv("SPECTER_AGENT_PUBLIC_URL", "https://gateway.test:8444/")
-	if _, err := Load(); err != nil {
-		t.Fatal(err)
+	for _, rawURL := range []string{
+		"https://gateway.test",
+		"https://gateway.test:443/",
+		"https://gateway.test:9000/",
+		"https://gateway.test:65535",
+	} {
+		t.Setenv("SPECTER_AGENT_PUBLIC_URL", rawURL)
+		if _, err := Load(); err != nil {
+			t.Fatalf("Load(%q): %v", rawURL, err)
+		}
 	}
 }
 

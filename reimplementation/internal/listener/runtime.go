@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/tls"
 	"errors"
-	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
@@ -20,8 +19,6 @@ type Runtime struct {
 	store   *store.Store
 	handler http.Handler
 	log     *slog.Logger
-	minPort int
-	maxPort int
 	servers map[int]runningServer
 }
 
@@ -30,8 +27,8 @@ type runningServer struct {
 	done   chan error
 }
 
-func New(database *store.Store, handler http.Handler, logger *slog.Logger, minPort, maxPort int) *Runtime {
-	return &Runtime{store: database, handler: handler, log: logger, minPort: minPort, maxPort: maxPort, servers: map[int]runningServer{}}
+func New(database *store.Store, handler http.Handler, logger *slog.Logger) *Runtime {
+	return &Runtime{store: database, handler: handler, log: logger, servers: map[int]runningServer{}}
 }
 
 func (runtime *Runtime) Run(ctx context.Context) {
@@ -61,8 +58,8 @@ func (runtime *Runtime) reconcile(ctx context.Context) {
 			continue
 		}
 		port, portErr := listenerPort(value.Prefix)
-		if portErr != nil || port < runtime.minPort || port > runtime.maxPort {
-			_ = runtime.store.SetListenerRuntime(ctx, value.Prefix, "error", fmt.Sprintf("listener port must be between %d and %d", runtime.minPort, runtime.maxPort))
+		if portErr != nil || port < 1 || port > 65535 {
+			_ = runtime.store.SetListenerRuntime(ctx, value.Prefix, "error", "listener port must be between 1 and 65535")
 			continue
 		}
 		desired[port] = append(desired[port], value)

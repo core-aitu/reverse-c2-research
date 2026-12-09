@@ -183,10 +183,12 @@ func (s *Server) createListener(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &request) {
 		return
 	}
-	if !s.listenerPortAllowed(request.Prefix) {
-		writeError(w, http.StatusBadRequest, "listener must use a root HTTPS URL and a port in the configured callback range")
+	normalized, message := s.normalizeListenerPrefix(request.Prefix)
+	if message != "" {
+		writeError(w, http.StatusBadRequest, message)
 		return
 	}
+	request.Prefix = normalized
 	if err := s.store.CreateListener(r.Context(), request); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
@@ -214,6 +216,10 @@ func (s *Server) deleteListener(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := s.store.DeleteListener(r.Context(), prefix); err != nil {
+		if errors.Is(err, store.ErrInUse) {
+			writeError(w, http.StatusConflict, "listener is used by an active implant profile")
+			return
+		}
 		writeCatalogError(w, err, "listener not found")
 		return
 	}
@@ -296,20 +302,28 @@ func (s *Server) deleteCertificate(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]bool{"deleted": true})
 }
 
-func (s *Server) listenerPortAllowed(prefix string) bool {
-	candidate, candidateErr := url.Parse(prefix)
-	if candidateErr != nil || candidate.Scheme != "https" || candidate.Host == "" || candidate.Path != "/" || candidate.RawQuery != "" || candidate.Fragment != "" {
-		return false
+func (s *Server) normalizeListenerPrefix(prefix string) (string, string) {
+	prefix = strings.TrimSpace(prefix)
+	candidate, candidateErr := url.ParseRequestURI(prefix)
+	if candidateErr != nil || candidate.Scheme != "https" || candidate.Hostname() == "" || candidate.User != nil ||
+		(candidate.Path != "" && candidate.Path != "/") || candidate.RawQuery != "" || candidate.Fragment != "" {
+		return "", "listener must use a root HTTPS URL (for example https://host:8443/)"
+	}
+	if candidate.Path == "" {
+		candidate.Path = "/"
 	}
 	port := 443
 	if candidate.Port() != "" {
 		parsed, err := strconv.Atoi(candidate.Port())
 		if err != nil {
-			return false
+			return "", "listener must use a valid numeric HTTPS port"
 		}
 		port = parsed
 	}
-	return port >= s.cfg.AgentPortMin && port <= s.cfg.AgentPortMax
+	if port < 1 || port > 65535 {
+		return "", "listener port must be between 1 and 65535"
+	}
+	return candidate.String(), ""
 }
 
 func (s *Server) modules(w http.ResponseWriter, r *http.Request) {
