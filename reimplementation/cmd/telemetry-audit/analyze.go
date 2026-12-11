@@ -60,49 +60,52 @@ func validID(s string) bool {
 	return true
 }
 
-func analyze(reader io.Reader) (auditReport, error) {
-	var report auditReport
+func parseEvents(reader io.Reader) (eventFile, error) {
+	var file eventFile
 	data, err := io.ReadAll(io.LimitReader(reader, maxInput+1))
 	if err != nil {
-		return report, err
+		return eventFile{}, err
 	}
 	if len(data) > maxInput {
-		return report, fmt.Errorf("input exceeds %d bytes", maxInput)
+		return eventFile{}, fmt.Errorf("input exceeds %d bytes", maxInput)
 	}
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.DisallowUnknownFields()
-	var file eventFile
 	if err := dec.Decode(&file); err != nil {
-		return report, fmt.Errorf("invalid event file: %w", err)
+		return eventFile{}, fmt.Errorf("invalid event file: %w", err)
 	}
 	if err := dec.Decode(new(any)); err != io.EOF {
-		return report, fmt.Errorf("expected exactly one JSON document")
+		return eventFile{}, fmt.Errorf("expected exactly one JSON document")
 	}
 	if file.Schema != "lab-telemetry/v1" || file.Events == nil {
-		return report, fmt.Errorf("expected lab-telemetry/v1 with an events array")
+		return eventFile{}, fmt.Errorf("expected lab-telemetry/v1 with an events array")
 	}
 	if len(file.Events) > maxEvents {
-		return report, fmt.Errorf("event count exceeds %d", maxEvents)
+		return eventFile{}, fmt.Errorf("event count exceeds %d", maxEvents)
 	}
 	seen := make(map[string]bool, len(file.Events))
 	for i, e := range file.Events {
 		if !validID(e.ID) || !validID(e.Session) || e.At.IsZero() {
-			return report, fmt.Errorf("event %d: invalid id, session or timestamp", i)
+			return eventFile{}, fmt.Errorf("event %d: invalid id, session or timestamp", i)
 		}
 		if seen[e.ID] {
-			return report, fmt.Errorf("duplicate event id %q", e.ID)
+			return eventFile{}, fmt.Errorf("duplicate event id %q", e.ID)
 		}
 		seen[e.ID] = true
 		switch e.Kind {
 		case "opened", "observed", "closed":
 		default:
-			return report, fmt.Errorf("event %d: unsupported event kind", i)
+			return eventFile{}, fmt.Errorf("event %d: unsupported event kind", i)
 		}
 		file.Events[i].At = e.At.UTC()
 	}
+	return file, nil
+}
+
+func buildReport(file eventFile) auditReport {
 	// Input order is the tie-breaker for records with identical timestamps.
 	sort.SliceStable(file.Events, func(i, j int) bool { return file.Events[i].At.Before(file.Events[j].At) })
-	report = auditReport{Schema: "lab-telemetry-audit/v1", EventCount: len(file.Events), Sessions: []sessionSummary{}, Issues: []issue{}}
+	report := auditReport{Schema: "lab-telemetry-audit/v1", EventCount: len(file.Events), Sessions: []sessionSummary{}, Issues: []issue{}}
 	bySession := make(map[string]*sessionSummary)
 	for _, e := range file.Events {
 		s := bySession[e.Session]
@@ -141,5 +144,13 @@ func analyze(reader io.Reader) (auditReport, error) {
 		report.Sessions = append(report.Sessions, *s)
 	}
 	sort.Slice(report.Sessions, func(i, j int) bool { return report.Sessions[i].Session < report.Sessions[j].Session })
-	return report, nil
+	return report
+}
+
+func analyze(reader io.Reader) (auditReport, error) {
+	file, err := parseEvents(reader)
+	if err != nil {
+		return auditReport{}, err
+	}
+	return buildReport(file), nil
 }

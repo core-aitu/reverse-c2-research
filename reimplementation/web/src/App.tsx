@@ -6,6 +6,7 @@ import { Login, useAuth } from "./auth";
 import { CertificatesScreen, ListenersScreen } from "./Catalog";
 import { useEvents } from "./useEvents";
 import type { Account, AuditEvent, Setting } from "./types";
+import { LocalDiagnosticsPanel } from "./LocalDiagnosticsPanel";
 
 type NavItem = { category: string; label: string; id: string };
 
@@ -151,10 +152,10 @@ function Settings() {
   const [settings, setSettings] = useState<Setting[]>([]);
   const [saved, setSaved] = useState(false);
   useEffect(() => { request<Setting[]>("/api/Settings").then(setSettings); }, [request]);
-  return <section className="panel narrow"><div className="panel-title"><div><h2>Runtime settings</h2><p>Versioned management-plane configuration.</p></div>{saved && <span className="badge success">saved</span>}</div>
+  return <><section className="panel narrow"><div className="panel-title"><div><h2>Runtime settings</h2><p>Versioned management-plane configuration.</p></div>{saved && <span className="badge success">saved</span>}</div>
     <div className="form-grid">{settings.map((setting, index) => <label key={setting.key}>{setting.key}<input value={setting.value} onChange={(event) => setSettings((current) => current.map((item, currentIndex) => currentIndex === index ? { ...item, value: event.target.value } : item))}/></label>)}</div>
     <button className="primary" onClick={async () => { await request("/api/Settings", { method: "PUT", body: JSON.stringify(settings) }); setSaved(true); window.setTimeout(() => setSaved(false), 1800); }}>Save settings</button>
-  </section>;
+  </section><LocalDiagnosticsPanel /></>;
 }
 
 function Users() {
