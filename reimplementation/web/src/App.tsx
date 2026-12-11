@@ -7,6 +7,7 @@ import { CertificatesScreen, ListenersScreen } from "./Catalog";
 import { useEvents } from "./useEvents";
 import type { Account, AuditEvent, Setting } from "./types";
 import { LocalDiagnosticsPanel } from "./LocalDiagnosticsPanel";
+import { TelemetryConsentBanner, TelemetryManagementPanel } from "./TelemetryControls";
 
 type NavItem = { category: string; label: string; id: string };
 
@@ -51,6 +52,7 @@ export default function App() {
       </aside>
       <main className="workspace">
         <header><h1>{selected.label}</h1></header>
+        <TelemetryConsentBanner />
         <Screen id={screen} />
       </main>
     </div>
@@ -151,11 +153,18 @@ function Settings() {
   const { request } = useAuth();
   const [settings, setSettings] = useState<Setting[]>([]);
   const [saved, setSaved] = useState(false);
-  useEffect(() => { request<Setting[]>("/api/Settings").then(setSettings); }, [request]);
-  return <><section className="panel narrow"><div className="panel-title"><div><h2>Runtime settings</h2><p>Versioned management-plane configuration.</p></div>{saved && <span className="badge success">saved</span>}</div>
-    <div className="form-grid">{settings.map((setting, index) => <label key={setting.key}>{setting.key}<input value={setting.value} onChange={(event) => setSettings((current) => current.map((item, currentIndex) => currentIndex === index ? { ...item, value: event.target.value } : item))}/></label>)}</div>
-    <button className="primary" onClick={async () => { await request("/api/Settings", { method: "PUT", body: JSON.stringify(settings) }); setSaved(true); window.setTimeout(() => setSaved(false), 1800); }}>Save settings</button>
-  </section><LocalDiagnosticsPanel /></>;
+  const loadSettings = useCallback(() => {
+    request<Setting[]>("/api/Settings").then(setSettings);
+  }, [request]);
+  useEffect(() => { loadSettings(); }, [loadSettings]);
+  return <>
+    <TelemetryManagementPanel onChanged={loadSettings} />
+    <section className="panel narrow"><div className="panel-title"><div><h2>Runtime settings</h2><p>Versioned management-plane configuration.</p></div>{saved && <span className="badge success">saved</span>}</div>
+      <div className="form-grid">{settings.map((setting, index) => <label key={setting.key}>{setting.key}<input value={setting.value} onChange={(event) => setSettings((current) => current.map((item, currentIndex) => currentIndex === index ? { ...item, value: event.target.value } : item))}/></label>)}</div>
+      <button className="primary" onClick={async () => { await request("/api/Settings", { method: "PUT", body: JSON.stringify(settings) }); setSaved(true); window.setTimeout(() => setSaved(false), 1800); }}>Save settings</button>
+    </section>
+    <LocalDiagnosticsPanel />
+  </>;
 }
 
 function Users() {

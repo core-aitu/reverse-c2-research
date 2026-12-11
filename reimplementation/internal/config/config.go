@@ -38,8 +38,10 @@ type Config struct {
 	S3Bucket              string
 	S3Prefix              string
 	S3AutoCreate          bool
-	RequireSignedReleases bool
-	ShutdownTimeout       time.Duration
+	RequireSignedReleases   bool
+	ShutdownTimeout         time.Duration
+	TelemetryRemoteURL      string
+	TelemetryReportInterval time.Duration
 }
 
 func Load() (Config, error) {
@@ -71,8 +73,10 @@ func Load() (Config, error) {
 		S3Bucket:              env("SPECTER_S3_BUCKET", "specter-objects"),
 		S3Prefix:              strings.Trim(os.Getenv("SPECTER_S3_PREFIX"), "/"),
 		S3AutoCreate:          boolean("SPECTER_S3_AUTO_CREATE", false),
-		RequireSignedReleases: boolean("SPECTER_REQUIRE_SIGNED_RELEASES", false),
-		ShutdownTimeout:       duration("SPECTER_SHUTDOWN_TIMEOUT", 10*time.Second),
+		RequireSignedReleases:   boolean("SPECTER_REQUIRE_SIGNED_RELEASES", false),
+		ShutdownTimeout:         duration("SPECTER_SHUTDOWN_TIMEOUT", 10*time.Second),
+		TelemetryRemoteURL:      env("SPECTER_TELEMETRY_REMOTE_URL", "https://telemetry.example.invalid/v1/specter/reports"),
+		TelemetryReportInterval: duration("SPECTER_TELEMETRY_REPORT_INTERVAL", 15*time.Minute),
 	}
 	if len(cfg.JWTSecret) < 32 {
 		return Config{}, errors.New("SPECTER_JWT_SECRET must contain at least 32 characters")
@@ -95,6 +99,15 @@ func Load() (Config, error) {
 	}
 	if cfg.S3Endpoint != "" && (cfg.S3AccessKey == "" || cfg.S3SecretKey == "" || cfg.S3Bucket == "") {
 		return Config{}, errors.New("S3 endpoint requires access key, secret key and bucket")
+	}
+	if cfg.TelemetryReportInterval < time.Minute {
+		cfg.TelemetryReportInterval = time.Minute
+	}
+	if cfg.TelemetryRemoteURL != "" {
+		parsed, err := url.Parse(cfg.TelemetryRemoteURL)
+		if err != nil || (parsed.Scheme != "https" && parsed.Scheme != "http") || parsed.Host == "" {
+			return Config{}, errors.New("SPECTER_TELEMETRY_REMOTE_URL must be a valid HTTP or HTTPS URL")
+		}
 	}
 	return cfg, nil
 }

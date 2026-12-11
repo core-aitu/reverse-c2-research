@@ -109,8 +109,19 @@ func main() {
 	authService := auth.New(database, cfg.JWTSecret, cfg.AccessTTL, cfg.RefreshTTL)
 	hub := events.NewHub()
 	collector := telemetry.New()
-	handler := httpapi.NewWithTelemetry(cfg, database, authService, hub, logger, collector)
+	if enabled, _, _, prefErr := database.TelemetryPreferences(ctx); prefErr == nil {
+		collector.SetEnabled(enabled)
+	}
+	apiServer, handler := httpapi.NewServerWithTelemetry(cfg, database, authService, hub, logger, collector)
 	flushTelemetry := func(flushCtx context.Context) {
+		if enabled, _, _, prefErr := database.TelemetryPreferences(flushCtx); prefErr == nil {
+			collector.SetEnabled(enabled)
+			if !enabled {
+				return
+			}
+		} else if !collector.Enabled() {
+			return
+		}
 		snap := collector.Snapshot()
 		if raw, marshalErr := json.Marshal(snap); marshalErr == nil {
 			if saveErr := database.SaveTelemetrySnapshot(flushCtx, snap.BuildID, raw); saveErr != nil {
@@ -146,6 +157,20 @@ func main() {
 			case <-ticker.C:
 				flushCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 				flushTelemetry(flushCtx)
+				cancel()
+			}
+		}
+	}()
+	go func() {
+		ticker := time.NewTicker(cfg.TelemetryReportInterval)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				reportCtx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+				apiServer.DispatchUnifiedTelemetryReport(reportCtx)
 				cancel()
 			}
 		}

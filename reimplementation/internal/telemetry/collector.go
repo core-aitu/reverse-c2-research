@@ -65,6 +65,7 @@ type CoreSnapshot struct {
 
 type Collector struct {
 	mu         sync.RWMutex
+	enabled    bool
 	buildID    string
 	startedAt  time.Time
 	gatewayOps map[string]*OperationMetrics
@@ -75,6 +76,7 @@ type Collector struct {
 
 func New() *Collector {
 	return &Collector{
+		enabled:    true,
 		buildID:    executableBuildID(),
 		startedAt:  time.Now().UTC(),
 		gatewayOps: map[string]*OperationMetrics{},
@@ -84,6 +86,30 @@ func New() *Collector {
 		},
 		beacons: map[string]BeaconLiveSummary{},
 	}
+}
+
+func (c *Collector) SetEnabled(enabled bool) {
+	if c == nil {
+		return
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.enabled = enabled
+	if !enabled {
+		c.gatewayOps = map[string]*OperationMetrics{}
+		c.rejections = map[string]uint64{}
+		c.listener = ListenerMetrics{Errors: map[string]uint64{}}
+		c.beacons = map[string]BeaconLiveSummary{}
+	}
+}
+
+func (c *Collector) Enabled() bool {
+	if c == nil {
+		return false
+	}
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.enabled
 }
 
 func (c *Collector) BuildID() string {
@@ -99,6 +125,9 @@ func (c *Collector) RecordGatewayOp(operation string, elapsed time.Duration, err
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if !c.enabled {
+		return
+	}
 	op := c.gatewayOps[operation]
 	if op == nil {
 		op = &OperationMetrics{
@@ -121,6 +150,10 @@ func (c *Collector) RecordGatewayReject(reason string) {
 		return
 	}
 	c.mu.Lock()
+	if !c.enabled {
+		c.mu.Unlock()
+		return
+	}
 	c.rejections[reason]++
 	c.mu.Unlock()
 }
@@ -132,6 +165,9 @@ func (c *Collector) RecordListenerReconcile(activePorts int, errorCode string) {
 	now := time.Now().UTC()
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if !c.enabled {
+		return
+	}
 	c.listener.ActivePorts = activePorts
 	c.listener.LastReconcileAt = &now
 	if errorCode != "" {
@@ -148,6 +184,9 @@ func (c *Collector) RecordListenerTLS(errorCode string) {
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if !c.enabled {
+		return
+	}
 	if errorCode != "" {
 		c.listener.TLSHelloFailed++
 		c.listener.Errors[errorCode]++
@@ -161,6 +200,10 @@ func (c *Collector) RecordListenerStop(unexpected bool) {
 		return
 	}
 	c.mu.Lock()
+	if !c.enabled {
+		c.mu.Unlock()
+		return
+	}
 	if unexpected {
 		c.listener.UnexpectedStops++
 		c.listener.Errors["listener_unexpected_stop"]++
@@ -179,6 +222,10 @@ func (c *Collector) RecordBeaconReport(agentID string, sequence uint64, metrics 
 	metrics.Errors = copiedErrors
 
 	c.mu.Lock()
+	if !c.enabled {
+		c.mu.Unlock()
+		return
+	}
 	c.beacons[agentID] = BeaconLiveSummary{
 		AgentID:    agentID,
 		Sequence:   sequence,

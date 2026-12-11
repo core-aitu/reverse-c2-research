@@ -172,3 +172,146 @@ func sanitizeLabID(raw, fallback string) string {
 	}
 	return b.String()
 }
+
+func (s *Store) TelemetryPreferences(ctx context.Context) (enabled bool, consentAnswered bool, serverName string, err error) {
+	rows, err := s.pool.Query(ctx,
+		`SELECT key, value FROM app_settings WHERE key IN ('telemetry.enabled', 'telemetry.consentAnswered', 'server.name')`)
+	if err != nil {
+		return false, false, "", err
+	}
+	defer rows.Close()
+
+	serverName = "Specter Research Node"
+	for rows.Next() {
+		var k, v string
+		if scanErr := rows.Scan(&k, &v); scanErr != nil {
+			return false, false, "", scanErr
+		}
+		switch k {
+		case "telemetry.enabled":
+			enabled = strings.EqualFold(strings.TrimSpace(v), "true")
+		case "telemetry.consentAnswered":
+			consentAnswered = strings.EqualFold(strings.TrimSpace(v), "true")
+		case "server.name":
+			if strings.TrimSpace(v) != "" {
+				serverName = strings.TrimSpace(v)
+			}
+		}
+	}
+	return enabled, consentAnswered, serverName, rows.Err()
+}
+
+func (s *Store) SetTelemetryConsent(ctx context.Context, enabled bool) error {
+	val := "false"
+	if enabled {
+		val = "true"
+	}
+	return s.PutSettings(ctx, []domain.Setting{
+		{Key: "telemetry.enabled", Value: val},
+		{Key: "telemetry.consentAnswered", Value: "true"},
+	})
+}
+
+func (s *Store) SummarizeSessionAudit(ctx context.Context, limit int) (domain.TelemetrySessionAuditSummary, error) {
+	file, err := s.ExportLabTelemetry(ctx, limit)
+	if err != nil {
+		return domain.TelemetrySessionAuditSummary{}, err
+	}
+	sort.SliceStable(file.Events, func(i, j int) bool {
+		return file.Events[i].At.Before(file.Events[j].At)
+	})
+	summary := domain.TelemetrySessionAuditSummary{
+		Schema:     "lab-telemetry-audit/v1",
+		EventCount: len(file.Events),
+		Sessions:   []domain.TelemetrySessionSummary{},
+		Issues:     []domain.TelemetryAuditIssue{},
+	}
+	bySession := make(map[string]*domain.TelemetrySessionSummary)
+	for _, e := range file.Events {
+		sess := bySession[e.Session]
+		if sess == nil {
+			sess = &domain.TelemetrySessionSummary{
+				Session:    e.Session,
+				State:      "unknown",
+				FirstEvent: e.At,
+			}
+			bySession[e.Session] = sess
+		}
+		sess.LastEvent = e.At
+		var problem string
+		switch e.Kind {
+		case "opened":
+			if sess.State != "unknown" {
+				problem = "unexpected_open"
+			} else {
+				sess.State = "open"
+			}
+		case "observed":
+			sess.Observations++
+			if sess.State != "open" {
+				problem = "observation_outside_open_session"
+			} else {
+				sess.ValidObservations++
+			}
+		case "closed":
+			if sess.State != "open" {
+				problem = "unexpected_close"
+			} else {
+				sess.State = "closed"
+			}
+		}
+		if problem != "" {
+			summary.Issues = append(summary.Issues, domain.TelemetryAuditIssue{
+				EventID: e.ID,
+				Session: e.Session,
+				Code:    problem,
+			})
+		}
+	}
+	for _, sess := range bySession {
+		summary.Sessions = append(summary.Sessions, *sess)
+	}
+	sort.Slice(summary.Sessions, func(i, j int) bool {
+		return summary.Sessions[i].Session < summary.Sessions[j].Session
+	})
+	return summary, nil
+}
+
+func (s *Store) RecentTelemetryErrors(ctx context.Context, hours int) (domain.TelemetryErrorDigest, error) {
+	if hours <= 0 {
+		hours = 24
+	}
+	digest := domain.TelemetryErrorDigest{
+		WindowHours: hours,
+		ByType:      map[string]int{},
+		ByOutcome:   map[string]int{},
+		RecentCodes: []string{},
+	}
+	rows, err := s.pool.Query(ctx,
+		`SELECT type, outcome
+		 FROM event
+		 WHERE outcome <> 'Success'
+		   AND timestamp >= now() - make_interval(hours => $1)
+		 ORDER BY id DESC LIMIT 200`, hours)
+	if err != nil {
+		return digest, err
+	}
+	defer rows.Close()
+
+	seenCodes := map[string]bool{}
+	for rows.Next() {
+		var eventType, outcome string
+		if scanErr := rows.Scan(&eventType, &outcome); scanErr != nil {
+			return digest, scanErr
+		}
+		digest.TotalErrors++
+		digest.ByType[eventType]++
+		digest.ByOutcome[outcome]++
+		code := eventType + ":" + outcome
+		if !seenCodes[code] && len(digest.RecentCodes) < 10 {
+			seenCodes[code] = true
+			digest.RecentCodes = append(digest.RecentCodes, code)
+		}
+	}
+	return digest, rows.Err()
+}

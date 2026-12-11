@@ -37,9 +37,13 @@ type Server struct {
 	outputMu      sync.RWMutex
 	outputSubs    map[string]map[chan domain.TaskOutputChunk]struct{}
 	outputTickets map[string]taskOutputTicket
-	telemetry     *telemetry.Collector
-	alertMu       sync.Mutex
-	alertLast     map[string]time.Time
+	telemetry         *telemetry.Collector
+	alertMu           sync.Mutex
+	alertLast         map[string]time.Time
+	reportMu          sync.Mutex
+	reportLastAttempt *time.Time
+	reportLastStatus  string
+	reportLastError   string
 }
 
 type principalKey struct{}
@@ -48,7 +52,29 @@ func New(cfg config.Config, store *store.Store, authService *auth.Service, hub *
 	return NewWithTelemetry(cfg, store, authService, hub, logger, telemetry.New())
 }
 
+type TelemetryReporter interface {
+	DispatchUnifiedTelemetryReport(ctx context.Context)
+}
+
+func NewServerWithTelemetry(cfg config.Config, store *store.Store, authService *auth.Service, hub *events.Hub, logger *slog.Logger, collector *telemetry.Collector) (*Server, http.Handler) {
+	if collector == nil {
+		collector = telemetry.New()
+	}
+	transferManager, err := transfer.New(cfg.TransferDir)
+	if err != nil {
+		logger.Error("artifact transfer storage unavailable", "error", err)
+	}
+	server := &Server{cfg: cfg, store: store, auth: authService, hub: hub, log: logger, mux: http.NewServeMux(), agentActive: map[string]bool{}, transfers: transferManager, outputSubs: map[string]map[chan domain.TaskOutputChunk]struct{}{}, outputTickets: map[string]taskOutputTicket{}, telemetry: collector, alertLast: map[string]time.Time{}, reportLastStatus: "scheduled"}
+	server.routes()
+	return server, server.securityHeaders(server.logging(server.requireAgentTLS(server.mux)))
+}
+
 func NewWithTelemetry(cfg config.Config, store *store.Store, authService *auth.Service, hub *events.Hub, logger *slog.Logger, collector *telemetry.Collector) http.Handler {
+	_, handler := NewServerWithTelemetry(cfg, store, authService, hub, logger, collector)
+	return handler
+}
+
+func unusedOldNewWithTelemetry(cfg config.Config, store *store.Store, authService *auth.Service, hub *events.Hub, logger *slog.Logger, collector *telemetry.Collector) http.Handler {
 	if collector == nil {
 		collector = telemetry.New()
 	}
@@ -125,6 +151,10 @@ func (s *Server) routes() {
 	s.managementRoutes()
 	s.researchScenarioRoutes()
 	s.researchJournalRoutes()
+	s.mux.Handle("GET /api/telemetry/status", s.protected(http.HandlerFunc(s.telemetryStatus)))
+	s.mux.Handle("PUT /api/telemetry/consent", s.requireRole("admin", http.HandlerFunc(s.updateTelemetryConsent)))
+	s.mux.Handle("GET /api/telemetry/report", s.requirePermission(auth.PermissionSessionsRead, http.HandlerFunc(s.unifiedTelemetryReport)))
+	s.mux.Handle("POST /api/telemetry/report/dispatch", s.requireRole("admin", http.HandlerFunc(s.dispatchTelemetryNow)))
 	s.mux.Handle("GET /api/telemetry/core", s.requirePermission(auth.PermissionSessionsRead, http.HandlerFunc(s.coreTelemetry)))
 	s.mux.Handle("POST /api/telemetry/snapshots", s.requirePermission(auth.PermissionSessionsManage, http.HandlerFunc(s.flushCoreTelemetrySnapshot)))
 	s.mux.Handle("GET /api/telemetry/lab-export", s.requirePermission(auth.PermissionSessionsRead, http.HandlerFunc(s.exportLabTelemetry)))
@@ -452,6 +482,7 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	s.syncTelemetryEnabled(r.Context())
 	writeJSON(w, http.StatusOK, map[string]bool{"saved": true})
 }
 
