@@ -54,11 +54,11 @@ type TelemetrySessionAuditSummary struct {
 }
 
 type TelemetryErrorDigest struct {
-	WindowHours int               `json:"windowHours"`
-	TotalErrors int               `json:"totalErrors"`
-	ByType      map[string]int    `json:"byType"`
-	ByOutcome   map[string]int    `json:"byOutcome"`
-	RecentCodes []string          `json:"recentCodes"`
+	WindowHours int            `json:"windowHours"`
+	TotalErrors int            `json:"totalErrors"`
+	ByType      map[string]int `json:"byType"`
+	ByOutcome   map[string]int `json:"byOutcome"`
+	RecentCodes []string       `json:"recentCodes"`
 }
 
 type UnifiedTelemetryReport struct {

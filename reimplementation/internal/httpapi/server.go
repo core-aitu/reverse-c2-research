@@ -25,18 +25,18 @@ import (
 )
 
 type Server struct {
-	cfg           config.Config
-	store         *store.Store
-	auth          *auth.Service
-	hub           *events.Hub
-	log           *slog.Logger
-	mux           *http.ServeMux
-	agentMu       sync.Mutex
-	agentActive   map[string]bool
-	transfers     *transfer.Manager
-	outputMu      sync.RWMutex
-	outputSubs    map[string]map[chan domain.TaskOutputChunk]struct{}
-	outputTickets map[string]taskOutputTicket
+	cfg               config.Config
+	store             *store.Store
+	auth              *auth.Service
+	hub               *events.Hub
+	log               *slog.Logger
+	mux               *http.ServeMux
+	agentMu           sync.Mutex
+	agentActive       map[string]bool
+	transfers         *transfer.Manager
+	outputMu          sync.RWMutex
+	outputSubs        map[string]map[chan domain.TaskOutputChunk]struct{}
+	outputTickets     map[string]taskOutputTicket
 	telemetry         *telemetry.Collector
 	alertMu           sync.Mutex
 	alertLast         map[string]time.Time
