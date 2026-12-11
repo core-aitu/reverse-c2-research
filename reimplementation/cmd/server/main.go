@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"log/slog"
 	"net/http"
 	"os"
@@ -17,6 +18,7 @@ import (
 	listenerruntime "github.com/research/specter-reimplementation/internal/listener"
 	"github.com/research/specter-reimplementation/internal/objectstore"
 	"github.com/research/specter-reimplementation/internal/store"
+	"github.com/research/specter-reimplementation/internal/telemetry"
 	"github.com/research/specter-reimplementation/internal/tlscert"
 )
 
@@ -106,7 +108,16 @@ func main() {
 
 	authService := auth.New(database, cfg.JWTSecret, cfg.AccessTTL, cfg.RefreshTTL)
 	hub := events.NewHub()
-	handler := httpapi.New(cfg, database, authService, hub, logger)
+	collector := telemetry.New()
+	handler := httpapi.NewWithTelemetry(cfg, database, authService, hub, logger, collector)
+	flushTelemetry := func(flushCtx context.Context) {
+		snap := collector.Snapshot()
+		if raw, marshalErr := json.Marshal(snap); marshalErr == nil {
+			if saveErr := database.SaveTelemetrySnapshot(flushCtx, snap.BuildID, raw); saveErr != nil {
+				logger.Warn("telemetry snapshot persistence failed", "error", saveErr)
+			}
+		}
+	}
 	server := &http.Server{
 		Addr:              cfg.Addr,
 		Handler:           handler,
@@ -122,12 +133,28 @@ func main() {
 	}()
 	if cfg.AgentTLSCert != "" {
 		callbackRuntime := listenerruntime.New(database, handler, logger)
+		callbackRuntime.SetTelemetry(collector)
 		go callbackRuntime.Run(ctx)
 	}
+	go func() {
+		ticker := time.NewTicker(5 * time.Minute)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				flushCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+				flushTelemetry(flushCtx)
+				cancel()
+			}
+		}
+	}()
 
 	<-ctx.Done()
 	shutdown, cancel := context.WithTimeout(context.Background(), cfg.ShutdownTimeout)
 	defer cancel()
+	flushTelemetry(shutdown)
 	if err := server.Shutdown(shutdown); err != nil {
 		logger.Error("graceful shutdown failed", "error", err)
 	}

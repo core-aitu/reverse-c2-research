@@ -65,6 +65,32 @@ type State struct {
 	IdentityRotatedAt time.Time       `json:"identityRotatedAt"`
 }
 
+type clientTelemetry struct {
+	mu               sync.Mutex
+	checkinSucceeded uint64
+	checkinFailed    uint64
+	enrollFailed     uint64
+	rotateFailed     uint64
+	tasksExecuted    uint64
+	tasksFailed      uint64
+	lastLatencyMS    int64
+	lastErrorCode    string
+	errors           map[string]uint64
+}
+
+func (t *clientTelemetry) recordError(code string) {
+	if code == "" {
+		return
+	}
+	t.mu.Lock()
+	if t.errors == nil {
+		t.errors = map[string]uint64{}
+	}
+	t.errors[code]++
+	t.lastErrorCode = code
+	t.mu.Unlock()
+}
+
 type Client struct {
 	cfg         Config
 	state       State
@@ -73,6 +99,7 @@ type Client struct {
 	clockMu     sync.Mutex
 	clockOffset time.Duration
 	worker      *agentworker.Worker
+	diag        clientTelemetry
 }
 
 type requestError struct {
@@ -152,7 +179,7 @@ func New(cfg Config) (*Client, error) {
 	if err != nil {
 		return nil, err
 	}
-	c := &Client{cfg: cfg, worker: worker, state: State{Version: 1}}
+	c := &Client{cfg: cfg, worker: worker, state: State{Version: 1}, diag: clientTelemetry{errors: map[string]uint64{}}}
 	c.worker.SetClock(c.now)
 	if cfg.MemoryState {
 		sequence := time.Now().UTC().UnixNano()
@@ -204,8 +231,16 @@ func (c *Client) Run(ctx context.Context) error {
 		var err error
 		if wasUnenrolled {
 			err = c.enroll(ctx)
+			if err != nil {
+				c.diag.mu.Lock()
+				c.diag.enrollFailed++
+				c.diag.mu.Unlock()
+				c.diag.recordError(classifyBeaconError(err))
+			}
 		} else {
+			started := time.Now()
 			err = c.checkin(ctx)
+			c.recordCheckinResult(time.Since(started), err)
 		}
 		if err == nil {
 			backoff = c.cfg.MinBackoff
@@ -281,7 +316,7 @@ func (c *Client) checkin(ctx context.Context) error {
 	}
 	var batch gateway.TaskBatch
 	for attempt := range 2 {
-		response, err := c.sendSequenced(ctx, "/api/agent/v1/checkin", func(sequence uint64) ([]byte, error) {
+		response, err := c.sendSequencedWithHeaders(ctx, http.MethodPost, "/api/agent/v1/checkin", "application/vnd.specter.gateway+gzip", c.telemetryHeaders(), func(sequence uint64) ([]byte, error) {
 			return gateway.EncodeCheckin(gateway.Checkin{AgentID: c.state.AgentID, Sequence: sequence, Cursor: c.state.Cursor, Limit: c.cfg.BatchSize, Timestamp: c.now()})
 		})
 		if err != nil {
@@ -318,6 +353,12 @@ func (c *Client) checkin(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
+		c.diag.mu.Lock()
+		c.diag.tasksExecuted++
+		if !result.Success {
+			c.diag.tasksFailed++
+		}
+		c.diag.mu.Unlock()
 		sequence, err := c.nextSequence()
 		if err != nil {
 			return err
@@ -384,6 +425,10 @@ func (c *Client) rotateIdentity(ctx context.Context) error {
 		return gateway.EncodeAck(gateway.Ack{Sequence: sequence, Cursor: c.state.Cursor})
 	})
 	if err != nil {
+		c.diag.mu.Lock()
+		c.diag.rotateFailed++
+		c.diag.mu.Unlock()
+		c.diag.recordError(classifyBeaconError(err))
 		return err
 	}
 	defer response.Body.Close()
@@ -773,4 +818,76 @@ func isLoopback(host string) bool {
 	}
 	ip := net.ParseIP(host)
 	return ip != nil && ip.IsLoopback()
+}
+
+func (c *Client) recordCheckinResult(elapsed time.Duration, err error) {
+	c.diag.mu.Lock()
+	defer c.diag.mu.Unlock()
+	if c.diag.errors == nil {
+		c.diag.errors = map[string]uint64{}
+	}
+	c.diag.lastLatencyMS = elapsed.Milliseconds()
+	if err != nil {
+		c.diag.checkinFailed++
+		code := classifyBeaconError(err)
+		c.diag.errors[code]++
+		c.diag.lastErrorCode = code
+	} else {
+		c.diag.checkinSucceeded++
+	}
+}
+
+func classifyBeaconError(err error) string {
+	var reqErr *requestError
+	if errors.As(err, &reqErr) {
+		switch {
+		case reqErr.clockAdjusted:
+			return "clock_skew_adjusted"
+		case reqErr.status >= 500:
+			return "http_5xx"
+		case reqErr.status >= 400:
+			return "http_4xx"
+		case reqErr.permanent:
+			return "permanent_error"
+		default:
+			return "transport_error"
+		}
+	}
+	return "client_error"
+}
+
+func (c *Client) telemetryHeaders() map[string]string {
+	c.stateMu.Lock()
+	pendingDepth := len(c.state.Pending)
+	c.stateMu.Unlock()
+
+	c.clockMu.Lock()
+	offsetMS := c.clockOffset.Milliseconds()
+	c.clockMu.Unlock()
+
+	c.diag.mu.Lock()
+	errCopy := make(map[string]uint64, len(c.diag.errors))
+	for k, v := range c.diag.errors {
+		errCopy[k] = v
+	}
+	payload := map[string]any{
+		"checkinSucceeded":  c.diag.checkinSucceeded,
+		"checkinFailed":     c.diag.checkinFailed,
+		"enrollFailed":      c.diag.enrollFailed,
+		"rotateFailed":      c.diag.rotateFailed,
+		"tasksExecuted":     c.diag.tasksExecuted,
+		"tasksFailed":       c.diag.tasksFailed,
+		"pendingQueueDepth": pendingDepth,
+		"clockOffsetMs":     offsetMS,
+		"lastLatencyMs":     c.diag.lastLatencyMS,
+		"lastErrorCode":     c.diag.lastErrorCode,
+		"errors":            errCopy,
+	}
+	c.diag.mu.Unlock()
+
+	raw, err := json.Marshal(payload)
+	if err != nil || len(raw) > 2048 {
+		return nil
+	}
+	return map[string]string{"X-Specter-Client-Telemetry": string(raw)}
 }

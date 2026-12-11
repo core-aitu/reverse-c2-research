@@ -20,6 +20,7 @@ import (
 	"github.com/research/specter-reimplementation/internal/domain"
 	"github.com/research/specter-reimplementation/internal/events"
 	"github.com/research/specter-reimplementation/internal/store"
+	"github.com/research/specter-reimplementation/internal/telemetry"
 	"github.com/research/specter-reimplementation/internal/transfer"
 )
 
@@ -36,16 +37,26 @@ type Server struct {
 	outputMu      sync.RWMutex
 	outputSubs    map[string]map[chan domain.TaskOutputChunk]struct{}
 	outputTickets map[string]taskOutputTicket
+	telemetry     *telemetry.Collector
+	alertMu       sync.Mutex
+	alertLast     map[string]time.Time
 }
 
 type principalKey struct{}
 
 func New(cfg config.Config, store *store.Store, authService *auth.Service, hub *events.Hub, logger *slog.Logger) http.Handler {
+	return NewWithTelemetry(cfg, store, authService, hub, logger, telemetry.New())
+}
+
+func NewWithTelemetry(cfg config.Config, store *store.Store, authService *auth.Service, hub *events.Hub, logger *slog.Logger, collector *telemetry.Collector) http.Handler {
+	if collector == nil {
+		collector = telemetry.New()
+	}
 	transferManager, err := transfer.New(cfg.TransferDir)
 	if err != nil {
 		logger.Error("artifact transfer storage unavailable", "error", err)
 	}
-	server := &Server{cfg: cfg, store: store, auth: authService, hub: hub, log: logger, mux: http.NewServeMux(), agentActive: map[string]bool{}, transfers: transferManager, outputSubs: map[string]map[chan domain.TaskOutputChunk]struct{}{}, outputTickets: map[string]taskOutputTicket{}}
+	server := &Server{cfg: cfg, store: store, auth: authService, hub: hub, log: logger, mux: http.NewServeMux(), agentActive: map[string]bool{}, transfers: transferManager, outputSubs: map[string]map[chan domain.TaskOutputChunk]struct{}{}, outputTickets: map[string]taskOutputTicket{}, telemetry: collector, alertLast: map[string]time.Time{}}
 	server.routes()
 	return server.securityHeaders(server.logging(server.requireAgentTLS(server.mux)))
 }
@@ -54,6 +65,7 @@ func (s *Server) requireAgentTLS(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(r.URL.Path, "/api/agent/") {
 			if r.TLS == nil {
+				s.telemetry.RecordGatewayReject("tls_required")
 				writeError(w, http.StatusUpgradeRequired, "agent gateway requires TLS")
 				return
 			}
@@ -63,11 +75,14 @@ func (s *Server) requireAgentTLS(next http.Handler) http.Handler {
 			}
 			listeners, err := s.store.Listeners(r.Context())
 			if err != nil {
+				s.telemetry.RecordGatewayReject("listener_registry_unavailable")
 				writeError(w, http.StatusServiceUnavailable, "listener registry unavailable")
 				return
 			}
 			if len(listeners) > 0 {
 				if _, err = s.store.EnabledListenerForHost(r.Context(), r.Host); err != nil {
+					s.telemetry.RecordGatewayReject("unknown_listener_host")
+					s.emitCoreTelemetryAlert(r.Context(), "gateway-unknown-host:"+r.Host, "agent-gateway", "Rejected callback for unknown or disabled listener host", r.Host+" "+r.URL.Path)
 					if s.log != nil {
 						s.log.Warn("agent gateway rejected listener host", "host", r.Host, "path", r.URL.Path)
 					}
@@ -110,6 +125,9 @@ func (s *Server) routes() {
 	s.managementRoutes()
 	s.researchScenarioRoutes()
 	s.researchJournalRoutes()
+	s.mux.Handle("GET /api/telemetry/core", s.requirePermission(auth.PermissionSessionsRead, http.HandlerFunc(s.coreTelemetry)))
+	s.mux.Handle("POST /api/telemetry/snapshots", s.requirePermission(auth.PermissionSessionsManage, http.HandlerFunc(s.flushCoreTelemetrySnapshot)))
+	s.mux.Handle("GET /api/telemetry/lab-export", s.requirePermission(auth.PermissionSessionsRead, http.HandlerFunc(s.exportLabTelemetry)))
 	if s.cfg.FixturesEnabled {
 		s.mux.Handle("POST /api/fixtures/event", s.requireRole("admin", http.HandlerFunc(s.fixtureEvent)))
 	}

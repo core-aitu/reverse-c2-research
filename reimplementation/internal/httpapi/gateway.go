@@ -129,16 +129,19 @@ func (s *Server) agentTaskOutputV1(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) protocolRequest(w http.ResponseWriter, r *http.Request) ([]byte, bool) {
 	if r.Header.Get("X-Specter-Protocol-Version") != strconv.Itoa(gateway.Version) {
+		s.telemetry.RecordGatewayReject("unsupported_protocol_version")
 		writeError(w, http.StatusUpgradeRequired, "unsupported agent protocol version")
 		return nil, false
 	}
 	if media := requestMediaType(r); media != "application/vnd.specter.gateway+gzip" {
+		s.telemetry.RecordGatewayReject("unsupported_media_type")
 		writeError(w, http.StatusUnsupportedMediaType, "agent gateway requires gzip binary media type")
 		return nil, false
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, gateway.MaxFrameSize)
 	content, err := io.ReadAll(r.Body)
 	if err != nil {
+		s.telemetry.RecordGatewayReject("frame_too_large")
 		writeError(w, http.StatusRequestEntityTooLarge, "agent frame exceeds limit")
 		return nil, false
 	}
@@ -146,17 +149,21 @@ func (s *Server) protocolRequest(w http.ResponseWriter, r *http.Request) ([]byte
 }
 
 func (s *Server) agentEnroll(w http.ResponseWriter, r *http.Request) {
+	started := time.Now()
 	frame, ok := s.protocolRequest(w, r)
 	if !ok {
+		s.telemetry.RecordGatewayOp("enroll", time.Since(started), "protocol_rejected")
 		return
 	}
 	token := strings.TrimPrefix(r.Header.Get("Authorization"), "Enrollment ")
 	if token == "" {
+		s.telemetry.RecordGatewayOp("enroll", time.Since(started), "missing_enrollment_token")
 		writeError(w, http.StatusUnauthorized, "enrollment token required")
 		return
 	}
 	registration, err := gateway.DecodeRegistration(frame)
 	if err != nil {
+		s.telemetry.RecordGatewayOp("enroll", time.Since(started), "malformed_registration")
 		writeError(w, http.StatusBadRequest, "malformed registration frame")
 		return
 	}
@@ -164,25 +171,30 @@ func (s *Server) agentEnroll(w http.ResponseWriter, r *http.Request) {
 		registration.AgentID = newID("agent")
 	}
 	if len(registration.AgentID) > 128 || len(registration.Build) > 128 {
+		s.telemetry.RecordGatewayOp("enroll", time.Since(started), "registration_policy_exceeded")
 		writeError(w, http.StatusBadRequest, "registration identifiers exceed policy")
 		return
 	}
 	capabilities, err := parseAdvertisedCapabilities(r.Header.Get("X-Specter-Capabilities"))
 	if err != nil {
+		s.telemetry.RecordGatewayOp("enroll", time.Since(started), "invalid_capabilities")
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	identity, err := secureToken()
 	if err != nil {
+		s.telemetry.RecordGatewayOp("enroll", time.Since(started), "internal_error")
 		s.internalError(w, err)
 		return
 	}
 	metadata, _ := json.Marshal(map[string]any{"build": registration.Build, "protocolVersion": gateway.Version, "capabilities": capabilities, "architecture": registration.Architecture, "os": registration.OS, "intervalMs": registration.Interval.Milliseconds()})
 	agent, err := s.store.EnrollAgent(r.Context(), token, registration.AgentID, registration.AgentID, identity, metadata)
 	if err != nil {
+		s.telemetry.RecordGatewayOp("enroll", time.Since(started), "invalid_enrollment_token")
 		writeError(w, http.StatusUnauthorized, "enrollment token invalid, expired, or used")
 		return
 	}
+	s.telemetry.RecordGatewayOp("enroll", time.Since(started), "")
 	s.audit(r.Context(), agent.ID, "AgentEnrolled", agent.ID, "protocol v1")
 	w.Header().Set("X-Specter-Agent-ID", agent.ID)
 	w.Header().Set("X-Specter-Identity", identity)
@@ -219,12 +231,15 @@ func parseAdvertisedCapabilities(raw string) ([]string, error) {
 }
 
 func (s *Server) agentCheckinV1(w http.ResponseWriter, r *http.Request) {
+	started := time.Now()
 	frame, ok := s.protocolRequest(w, r)
 	if !ok {
+		s.telemetry.RecordGatewayOp("checkin", time.Since(started), "protocol_rejected")
 		return
 	}
 	agent, ok := s.agentPrincipal(w, r)
 	if !ok {
+		s.telemetry.RecordGatewayOp("checkin", time.Since(started), "auth_failed")
 		return
 	}
 	checkin, err := gateway.DecodeCheckin(frame)
@@ -233,6 +248,11 @@ func (s *Server) agentCheckinV1(w http.ResponseWriter, r *http.Request) {
 		clockDelta = -clockDelta
 	}
 	if err != nil || checkin.AgentID != agent.ID || clockDelta > gateway.ClockSkewTolerance {
+		errCode := "malformed_checkin"
+		if err == nil && clockDelta > gateway.ClockSkewTolerance {
+			errCode = "clock_skew_exceeded"
+		}
+		s.telemetry.RecordGatewayOp("checkin", time.Since(started), errCode)
 		if s.log != nil {
 			s.log.Warn("agent check-in rejected", "agent", agent.ID, "decodeError", err != nil, "idMatch", checkin.AgentID == agent.ID, "clockDelta", clockDelta)
 		}
@@ -240,22 +260,27 @@ func (s *Server) agentCheckinV1(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !s.verifyAgentRequest(w, r, agent.ID, frame, checkin.Sequence) {
+		s.telemetry.RecordGatewayOp("checkin", time.Since(started), "signature_or_nonce_failed")
 		return
 	}
 	if !s.acquireAgent(agent.ID) {
+		s.telemetry.RecordGatewayOp("checkin", time.Since(started), "concurrent_checkin")
 		writeError(w, http.StatusTooManyRequests, "concurrent or overly frequent check-in rejected")
 		return
 	}
 	defer s.releaseAgent(agent.ID)
 	if err = s.store.AdvanceAgentCheckin(r.Context(), agent.ID, checkin.Sequence, checkin.Cursor); err != nil {
+		s.telemetry.RecordGatewayOp("checkin", time.Since(started), "replayed_sequence")
 		if s.log != nil {
 			s.log.Warn("agent check-in sequence rejected", "agent", agent.ID, "sequence", checkin.Sequence, "error", err)
 		}
 		writeError(w, http.StatusConflict, "replayed check-in sequence")
 		return
 	}
+	s.ingestBeaconTelemetry(r.Context(), agent.ID, checkin.Sequence, r.Header.Get("X-Specter-Client-Telemetry"))
 	tasks, err := s.store.LeaseGatewayTasks(r.Context(), agent.ID, checkin.Cursor, checkin.Limit, 30*time.Second)
 	if err != nil {
+		s.telemetry.RecordGatewayOp("checkin", time.Since(started), "lease_failed")
 		s.internalError(w, err)
 		return
 	}
@@ -269,9 +294,11 @@ func (s *Server) agentCheckinV1(w http.ResponseWriter, r *http.Request) {
 	}
 	encoded, err := gateway.EncodeTaskBatch(batch)
 	if err != nil {
+		s.telemetry.RecordGatewayOp("checkin", time.Since(started), "encode_batch_failed")
 		s.internalError(w, err)
 		return
 	}
+	s.telemetry.RecordGatewayOp("checkin", time.Since(started), "")
 	s.audit(r.Context(), agent.ID, "AgentCheckin", agent.ID, strconv.Itoa(len(tasks))+" tasks")
 	writeFrame(w, http.StatusOK, encoded)
 }
@@ -436,6 +463,8 @@ func (s *Server) verifyAgentRequest(w http.ResponseWriter, r *http.Request, agen
 	timestamp, nonce, signature := r.Header.Get("X-Specter-Timestamp"), r.Header.Get("X-Specter-Nonce"), r.Header.Get("X-Specter-Signature")
 	headerSequence, err := strconv.ParseUint(r.Header.Get("X-Specter-Sequence"), 10, 64)
 	if err != nil || headerSequence != sequence || !gateway.VerifyRequestSignature(identity, r.Method, r.URL.Path, timestamp, nonce, sequence, frame, signature, time.Now().UTC()) {
+		s.telemetry.RecordGatewayReject("invalid_signature")
+		s.emitCoreTelemetryAlert(r.Context(), "gateway-bad-sig:"+agentID, "agent-gateway", "Rejected agent request with invalid HMAC signature", agentID+" "+r.URL.Path)
 		if s.log != nil {
 			s.log.Warn("agent request signature rejected", "agent", agentID, "path", r.URL.Path, "sequenceMatch", err == nil && headerSequence == sequence, "timestamp", timestamp)
 		}
@@ -443,6 +472,8 @@ func (s *Server) verifyAgentRequest(w http.ResponseWriter, r *http.Request, agen
 		return false
 	}
 	if err = s.store.UseAgentNonce(r.Context(), agentID, nonce, sequence, time.Now().UTC().Add(-2*gateway.ClockSkewTolerance)); err != nil {
+		s.telemetry.RecordGatewayReject("replay_nonce")
+		s.emitCoreTelemetryAlert(r.Context(), "gateway-replay:"+agentID, "agent-gateway", "Rejected replayed agent request nonce", agentID+" seq="+strconv.FormatUint(sequence, 10))
 		if s.log != nil {
 			s.log.Warn("agent request nonce rejected", "agent", agentID, "path", r.URL.Path, "sequence", sequence)
 		}

@@ -13,13 +13,19 @@ import (
 
 	"github.com/research/specter-reimplementation/internal/domain"
 	"github.com/research/specter-reimplementation/internal/store"
+	"github.com/research/specter-reimplementation/internal/telemetry"
 )
 
 type Runtime struct {
-	store   *store.Store
-	handler http.Handler
-	log     *slog.Logger
-	servers map[int]runningServer
+	store     *store.Store
+	handler   http.Handler
+	log       *slog.Logger
+	servers   map[int]runningServer
+	telemetry *telemetry.Collector
+}
+
+func (runtime *Runtime) SetTelemetry(collector *telemetry.Collector) {
+	runtime.telemetry = collector
 }
 
 type runningServer struct {
@@ -49,6 +55,7 @@ func (runtime *Runtime) Run(ctx context.Context) {
 func (runtime *Runtime) reconcile(ctx context.Context) {
 	listeners, err := runtime.store.Listeners(ctx)
 	if err != nil {
+		runtime.telemetry.RecordListenerReconcile(len(runtime.servers), "listener_store_unavailable")
 		runtime.log.Error("listener reconciliation failed", "error", err)
 		return
 	}
@@ -59,6 +66,7 @@ func (runtime *Runtime) reconcile(ctx context.Context) {
 		}
 		port, portErr := listenerPort(value.Prefix)
 		if portErr != nil || port < 1 || port > 65535 {
+			runtime.telemetry.RecordListenerReconcile(len(runtime.servers), "invalid_listener_prefix")
 			_ = runtime.store.SetListenerRuntime(ctx, value.Prefix, "error", "listener port must be between 1 and 65535")
 			continue
 		}
@@ -69,6 +77,7 @@ func (runtime *Runtime) reconcile(ctx context.Context) {
 		case serveErr := <-current.done:
 			delete(runtime.servers, port)
 			if serveErr != nil && !errors.Is(serveErr, http.ErrServerClosed) {
+				runtime.telemetry.RecordListenerStop(true)
 				runtime.setPortStatus(ctx, desired[port], "error", serveErr.Error())
 				runtime.log.Error("callback listener stopped", "port", port, "error", serveErr)
 			}
@@ -87,11 +96,13 @@ func (runtime *Runtime) reconcile(ctx context.Context) {
 		}
 		runtime.startPort(ctx, port, values)
 	}
+	runtime.telemetry.RecordListenerReconcile(len(runtime.servers), "")
 }
 
 func (runtime *Runtime) startPort(ctx context.Context, port int, values []domain.Listener) {
 	networkListener, err := net.Listen("tcp", ":"+strconv.Itoa(port))
 	if err != nil {
+		runtime.telemetry.RecordListenerReconcile(len(runtime.servers), "port_bind_failed")
 		runtime.setPortStatus(ctx, values, "error", err.Error())
 		return
 	}
@@ -102,16 +113,20 @@ func (runtime *Runtime) startPort(ctx context.Context, port int, values []domain
 			listener, lookupErr = runtime.store.FirstEnabledListenerForPort(context.Background(), port)
 		}
 		if lookupErr != nil {
+			runtime.telemetry.RecordListenerTLS("tls_listener_not_found")
 			return nil, lookupErr
 		}
 		certificatePEM, privateKeyPEM, materialErr := runtime.store.CertificateMaterial(context.Background(), listener.CertificateName)
 		if materialErr != nil {
+			runtime.telemetry.RecordListenerTLS("tls_cert_material_missing")
 			return nil, materialErr
 		}
 		pair, pairErr := tls.X509KeyPair(certificatePEM, privateKeyPEM)
 		if pairErr != nil {
+			runtime.telemetry.RecordListenerTLS("tls_keypair_invalid")
 			return nil, pairErr
 		}
+		runtime.telemetry.RecordListenerTLS("")
 		return &pair, nil
 	}
 	server := &http.Server{Handler: runtime.handler, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 60 * time.Second, TLSConfig: tlsConfig}
